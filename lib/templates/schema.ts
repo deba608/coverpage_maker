@@ -41,6 +41,44 @@ const assetRef = z
     'must be a /public path or a png/jpeg/webp data URI',
   )
 
+export const coverLineSchema = z.object({
+  text: z.string().min(1).max(300),
+  yMm: z.number().min(0).max(300),
+  xMm: z.number().min(0).max(210).optional(),
+  widthMm: z.number().positive().max(210).optional(),
+  sizePt: z.number().min(4).max(72),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  font: z.enum(['times', 'palatino']).optional(),
+  lineHeight: z.number().min(0.8).max(4).optional(),
+  trackingMm: z.number().min(-2).max(5).optional(),
+})
+
+export const coverImageSchema = z.object({
+  src: z
+    .string()
+    .max(1_000_000)
+    .refine(
+      (s) =>
+        s === '@logo' ||
+        s.startsWith('/') ||
+        /^data:image\/(png|jpeg|webp);base64,/.test(s),
+      "must be '@logo', a /public path, or a png/jpeg/webp data URI",
+    ),
+  xMm: z.number().min(-50).max(260),
+  yMm: z.number().min(-50).max(300),
+  widthMm: z.number().positive().max(210),
+  heightMm: z.number().positive().max(297),
+})
+
+export const coverRuleSchema = z.object({
+  xMm: z.number().min(0).max(210),
+  yMm: z.number().min(0).max(297),
+  widthMm: z.number().positive().max(210),
+  heightMm: z.number().positive().max(20),
+})
+
 export const brandConfigSchema = z.object({
   institution: z.array(z.string().min(1).max(80)).min(1).max(3),
   address: z.string().max(120).optional(),
@@ -52,7 +90,11 @@ export const brandConfigSchema = z.object({
   docType: z.string().max(60).optional(),
   docConnector: z.string().max(20).optional(),
   font: z.enum(['serif', 'sans', 'times', 'garamond']),
-  border: z.enum(['double', 'single', 'triple', 'none']),
+  border: z.enum(['double', 'single', 'triple', 'word-triple', 'twisted', 'none']),
+  borderColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'borderColor must be a 6-digit hex colour')
+    .optional(),
   accentColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, 'accentColor must be a 6-digit hex colour')
@@ -63,9 +105,17 @@ export const brandConfigSchema = z.object({
   titleSizePt: z.number().min(8).max(48).optional(),
   detailsSizePt: z.number().min(8).max(36).optional(),
   contentTopMm: z.number().min(5).max(80).optional(),
+  coverLines: z.array(coverLineSchema).min(1).max(80).optional(),
+  coverImages: z.array(coverImageSchema).max(12).optional(),
+  coverRules: z.array(coverRuleSchema).max(12).optional(),
 })
 
-export const layoutIdSchema = z.enum(['classic-seal', 'submission-page', 'custom'])
+export const layoutIdSchema = z.enum([
+  'classic-seal',
+  'submission-page',
+  'word-cover',
+  'custom',
+])
 
 export const templateMetaSchema = z
   .object({

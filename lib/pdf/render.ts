@@ -19,6 +19,8 @@ import type { TemplateValues } from '@/lib/templates/types'
  */
 const LAYOUT_CSS: Record<string, string> = {
   'classic-seal': 'lib/layouts/classic-seal/classic-seal.css',
+  'submission-page': 'lib/layouts/submission-page/submission-page.css',
+  'word-cover': 'lib/layouts/word-cover/word-cover.css',
 }
 
 /**
@@ -122,6 +124,20 @@ export async function buildHtml(
   const css = cssPath ? await readTextCached(cssPath) : ''
 
   const brand = { ...meta.brand, logo: await inlineLogo(meta.brand.logo) }
+
+  // Static cover art (page seals, wordmark strips) must be inlined too: the
+  // PDF document has no base URL, so a /public path would silently 404.
+  if (brand.coverImages?.length) {
+    brand.coverImages = await Promise.all(
+      brand.coverImages.map(async (image) => ({
+        ...image,
+        src:
+          image.src === '@logo'
+            ? (brand.logo ?? '')
+            : ((await inlineLogo(image.src)) ?? image.src),
+      })),
+    )
+  }
   // Several value sets → several .cs-page roots in one document. Each root is
   // exactly 297mm tall, so Chromium paginates them 1:1 onto A4 pages — the
   // "whole class in one PDF" path costs one render, not N.

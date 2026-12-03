@@ -1,6 +1,7 @@
 import type { LayoutComponent, LayoutId, SlotId } from '@/lib/templates/types'
 import { ClassicSeal } from './classic-seal/ClassicSeal'
 import { SubmissionPage } from './submission-page/SubmissionPage'
+import { WordCover } from './word-cover/WordCover'
 
 export interface RegisteredLayout {
   Component: LayoutComponent
@@ -49,6 +50,15 @@ export const layouts: Partial<Record<LayoutId, RegisteredLayout>> = {
       { id: 'details', label: 'Details' },
       { id: 'seal', label: 'Seal' },
       { id: 'heading', label: 'Footer' },
+    ],
+  },
+  'word-cover': {
+    Component: WordCover,
+    slots: ['title', 'subtitle', 'left', 'right'],
+    tabs: [
+      { id: 'title', label: 'Title' },
+      { id: 'details', label: 'Details' },
+      { id: 'seal', label: 'Seal' },
     ],
   },
 }
