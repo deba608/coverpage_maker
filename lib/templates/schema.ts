@@ -85,8 +85,8 @@ export const templateMetaSchema = z
     message: "the 'title' slot holds at most one field",
     path: ['fields'],
   })
-  .refine((t) => t.fields.filter((f) => f.slot === 'subtitle').length <= 1, {
-    message: "the 'subtitle' slot holds at most one field",
+  .refine((t) => t.fields.filter((f) => f.slot === 'subtitle').length <= 3, {
+    message: "the 'subtitle' slot holds at most three fields",
     path: ['fields'],
   })
 
