@@ -197,21 +197,23 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="name-slip">
-            <h1 className="text-xl leading-tight sm:text-2xl">Coverpage Maker</h1>
-          </div>
-          <p className="mt-2 text-sm">
-            Fill in your details, download the A4 PDF, staple it on top.
-          </p>
-        </div>
-      </header>
-
       <section aria-label="Templates" className="mb-6">
-        <h2 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
-          Templates
-        </h2>
+        <div className="mb-2 flex items-center gap-3">
+          <h2 className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
+            Templates
+          </h2>
+          <select
+            value={meta.id}
+            onChange={(e) => setTemplateId(e.target.value)}
+            className="rounded border border-rule bg-sheet px-2 py-1 text-xs text-ink"
+          >
+            {all.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}{customIds.has(t.id) ? ' (Imported)' : ''}
+              </option>
+            ))}
+          </select>
+        </div>
         <TemplatePicker
           templates={all}
           customIds={customIds}
