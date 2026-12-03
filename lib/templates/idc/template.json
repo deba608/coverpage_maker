@@ -6,21 +6,23 @@
   "layout": "submission-page",
   "brand": {
     "institution": ["P. G. DEPARTMENT OF ECONOMICS", "SAMBALPUR UNIVERSITY"],
-    "address": "Jyoti Vihar, Burla – 768019, Odisha",
+    "address": "JYOTI VIHAR, BURLA – 768019, ODISHA",
     "logo": "/templates/sambalpur-lab/seal.png",
-    "logoWidthMm": 40,
+    "logoWidthMm": 45,
     "font": "times",
-    "border": "double",
+    "border": "triple",
+    "docType": "An Assignment",
+    "docConnector": "on",
     "detailsHeading": "Submitted to"
   },
   "fields": [
     {
       "key": "topic",
       "slot": "title",
-      "label": "An Assignment on",
+      "label": "Topic",
       "type": "text",
       "required": true,
-      "maxLength": 80,
+      "maxLength": 100,
       "placeholder": "Industrial Policy reform in India since 1991"
     },
     {
@@ -34,7 +36,7 @@
     {
       "key": "submittedTo",
       "slot": "left",
-      "label": "Name",
+      "label": "Teacher Name",
       "type": "text",
       "maxLength": 50,
       "placeholder": "Dr. Mukta Purohit"
@@ -50,7 +52,7 @@
     {
       "key": "name",
       "slot": "right",
-      "label": "Name",
+      "label": "Student Name",
       "type": "text",
       "required": true,
       "maxLength": 40,
@@ -59,18 +61,18 @@
     {
       "key": "rollNo",
       "slot": "right",
-      "label": "Roll No",
+      "label": "Roll No.",
       "type": "text",
       "required": true,
-      "maxLength": 20,
-      "placeholder": "06S24EN09"
+      "maxLength": 25,
+      "placeholder": "Roll No. 06S24EN09"
     },
     {
       "key": "department",
       "slot": "right",
-      "label": "Department",
+      "label": "Department & Semester",
       "type": "text",
-      "maxLength": 40,
+      "maxLength": 50,
       "placeholder": "P.G. Dept. of English, M.A. 2nd Semester"
     }
   ]
