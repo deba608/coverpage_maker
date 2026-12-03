@@ -12,14 +12,6 @@ const FONT_STACKS: Record<string, string> = {
   garamond: "Garamond, 'EB Garamond', 'Tinos', serif",
 }
 
-/**
- * Standard Indian university assignment / term-paper coverpage:
- * - Document type + topic at top
- * - Two-column "Submitted to / Submitted by" in middle
- * - University seal + institution block at bottom
- *
- * Pure function — no hooks, no browser APIs.
- */
 export function SubmissionPage({
   brand,
   fields,
@@ -30,7 +22,7 @@ export function SubmissionPage({
   onCancelEdit,
 }: LayoutProps) {
   const title = fieldsInSlot(fields, 'title')[0]
-  const subtitle = fieldsInSlot(fields, 'subtitle')[0]
+  const subtitleFields = fieldsInSlot(fields, 'subtitle')
   const leftFields = fieldsInSlot(fields, 'left')
   const rightFields = fieldsInSlot(fields, 'right')
 
@@ -81,15 +73,9 @@ export function SubmissionPage({
     )
   }
 
-  const fit = (key: string | undefined, mid: number, long: number) => {
-    const len = (key ? values[key]?.trim() : '')?.length ?? 0
-    return len > long ? ' sp-fit-sm' : len > mid ? ' sp-fit-md' : ''
-  }
-
-  const leftHeading = brand.detailsHeading !== undefined && brand.detailsHeading !== ''
-    ? brand.detailsHeading
-    : 'Submitted to'
+  const leftHeading = brand.detailsHeading ?? 'Submitted to'
   const rightHeading = 'Submitted by'
+  const maxRows = Math.max(leftFields.length, rightFields.length)
 
   return (
     <div
@@ -101,7 +87,7 @@ export function SubmissionPage({
           '--sp-font': FONT_STACKS[brand.font] ?? FONT_STACKS.times,
           '--sp-accent': brand.accentColor ?? '#000',
           '--sp-logo-width': `${brand.logoWidthMm ?? 40}mm`,
-          '--sp-border-inset': `${brand.borderInsetMm ?? 12}mm`,
+          '--sp-border-inset': `${brand.borderInsetMm ?? 10}mm`,
           '--sp-institution-size': brand.institutionSizePt ? `${brand.institutionSizePt}pt` : undefined,
           '--sp-title-size': brand.titleSizePt ? `${brand.titleSizePt}pt` : undefined,
           '--sp-details-size': brand.detailsSizePt ? `${brand.detailsSizePt}pt` : undefined,
@@ -111,56 +97,56 @@ export function SubmissionPage({
     >
       <div className="sp-border" />
       <div className="sp-content">
-        {/* Title section at top */}
-        <div {...zoneProps('title')}>
+        {/* ── Header: docType, connector, topic, info lines ── */}
+        <div className="sp-header" {...zoneProps('title')}>
+          {brand.docType && (
+            <p className="sp-doc-type">{brand.docType}</p>
+          )}
+          {brand.docConnector && (
+            <p className="sp-connector">{brand.docConnector}</p>
+          )}
           {title && (
-            <p className={`sp-title${fit(title.key, 30, 50)}`}>
-              {show(title)}
-            </p>
+            <p className="sp-topic">{show(title)}</p>
           )}
-          {subtitle && (
-            <p className="sp-subtitle">
-              {show(subtitle)}
-            </p>
-          )}
+          {subtitleFields.map((f) => (
+            <p className="sp-info" key={f.key}>{show(f)}</p>
+          ))}
         </div>
 
-        {/* Two-column section in middle */}
-        {(leftFields.length > 0 || rightFields.length > 0) && (
-          <div className="sp-columns" {...zoneProps('details')}>
-            {leftFields.length > 0 && (
-              <div className="sp-col">
-                <p className="sp-col-heading">{leftHeading}</p>
-                {leftFields.map((f) => (
-                  <p className="sp-col-field" key={f.key}>{show(f)}</p>
-                ))}
-              </div>
-            )}
-            {rightFields.length > 0 && (
-              <div className="sp-col">
-                <p className="sp-col-heading">{rightHeading}</p>
-                {rightFields.map((f) => (
-                  <p className="sp-col-field" key={f.key}>{show(f)}</p>
-                ))}
-              </div>
-            )}
+        {/* ── Seal in the middle ── */}
+        {brand.logo && (
+          <div className="sp-seal" {...zoneProps('seal')}>
+            <span className="sp-logo-wrap">
+              <img className="sp-logo" src={brand.logo} alt="" draggable={false} />
+              {interactive && <span className="sp-resize-handle" data-drag-handle="logo" />}
+            </span>
           </div>
         )}
 
-        {/* Institution block at bottom */}
-        <div className="sp-footer" {...zoneProps('heading')}>
-          {brand.logo && (
-            <div className="sp-logo-band" {...zoneProps('seal')}>
-              <span className="sp-logo-wrap">
-                <img className="sp-logo" src={brand.logo} alt="" draggable={false} />
-                {interactive && <span className="sp-resize-handle" data-drag-handle="logo" />}
-              </span>
+        {/* ── Submitted to / by — tab-aligned two columns ── */}
+        {maxRows > 0 && (
+          <div className="sp-submitted" {...zoneProps('details')}>
+            <div className="sp-submitted-row sp-submitted-heading">
+              <span className="sp-submitted-left">{leftHeading}</span>
+              <span className="sp-submitted-right">{rightHeading}</span>
             </div>
-          )}
+            {Array.from({ length: maxRows }, (_, i) => (
+              <div className="sp-submitted-row" key={i}>
+                <span className="sp-submitted-left">
+                  {leftFields[i] ? show(leftFields[i]) : ' '}
+                </span>
+                <span className="sp-submitted-right">
+                  {rightFields[i] ? show(rightFields[i]) : ' '}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ── Institution footer ── */}
+        <div className="sp-footer" {...zoneProps('heading')}>
           {brand.institution.map((line, i) => (
-            <h1 className="sp-institution" key={i}>
-              {line}
-            </h1>
+            <h1 className="sp-institution" key={i}>{line}</h1>
           ))}
           {brand.address && <p className="sp-address">{brand.address}</p>}
         </div>
