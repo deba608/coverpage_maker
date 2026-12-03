@@ -1,79 +1,46 @@
 {
   "id": "idc",
-  "name": "IDC Economics — Assignment",
-  "description": "Inter-disciplinary course (IDC) Economics assignment coverpage",
+  "name": "IDC Economics - Assignment",
+  "description": "Inter-disciplinary course (IDC) Economics assignment coverpage, matched to IDC.docx",
   "thumbnail": "/templates/idc/thumb.png",
-  "layout": "submission-page",
+  "layout": "word-cover",
   "brand": {
     "institution": ["P. G. DEPARTMENT OF ECONOMICS", "SAMBALPUR UNIVERSITY"],
-    "address": "JYOTI VIHAR, BURLA – 768019, ODISHA",
-    "logo": "/templates/sambalpur-lab/seal.png",
-    "logoWidthMm": 45,
+    "logo": "/templates/idc/seal.jpg",
+    "logoWidthMm": 60.57,
     "font": "times",
-    "border": "triple",
-    "docType": "An Assignment",
-    "docConnector": "on",
-    "detailsHeading": "Submitted to"
+    "border": "word-triple",
+    "coverLines": [
+      { "text": "An Assignment", "yMm": 25.71, "sizePt": 20, "bold": true, "align": "center" },
+      { "text": "on", "yMm": 37.27, "sizePt": 20, "bold": true, "align": "center" },
+      { "text": "“{topic}”", "yMm": 48.87, "sizePt": 20, "bold": true, "align": "center" },
+      { "text": "{idcSubject}", "yMm": 60.35, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "Sambalpur University", "yMm": 149.18, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "Submitted to", "yMm": 172.22, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "Submitted by", "yMm": 172.22, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{submittedTo}", "yMm": 178.69, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "Name: {name}", "yMm": 178.69, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{designation}", "yMm": 185.21, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "Roll No.{rollNo}", "yMm": 185.21, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{department}", "yMm": 191.69, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{semester}", "yMm": 197.75, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "P.G. DEPARTMENT OF ECONOMICS", "yMm": 226.11, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "SAMBALPUR UNIVERSITY", "yMm": 233.98, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "JYOTI VIHAR, BURLA – 768019", "yMm": 241.86, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "ODISHA", "yMm": 249.73, "sizePt": 18, "bold": true, "align": "center" }
+    ],
+    "coverImages": [
+      { "src": "@logo", "xMm": 74.71, "yMm": 88.59, "widthMm": 60.57, "heightMm": 57.01 }
+    ]
   },
   "fields": [
-    {
-      "key": "topic",
-      "slot": "title",
-      "label": "Topic",
-      "type": "text",
-      "required": true,
-      "maxLength": 100,
-      "placeholder": "Industrial Policy reform in India since 1991"
-    },
-    {
-      "key": "idcSubject",
-      "slot": "subtitle",
-      "label": "IDC Subject",
-      "type": "text",
-      "maxLength": 40,
-      "placeholder": "IDC-ECONOMICS"
-    },
-    {
-      "key": "submittedTo",
-      "slot": "left",
-      "label": "Teacher Name",
-      "type": "text",
-      "maxLength": 50,
-      "placeholder": "Dr. Mukta Purohit"
-    },
-    {
-      "key": "submittedToDesignation",
-      "slot": "left",
-      "label": "Designation",
-      "type": "text",
-      "maxLength": 50,
-      "placeholder": "Assistant Professor"
-    },
-    {
-      "key": "name",
-      "slot": "right",
-      "label": "Student Name",
-      "type": "text",
-      "required": true,
-      "maxLength": 40,
-      "placeholder": "Surabhi Bhoi"
-    },
-    {
-      "key": "rollNo",
-      "slot": "right",
-      "label": "Roll No.",
-      "type": "text",
-      "required": true,
-      "maxLength": 25,
-      "placeholder": "Roll No. 06S24EN09"
-    },
-    {
-      "key": "department",
-      "slot": "right",
-      "label": "Department & Semester",
-      "type": "text",
-      "maxLength": 50,
-      "placeholder": "P.G. Dept. of English, M.A. 2nd Semester"
-    }
+    { "key": "topic", "slot": "title", "label": "Topic", "type": "text", "required": true, "maxLength": 120, "placeholder": "Industrial Policy reform in India since 1991" },
+    { "key": "idcSubject", "slot": "subtitle", "label": "IDC Subject", "type": "text", "maxLength": 40, "placeholder": "IDC-ECONOMICS" },
+    { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Mukta Purohit" },
+    { "key": "designation", "slot": "left", "label": "Designation", "type": "text", "maxLength": 50, "placeholder": "Assistant Professor" },
+    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Surabhi Bhoi" },
+    { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "06S24EN09" },
+    { "key": "department", "slot": "right", "label": "Department", "type": "text", "maxLength": 50, "placeholder": "P. G. Dept. of English" },
+    { "key": "semester", "slot": "right", "label": "Semester", "type": "text", "maxLength": 40, "placeholder": "M.A. 2nd Semester" }
   ]
 }

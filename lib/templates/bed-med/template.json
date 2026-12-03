@@ -10,7 +10,7 @@
     "logo": "/templates/sambalpur-lab/seal.png",
     "logoWidthMm": 45,
     "font": "times",
-    "border": "none",
+    "border": "triple",
     "docType": "Submission of",
     "docConnector": "",
     "detailsHeading": "Assigned By",
