@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 
 /**
  * Dev-only eyeball page: renders a template at true size with sample values.
- * /dev/preview?template=sambalpur-lab — compare against the reference PDF.
+ * /dev/preview?template=sambalpur-lab - compare against the reference PDF.
  */
 const SAMPLE = {
   labName: 'CN LAB',

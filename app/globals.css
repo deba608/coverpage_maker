@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 /*
- * Coverpage Maker — "ruled notebook" identity.
+ * Coverpage Maker - "ruled notebook" identity.
  *
  * The subject is school stationery: the A4 sheet, the ruled page, the red
  * margin line every Indian student wrote against. The app chrome plays the
  * notebook; the user's coverpage plays the loose sheet lying on it.
  *
- *   ink     #1C2B6B  headings, buttons — fountain-pen blue-black
+ *   ink     #1C2B6B  headings, buttons - fountain-pen blue-black
  *   paper   #FBFAF6  app background
  *   sheet   #FFFFFF  cards and the A4 page itself
- *   rule    #C9D6E8  ruled lines, borders — faded ballpoint blue
+ *   rule    #C9D6E8  ruled lines, borders - faded ballpoint blue
  *   margin  #D6453D  the red margin line; accent, required marks
- *   pencil  #4A5165  body text — graphite
+ *   pencil  #4A5165  body text - graphite
  */
 :root {
   --ink: #1c2b6b;
@@ -188,7 +188,7 @@ select.field-input::-webkit-inner-spin-button {
 
 /*
  * Tinos: metric-compatible with Times New Roman, self-hosted so the preview
- * uses the same glyphs the PDF route embeds — Vercel's lambda has no MS fonts,
+ * uses the same glyphs the PDF route embeds - Vercel's lambda has no MS fonts,
  * and a font fallback there would silently change the page geometry.
  */
 @font-face {

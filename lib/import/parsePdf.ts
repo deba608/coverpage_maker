@@ -5,7 +5,7 @@
  * pdfjs, extracts every text item in millimetres, and pulls out the largest
  * embedded image (almost always the seal) as a data URI.
  *
- * This is the client twin of scripts/inspect-pdf.mjs — same coordinate maths,
+ * This is the client twin of scripts/inspect-pdf.mjs - same coordinate maths,
  * same origin flip, running on the user's file without it ever leaving their
  * machine.
  */
@@ -100,7 +100,7 @@ async function extractLargestImage(
     }
     return best?.dataUri
   } catch {
-    return undefined // no image is fine — the editor offers a manual upload
+    return undefined // no image is fine - the editor offers a manual upload
   }
 }
 

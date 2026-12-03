@@ -31,7 +31,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
     try {
       window.localStorage.setItem(key, JSON.stringify(value))
     } catch {
-      // storage full or unavailable — state still works for this session
+      // storage full or unavailable - state still works for this session
     }
   }, [key, value, loaded])
 

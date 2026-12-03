@@ -25,7 +25,7 @@ const LOGO_ALIGN_JUSTIFY: Record<'left' | 'center' | 'right', string> = {
  * Centred institution block, seal, document title, and a boxed "Submitted By"
  * details table. The classic Indian college coverpage.
  *
- * Pure function of its props — no hooks, no browser APIs — because the PDF
+ * Pure function of its props - no hooks, no browser APIs - because the PDF
  * route renders it with renderToStaticMarkup on the server.
  */
 export function ClassicSeal({
@@ -47,7 +47,7 @@ export function ClassicSeal({
   /**
    * Props for one field-value node. Interactive mode tags every value with
    * data-field-key (the double-click target); the field being edited also
-   * becomes a contentEditable. Handlers are plain DOM callbacks — no hooks —
+   * becomes a contentEditable. Handlers are plain DOM callbacks - no hooks -
    * so the layout keeps its renderToStaticMarkup purity contract.
    */
   const valueProps = (field: FieldDef) => {
@@ -132,7 +132,7 @@ export function ClassicSeal({
       <div className="cs-content">
         {/* data-zone tags drive click-to-edit in the preview (interactive
             mode only); the PDF renders without them. Subtitle shares the
-            title tab — the panel controls are identical. */}
+            title tab - the panel controls are identical. */}
         <div {...zoneProps('heading')}>
           {brand.institution.map((line, i) => (
             // Index key: two identical lines are legal and would collide on key={line}.

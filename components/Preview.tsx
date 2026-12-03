@@ -9,7 +9,7 @@ const A4_HEIGHT_PX = 1123
 /**
  * Shows an A4 page scaled to fit its container. Scaling the whole page with
  * one transform keeps the preview geometrically identical to the PDF at any
- * viewport size — nothing reflows, everything just shrinks.
+ * viewport size - nothing reflows, everything just shrinks.
  */
 export function Preview({
   children,

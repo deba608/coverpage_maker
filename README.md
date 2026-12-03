@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Coverpage Maker — pick a template, fill the form, download a print-ready A4 PDF" width="100%">
+  <img src="docs/banner.svg" alt="Coverpage Maker - pick a template, fill the form, download a print-ready A4 PDF" width="100%">
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 <p align="center">
   <img src="docs/app.png" alt="The Coverpage Maker editor: template shelf, details form, and a live A4 preview" width="100%">
   <br>
-  <sub><b>The editor</b> — browse templates, fill in your details, and adjust the page in place.</sub>
+  <sub><b>The editor</b> - browse templates, fill in your details, and adjust the page in place.</sub>
 </p>
 
 ## Overview
@@ -45,13 +45,13 @@ Coverpage Maker is a local-first web app for the coverpage that sits on top of e
 
 | | |
 |---|---|
-| **Edit on the page**<br>Click a section, double-click any text to type it in place, drag the seal, resize it from the corner handle. The preview *is* the editor. | **9 templates, 3 layouts**<br>University lab records, assignment covers and Word-style term papers — all sharing a small set of carefully measured layouts. |
+| **Edit on the page**<br>Click a section, double-click any text to type it in place, drag the seal, resize it from the corner handle. The preview *is* the editor. | **9 templates, 3 layouts**<br>University lab records, assignment covers and Word-style term papers - all sharing a small set of carefully measured layouts. |
 | **True WYSIWYG PDFs**<br>Preview and PDF render the same layout component, so what you arrange is exactly what prints. | **Whole-class mode**<br>Upload a CSV or paste cells from Excel/Sheets. Get a ZIP of individual PDFs or one merged file, in staple order. |
 | **Bring your own coverpage**<br>Drop the PDF you already use. The college name, seal and blank fields are detected in-browser, then you fix and save. | **Yours stays yours**<br>Templates and tweaks live in `localStorage`. Export a backup, restore it anywhere, or share a template by link. |
 
 ## Templates
 
-Nine ready-made coverpages across three shared layouts. Swap templates without retyping — common fields such as name, roll number and branch carry over.
+Nine ready-made coverpages across three shared layouts. Swap templates without retyping - common fields such as name, roll number and branch carry over.
 
 <table>
   <tr>
@@ -115,7 +115,7 @@ If the render route is unavailable, `Ctrl+P` prints the same A4 sheet from the b
 
 ## How it works
 
-> **Design principle:** layouts are code, templates are data. A layout is written once; every template on it is a `template.json` plus a logo — no CSS, no code.
+> **Design principle:** layouts are code, templates are data. A layout is written once; every template on it is a `template.json` plus a logo - no CSS, no code.
 
 ```mermaid
 flowchart LR
@@ -135,7 +135,7 @@ The page is the editor. Every gesture maps onto a brand knob the PDF route also 
 
 | Gesture | What it does |
 |---|---|
-| Click a section | Opens controls for that region — heading, seal, title or details |
+| Click a section | Opens controls for that region - heading, seal, title or details |
 | Double-click text | Type it in place; press Enter to commit, Esc to cancel |
 | Drag the seal | Moves it on the X/Y axes |
 | Drag the blue corner handle | Resizes the seal |
@@ -155,7 +155,7 @@ Upload a CSV or paste straight from Excel/Sheets. Download either a ZIP of per-s
 
 ## Bring your own coverpage
 
-Open **`/import`** and drop the PDF you already use. Parsing and field detection run entirely in the browser — the file never leaves the machine. Check the guessed template, fix any labels or slots, add your seal, and save it to your shelf.
+Open **`/import`** and drop the PDF you already use. Parsing and field detection run entirely in the browser - the file never leaves the machine. Check the guessed template, fix any labels or slots, add your seal, and save it to your shelf.
 
 - **Customize** the border, ink, font, seal position and size.
 - **Export / restore a backup** as a single JSON file.

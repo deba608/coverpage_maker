@@ -1,5 +1,5 @@
 /*
- * word-cover — exact reproductions of the eight source DOCX covers.
+ * word-cover - exact reproductions of the eight source DOCX covers.
  *
  * Every paragraph is absolutely positioned from measurements taken off the
  * Word-exported PDFs (see scripts/inspect-pdf.mjs). Text uses Tinos, a
@@ -46,7 +46,7 @@
   border: 0 solid var(--wc-border, #000);
 }
 
-/* thinThickThinSmallGap — 3 visible lines */
+/* thinThickThinSmallGap - 3 visible lines */
 .wc-page[data-border='thin-thick-thin'] .wc-b-1 {
   display: block;
   inset: var(--wc-inset, 8.47mm);
@@ -63,7 +63,7 @@
   border-width: 0.25mm;
 }
 
-/* twistedLines1 — two hairlines around a wide navy band */
+/* twistedLines1 - two hairlines around a wide navy band */
 .wc-page[data-border='twisted'] .wc-b-1 {
   display: block;
   inset: var(--wc-inset, 8.47mm);

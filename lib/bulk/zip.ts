@@ -1,5 +1,5 @@
 /**
- * Minimal ZIP writer — STORE method only, no compression.
+ * Minimal ZIP writer - STORE method only, no compression.
  *
  * PDFs are already deflate-compressed internally, so zipping them again buys
  * ~nothing; STORE keeps this dependency-free (~80 lines) and byte-exact. The
@@ -42,7 +42,7 @@ export class ZipWriter {
     header.setUint16(4, 20, true) // version needed
     header.setUint16(6, 0x0800, true) // UTF-8 names
     header.setUint16(8, 0, true) // STORE
-    header.setUint16(10, 0, true) // mod time (zeroed — content, not history)
+    header.setUint16(10, 0, true) // mod time (zeroed - content, not history)
     header.setUint16(12, 0, true) // mod date
     header.setUint32(14, crc, true)
     header.setUint32(18, data.length, true) // compressed size (= raw for STORE)

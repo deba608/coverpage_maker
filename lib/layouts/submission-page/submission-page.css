@@ -1,5 +1,5 @@
 /*
- * submission-page — matches the standard Sambalpur University docx format:
+ * submission-page - matches the standard Sambalpur University docx format:
  * Header (docType + connector + topic + info) → Seal → Submitted to/by → Institution
  *
  * Font sizes from the docx XML (half-point units → pt):
@@ -51,7 +51,7 @@
   border: 0.4mm solid var(--sp-accent, #000);
 }
 
-/* Triple — thinThickThinSmallGap from Word */
+/* Triple - thinThickThinSmallGap from Word */
 .sp-page[data-border='triple'] .sp-border {
   border: 0.3mm solid var(--sp-accent, #000);
 }
@@ -117,7 +117,7 @@
   line-height: 1.35;
 }
 
-/* ── Seal — centered in the middle of the page ── */
+/* ── Seal - centered in the middle of the page ── */
 .sp-seal {
   margin: auto 0;
   display: flex;
@@ -155,7 +155,7 @@
   cursor: nwse-resize;
 }
 
-/* ── Submitted to / by — two-column tab-aligned section ── */
+/* ── Submitted to / by - two-column tab-aligned section ── */
 .sp-submitted {
   width: 100%;
   text-align: left;

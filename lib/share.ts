@@ -8,11 +8,11 @@ import { templateMetaSchema } from '@/lib/templates/schema'
  * fragment (`/#t=<base64url JSON>`). Fragments never reach any server, so
  * nothing is uploaded or stored anywhere.
  *
- * Logos are the size problem — a data-URI seal can be ~1MB, far past what
+ * Logos are the size problem - a data-URI seal can be ~1MB, far past what
  * URLs survive. Past MAX_SHARE_BYTES the logo is stripped and the caller
  * told, so the link stays paste-able in WhatsApp/mail.
  */
-/** Longest share URL we will emit — past ~32k chars WhatsApp/mail truncate. */
+/** Longest share URL we will emit - past ~32k chars WhatsApp/mail truncate. */
 const MAX_SHARE_BYTES = 32_000
 
 function toBase64Url(s: string): string {
@@ -35,7 +35,7 @@ function fromBase64Url(s: string): string {
 }
 
 export function buildShareUrl(meta: TemplateMeta): { url: string; logoStripped: boolean } {
-  // Measure the *encoded* URL — base64url inflates the payload by a third,
+  // Measure the *encoded* URL - base64url inflates the payload by a third,
   // so a payload under the cap can still produce an over-long link.
   const make = (m: TemplateMeta) =>
     `${window.location.origin}/#t=${toBase64Url(JSON.stringify(m))}`

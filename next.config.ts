@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Bundling @sparticuz/chromium relocates its code away from bin/ (the actual
-  // Chromium binary), which is not JS and cannot be bundled — launch then fails
+  // Chromium binary), which is not JS and cannot be bundled - launch then fails
   // with "input directory .../bin does not exist". Externalizing keeps both
   // packages in node_modules where the file tracer ships them whole.
   serverExternalPackages: ["@sparticuz/chromium", "puppeteer-core", "puppeteer"],

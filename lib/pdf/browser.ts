@@ -5,7 +5,7 @@ import type { Browser } from 'puppeteer-core'
  *
  * - development/tests: the full `puppeteer` package's bundled Chrome
  * - production (Vercel): `puppeteer-core` driving `@sparticuz/chromium`,
- *   a Lambda-sized binary — a normal Chrome install doesn't exist there
+ *   a Lambda-sized binary - a normal Chrome install doesn't exist there
  *
  * The instance is cached per warm lambda; only a cold start pays the ~2s
  * launch. `browser.connected` guards against reusing one that crashed.

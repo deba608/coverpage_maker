@@ -4,7 +4,7 @@ import { extname, join, sep } from 'node:path'
 // Next refuses a static 'react-dom/server' import in app code (it assumes the
 // SSR-inside-SSR footgun). This is the sanctioned escape: the .edge build
 // carries the same legacy renderToStaticMarkup and is not blocked. Rendering a
-// layout to a string here is the whole point — the string goes to Chromium,
+// layout to a string here is the whole point - the string goes to Chromium,
 // not to the response.
 import { renderToStaticMarkup } from 'react-dom/server.edge'
 import type { ResolvedTemplate } from '@/lib/templates/registry'
@@ -24,7 +24,7 @@ const LAYOUT_CSS: Record<string, string> = {
 }
 
 /**
- * Fixed repo assets are read once per process — the lambda reuses the module
+ * Fixed repo assets are read once per process - the lambda reuses the module
  * across warm invocations, and the preview path hits these on every render.
  * Failed reads evict their promise so a transient fs error can retry.
  */
@@ -80,7 +80,7 @@ async function buildFontFaces(): Promise<string> {
 
 let facesPromise: Promise<string> | undefined
 function fontFaces(): Promise<string> {
-  // The composed @font-face block is pure output of immutable files — build it once.
+  // The composed @font-face block is pure output of immutable files - build it once.
   return (facesPromise ??= buildFontFaces())
 }
 
@@ -100,7 +100,7 @@ async function inlineLogo(logoPath: string | undefined): Promise<string | undefi
   // Imported templates already carry their logo inline.
   if (logoPath.startsWith('data:')) return logoPath
   // assetRef only checks the leading '/', so the read must be confined to
-  // /public and a known image extension — otherwise a hostile inline meta
+  // /public and a known image extension - otherwise a hostile inline meta
   // with logo: "/../../.env" would read arbitrary files into the PDF.
   const abs = join(PUBLIC_ROOT, logoPath)
   const mime = MIME_BY_EXT[extname(abs).toLowerCase()]
@@ -139,7 +139,7 @@ export async function buildHtml(
     )
   }
   // Several value sets → several .cs-page roots in one document. Each root is
-  // exactly 297mm tall, so Chromium paginates them 1:1 onto A4 pages — the
+  // exactly 297mm tall, so Chromium paginates them 1:1 onto A4 pages - the
   // "whole class in one PDF" path costs one render, not N.
   const rows = Array.isArray(values) ? values : [values]
   const body = rows

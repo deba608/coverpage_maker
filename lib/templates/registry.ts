@@ -52,7 +52,7 @@ export interface ResolvedTemplate {
 /**
  * Looks up a template and the component that renders it, resolving `layout`
  * through the layout registry. Returns undefined for an unknown id, or for a
- * template whose layout is missing — the schema test makes the latter a CI
+ * template whose layout is missing - the schema test makes the latter a CI
  * failure rather than something a user can hit.
  */
 export function getTemplate(id: string): ResolvedTemplate | undefined {

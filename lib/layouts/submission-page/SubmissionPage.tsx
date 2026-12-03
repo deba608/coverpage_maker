@@ -123,7 +123,7 @@ export function SubmissionPage({
           </div>
         )}
 
-        {/* ── Submitted to / by — tab-aligned two columns ── */}
+        {/* ── Submitted to / by - tab-aligned two columns ── */}
         {maxRows > 0 && (
           <div className="sp-submitted" {...zoneProps('details')}>
             <div className="sp-submitted-row sp-submitted-heading">

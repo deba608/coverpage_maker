@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Unknown template '${templateId}'` }, { status: 400 })
     }
   } else {
-    // Inline meta is client input — full schema validation, and it must name a
+    // Inline meta is client input - full schema validation, and it must name a
     // shared layout ('custom' means arbitrary code, which a request cannot ship).
     const parsedMeta = templateMetaSchema.safeParse(meta)
     if (!parsedMeta.success) {
@@ -67,8 +67,8 @@ export async function POST(request: Request) {
   }
 
   // Defence in depth: the UI disables download until required fields are
-  // filled, but the route never trusts the client. Every value set — the
-  // single one or each bulk row — passes the same validator.
+  // filled, but the route never trusts the client. Every value set - the
+  // single one or each bulk row - passes the same validator.
   const valuesSchema = valuesSchemaFor(template.meta.fields)
   const sets: Record<string, string>[] = []
   for (const [i, v] of (rows ?? [values!]).entries()) {

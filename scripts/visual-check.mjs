@@ -3,7 +3,7 @@
  *
  * Screenshots /dev/preview per template and pixel-diffs against the committed
  * baseline in tests/visual/. This is the test that actually catches layout
- * breakage — a CSS change that shifts the page fails here, not in a schema test.
+ * breakage - a CSS change that shifts the page fails here, not in a schema test.
  *
  *   node scripts/visual-check.mjs           compare against baselines
  *   node scripts/visual-check.mjs --update  rewrite baselines (after a wanted change)
@@ -65,7 +65,7 @@ for (const id of templateIds) {
   if (fraction > THRESHOLD) {
     const diffPath = join(BASELINE_DIR, `${id}.diff.png`)
     writeFileSync(diffPath, PNG.sync.write(diff))
-    console.error(`${id}: FAIL ${(fraction * 100).toFixed(2)}% pixels differ — see ${diffPath}`)
+    console.error(`${id}: FAIL ${(fraction * 100).toFixed(2)}% pixels differ - see ${diffPath}`)
     failed++
   } else {
     console.log(`${id}: ok (${(fraction * 100).toFixed(3)}% diff)`)

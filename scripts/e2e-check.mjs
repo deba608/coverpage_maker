@@ -1,5 +1,5 @@
 /**
- * Dev smoke test: drives the real app — fill form, screenshot, hit /api/render —
+ * Dev smoke test: drives the real app - fill form, screenshot, hit /api/render -
  * and checks the PDF magic bytes. node scripts/e2e-check.mjs (dev server running)
  */
 import puppeteer from 'puppeteer'
