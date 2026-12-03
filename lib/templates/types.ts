@@ -7,7 +7,7 @@ import type { ReactElement } from 'react'
  * the fields it collects. A layout is the React component that turns those into
  * an A4 page, written once and reused by many templates.
  *
- * Adding a template therefore means adding one JSON file (and a logo) — never
+ * Adding a template therefore means adding one JSON file (and a logo) - never
  * editing the form, the preview, the layout, or the render route.
  */
 
@@ -22,7 +22,7 @@ export type SlotId = 'title' | 'subtitle' | 'details' | 'left' | 'right'
 export interface FieldDef {
   /** Key in the values object. Unique within a template. */
   key: string
-  /** Input label, and — for `details` fields — the text left of the colon on the page. */
+  /** Input label, and - for `details` fields - the text left of the colon on the page. */
   label: string
   type: FieldType
   slot: SlotId
@@ -80,7 +80,7 @@ export interface CoverRule {
 /**
  * The knobs a layout exposes to its templates.
  *
- * Deliberately small. A layout is allowed to be opinionated — if a template
+ * Deliberately small. A layout is allowed to be opinionated - if a template
  * needs a knob that isn't here, that is evidence it wants a different layout,
  * not a bigger config.
  */
@@ -131,7 +131,7 @@ export interface BrandConfig {
 
 /**
  * `custom` means the template ships its own component instead of using a shared
- * layout. An escape hatch so one unusual design can never block the project —
+ * layout. An escape hatch so one unusual design can never block the project -
  * reaching for it twice on similar pages means a new shared layout is the right
  * answer instead.
  */

@@ -18,7 +18,7 @@ import { buildShareUrl, clearShareHash, copyText, readSharedTemplate } from '@/l
 
 /**
  * The whole client app. One values object is shared across templates, so
- * switching templates keeps any field the new template also defines —
+ * switching templates keeps any field the new template also defines -
  * name/roll/branch carry over for free.
  *
  * Imported templates come from this browser's localStorage; downloading one
@@ -33,24 +33,24 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     {},
   )
   const [downloading, setDownloading] = useState(false)
-  // Preview zoom, fed back by <Preview> — drag math converts screen px to mm
+  // Preview zoom, fed back by <Preview> - drag math converts screen px to mm
   // with it. Starts at the same default Preview uses pre-measurement.
   const [previewScale, setPreviewScale] = useState(0.5)
   const onScale = useCallback((s: number) => setPreviewScale(s), [])
   // Inline editing session: which field's value is being typed on the page.
-  // Lives with the other hooks — it must not sit below the early returns.
+  // Lives with the other hooks - it must not sit below the early returns.
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const restoreRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    // Deliberate one-time post-mount read — localStorage does not exist on the
+    // Deliberate one-time post-mount read - localStorage does not exist on the
     // server, and reading it during render would break hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCustomTemplates(listCustomTemplates())
 
-    // Share links carry a template in the URL fragment. Ask before adopting —
+    // Share links carry a template in the URL fragment. Ask before adopting -
     // a link is untrusted input even after schema validation.
     const shared = readSharedTemplate()
     if (shared && window.confirm(`Add the shared template "${shared.name}"?`)) {
@@ -58,7 +58,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         setCustomTemplates(listCustomTemplates())
         setTemplateId(shared.id)
       } else {
-        setNotice('Storage is full or unavailable — the shared template could not be saved.')
+        setNotice('Storage is full or unavailable - the shared template could not be saved.')
       }
     }
     if (shared) clearShareHash()
@@ -69,7 +69,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   const customIds = new Set(customTemplates.map((t) => t.id))
 
   // A template id saved in localStorage can go stale (cleared storage, an
-  // import that failed to save). Fall back to the first builtin — but say so
+  // import that failed to save). Fall back to the first builtin - but say so
   // instead of silently swapping the user's template.
   const resolved = resolve(templateId) ?? resolve(templates[0]?.id ?? '')
   const missingSelected = templateId !== '' && resolved !== undefined && templateId !== resolved.meta.id
@@ -85,7 +85,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   const { meta: baseMeta, Component } = resolved
 
   const overrides = overridesById[baseMeta.id] ?? {}
-  // Everything below — preview, print copy, single and bulk downloads — sees
+  // Everything below - preview, print copy, single and bulk downloads - sees
   // the same customized meta, so what you see is always what prints.
   const meta = applyOverrides(baseMeta, overrides)
 
@@ -155,14 +155,14 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     }
     setNotice(
       logoStripped
-        ? 'Share link copied. The seal image was too large to fit in a link — the recipient adds their own.'
+        ? 'Share link copied. The seal image was too large to fit in a link - the recipient adds their own.'
         : 'Share link copied to the clipboard.',
     )
   }
 
   function removeCustom(id: string) {
     if (!deleteCustomTemplate(id)) {
-      setNotice('Could not delete the template — browser storage refused.')
+      setNotice('Could not delete the template - browser storage refused.')
       return
     }
     setCustomTemplates((prev) => prev.filter((t) => t.id !== id))
@@ -223,7 +223,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         />
         {missingSelected && (
           <p className="mt-3 text-xs text-margin">
-            The selected template is no longer available in this browser — showing{' '}
+            The selected template is no longer available in this browser - showing{' '}
             {resolved.meta.name} instead.
           </p>
         )}
@@ -276,7 +276,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             )}
             {error && (
               <p className="mt-2 text-xs text-margin">
-                {error} You can also print this page with Ctrl+P — the preview prints as the full
+                {error} You can also print this page with Ctrl+P - the preview prints as the full
                 A4 sheet.
               </p>
             )}
@@ -285,7 +285,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
 
         <section aria-label="Preview" className="min-w-0 lg:sticky lg:top-8">
           <h2 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
-            Preview — click a section, double-click text to type
+            Preview - click a section, double-click text to type
           </h2>
           <ElementSelector
             brand={baseMeta.brand}
@@ -310,7 +310,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         </section>
       </div>
 
-      {/* Unscaled copy used only by Ctrl+P — the fallback when /api/render fails. */}
+      {/* Unscaled copy used only by Ctrl+P - the fallback when /api/render fails. */}
       <div className="print-only" aria-hidden>
         <Component brand={meta.brand} fields={meta.fields} values={values} />
       </div>

@@ -40,7 +40,7 @@ export interface RestoredBackup {
 }
 
 /**
- * Validates and applies a backup file. Templates are re-validated one by one —
+ * Validates and applies a backup file. Templates are re-validated one by one -
  * a hand-edited or truncated entry is skipped, not fatal. Returns what was
  * restored so the caller can merge it into React state.
  */

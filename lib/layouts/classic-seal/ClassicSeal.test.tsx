@@ -91,7 +91,7 @@ describe('ClassicSeal', () => {
     expect(preview).toContain('cs-resize-handle')
   })
 
-  it('tags values and zones only in interactive mode — the PDF path stays clean', () => {
+  it('tags values and zones only in interactive mode - the PDF path stays clean', () => {
     const pdf = renderToStaticMarkup(
       <ClassicSeal brand={meta.brand} fields={meta.fields} values={full} />,
     )

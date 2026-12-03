@@ -1,6 +1,6 @@
 import { ImportEditor } from '@/components/ImportEditor'
 
-export const metadata = { title: 'Import a template — Coverpage Maker' }
+export const metadata = { title: 'Import a template - Coverpage Maker' }
 
 export default function ImportPage() {
   return (
@@ -11,7 +11,7 @@ export default function ImportPage() {
         </h1>
         <p className="mt-2 max-w-xl text-sm">
           Drop the PDF you already use. The college name, seal, and the blanks you fill in are
-          picked out automatically — check them, fix anything, save.
+          picked out automatically - check them, fix anything, save.
         </p>
       </header>
       <ImportEditor />

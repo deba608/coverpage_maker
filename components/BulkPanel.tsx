@@ -15,7 +15,7 @@ import { ZipWriter } from '@/lib/bulk/zip'
 /** Render route cap for merged PDF pages. */
 const MERGE_LIMIT = 200
 
-/** Parallel fetches per ZIP run — bounded so the lambda's one browser isn't hammered. */
+/** Parallel fetches per ZIP run - bounded so the lambda's one browser isn't hammered. */
 const ZIP_CONCURRENCY = 5
 
 /**
@@ -23,7 +23,7 @@ const ZIP_CONCURRENCY = 5
  * Excel/Sheets), validate them, and generate either a ZIP of per-student PDFs
  * or one merged PDF in row order.
  *
- * Fields the sheet doesn't have take the form's current value for every row —
+ * Fields the sheet doesn't have take the form's current value for every row -
  * the form is where the class constants (Lab Name, Semester…) live, the sheet
  * holds only what varies per student.
  */
@@ -167,7 +167,7 @@ export function BulkPanel({
       {open && (
         <div className="mt-4 space-y-4">
           <p className="text-xs">
-            Bring a class list — CSV file or paste straight from Excel/Sheets. Columns the sheet
+            Bring a class list - CSV file or paste straight from Excel/Sheets. Columns the sheet
             doesn&apos;t have (Lab Name, Semester…) are taken from the form above for every
             student.
           </p>
@@ -223,7 +223,7 @@ export function BulkPanel({
           {matched && (
             <div className="space-y-2">
               <p className="text-xs">
-                <span className="font-semibold text-ink">{sourceName}</span> — {valid.length}{' '}
+                <span className="font-semibold text-ink">{sourceName}</span> - {valid.length}{' '}
                 ready
                 {invalid.length > 0 && (
                   <span className="text-margin">, {invalid.length} with problems (skipped)</span>

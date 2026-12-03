@@ -5,7 +5,7 @@
  *
  * All paths return the same string[][] rows (header + data), so the existing
  * matchCsv/parseDelimited pipeline needs no changes. Column names come out as
- * the raw cell text the user typed — the caller normalises casing.
+ * the raw cell text the user typed - the caller normalises casing.
  */
 
 import { parseDelimited } from './csv'

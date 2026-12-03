@@ -28,7 +28,7 @@ export function listCustomTemplates(): TemplateMeta[] {
 
 /**
  * Persists a template. Returns false instead of throwing when the browser
- * refuses (private mode, quota) — callers surface that as a notice.
+ * refuses (private mode, quota) - callers surface that as a notice.
  */
 export function saveCustomTemplate(meta: TemplateMeta): boolean {
   const rest = listCustomTemplates().filter((t) => t.id !== meta.id)

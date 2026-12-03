@@ -16,7 +16,7 @@ type Stage = { step: 'drop' } | { step: 'parsing' } | { step: 'edit'; meta: Temp
 
 /**
  * The importer: drop a coverpage PDF, get a guessed template, correct it, save.
- * Everything runs in this browser — the PDF never leaves the machine.
+ * Everything runs in this browser - the PDF never leaves the machine.
  */
 export function ImportEditor() {
   const router = useRouter()
@@ -39,7 +39,7 @@ export function ImportEditor() {
       if (parsed.logo) meta.brand.logo = parsed.logo
       setStage({ step: 'edit', meta })
     } catch {
-      setProblem('Could not read that PDF. If it is a scanned image, the text cannot be extracted — build the template by hand instead.')
+      setProblem('Could not read that PDF. If it is a scanned image, the text cannot be extracted - build the template by hand instead.')
       setStage({ step: 'drop' })
     }
   }
@@ -67,7 +67,7 @@ export function ImportEditor() {
             <span className="block text-sm">
               {parsing
                 ? 'Finding the college name, the seal, and the fields you fill in.'
-                : 'or click to choose a file. It is read here in your browser — never uploaded.'}
+                : 'or click to choose a file. It is read here in your browser - never uploaded.'}
             </span>
           </span>
         </button>
@@ -81,17 +81,17 @@ export function ImportEditor() {
         {problem && <p className="mt-3 text-sm text-margin">{problem}</p>}
         <p className="mt-4 text-xs">
           Works best with a PDF that has real text (exported from Word or Canva). A filled-in
-          example beats a blank one — the sample values teach the importer which parts change.
+          example beats a blank one - the sample values teach the importer which parts change.
         </p>
       </div>
     )
   }
 
   return <Editor initial={stage.meta} onSave={(meta) => {
-    // Storage can refuse (private mode, quota) — stay on the editor with an
+    // Storage can refuse (private mode, quota) - stay on the editor with an
     // explanation instead of navigating away as if nothing happened.
     if (!saveCustomTemplate(meta)) {
-      setProblem('Could not save — browser storage is full or unavailable.')
+      setProblem('Could not save - browser storage is full or unavailable.')
       setStage({ step: 'drop' })
       return
     }
@@ -121,7 +121,7 @@ function Editor({ initial, onSave }: { initial: TemplateMeta; onSave: (meta: Tem
   const addField = () =>
     setMeta((m) => {
       // Length-based keys collide after a removal, and the schema rejects
-      // duplicate keys — pick the first free number instead.
+      // duplicate keys - pick the first free number instead.
       const taken = new Set(m.fields.map((f) => f.key))
       let n = m.fields.length + 1
       while (taken.has(`field${n}`)) n++
@@ -268,14 +268,14 @@ function Editor({ initial, onSave }: { initial: TemplateMeta; onSave: (meta: Tem
             </p>
           )}
           <p className="mt-2 text-xs">
-            Saved in this browser only — it appears on your template shelf, ready to use.
+            Saved in this browser only - it appears on your template shelf, ready to use.
           </p>
         </section>
       </div>
 
       <div className="min-w-0 lg:sticky lg:top-8">
         <h2 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
-          Preview — updates as you edit
+          Preview - updates as you edit
         </h2>
         {layout && validation.success ? (
           <Preview>

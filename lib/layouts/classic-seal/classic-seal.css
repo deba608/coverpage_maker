@@ -1,5 +1,5 @@
 /*
- * classic-seal — centred institution block, seal, title, and a boxed
+ * classic-seal - centred institution block, seal, title, and a boxed
  * "Submitted By" details table. Geometry measured from the Sambalpur reference
  * PDF (see scripts/inspect-pdf.mjs) and normalised from its 299.9mm export
  * height to true A4.
@@ -140,7 +140,7 @@
   vertical-align: top;
 }
 
-/* td type selector above outranks a lone class — match it. */
+/* td type selector above outranks a lone class - match it. */
 .cs-details-table td.cs-details-label {
   min-width: 33mm;
   white-space: nowrap;

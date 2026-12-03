@@ -1,7 +1,7 @@
 import type { BrandConfig, TemplateMeta } from '@/lib/templates/types'
 
 /**
- * User tweaks layered over a template's brand config. Every key is optional —
+ * User tweaks layered over a template's brand config. Every key is optional -
  * only what the user actually changed is stored, so a template update still
  * shows through everywhere the user didn't override it.
  *
@@ -72,7 +72,7 @@ export function fileToLogoDataUri(file: File, maxPx = 800): Promise<string> {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
       const uri = canvas.toDataURL('image/png')
       if (uri.length > 1_000_000) {
-        return reject(new Error('Logo is too detailed even after resizing — try a simpler image'))
+        return reject(new Error('Logo is too detailed even after resizing - try a simpler image'))
       }
       resolve(uri)
     }

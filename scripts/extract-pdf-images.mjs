@@ -97,7 +97,7 @@ while ((match = dictRe.exec(text)) !== null) {
       } else {
         writeFileSync(`${base}.bin`, raw)
         console.log(
-          `${base}.bin  ${width}x${height}  ${bpc}bpc ${colorSpace} — unhandled, raw samples written`,
+          `${base}.bin  ${width}x${height}  ${bpc}bpc ${colorSpace} - unhandled, raw samples written`,
         )
       }
     } else {

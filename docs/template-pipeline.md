@@ -1,10 +1,10 @@
-# Template pipeline — from a source PDF to a live template
+# Template pipeline - from a source PDF to a live template
 
 What happens, step by step, when a new coverpage PDF arrives. This is the exact
 flow used for `Coverpage_CN.pdf` (the Sambalpur template); every future
 template follows it.
 
-**Scope note:** the app itself has no upload — end users only fill forms. This
+**Scope note:** the app itself has no upload - end users only fill forms. This
 document is the *authoring* pipeline: how a source file becomes a registered
 template in the repo.
 
@@ -24,7 +24,7 @@ source PDF ──► 1 inspect (geometry) ──► 2 classify static/field ─�
 
 ---
 
-## Step 1 — Measure: `scripts/inspect-pdf.mjs`
+## Step 1 - Measure: `scripts/inspect-pdf.mjs`
 
 ```bash
 node scripts/inspect-pdf.mjs path/to/source.pdf
@@ -46,7 +46,7 @@ The output is the page's exact geometry. Layout CSS is then transcription of
 these numbers, not eyeballing a screenshot. It also lists embedded images, so
 you know a seal is in there before trying to extract it.
 
-## Step 2 — Classify: static vs field
+## Step 2 - Classify: static vs field
 
 The one step that needs judgment. Every string from step 1 gets a verdict,
 using these signals:
@@ -59,11 +59,11 @@ using these signals:
 | Looks personal (name, roll pattern like `24BTCSE04`) | **field** |
 | From a small known set (A/B/C, CSE/EE, 1st–8th) | **field**, type `select` with options |
 
-The result is a table — every string marked static or field — that the template
+The result is a table - every string marked static or field - that the template
 owner approves before anything is written. Ambiguous cases (is faculty name
 fixed? auto-fill the date?) are asked, not guessed.
 
-## Step 3 — Extract assets: `scripts/extract-pdf-logo.mjs`
+## Step 3 - Extract assets: `scripts/extract-pdf-logo.mjs`
 
 ```bash
 node scripts/extract-pdf-logo.mjs source.pdf public/templates/<id>/seal.png
@@ -72,13 +72,13 @@ node scripts/extract-pdf-logo.mjs source.pdf public/templates/<id>/seal.png
 A logo lives in a PDF as **two** streams: the colour bitmap and a greyscale
 `/SMask` holding its transparency. Extracted naively, black line-art is just a
 black rectangle. The script inflates both streams and re-pairs them
-pixel-by-pixel into a transparent RGBA PNG at the source's full resolution —
+pixel-by-pixel into a transparent RGBA PNG at the source's full resolution -
 sharper than any screenshot crop.
 
 It warns if the result is under ~800px wide (soft in print). Swapping in a
 better scan later touches nothing else.
 
-## Step 4 — Pick or build a layout
+## Step 4 - Pick or build a layout
 
 Compare the page's *structure* (not its words) against `lib/layouts/`:
 
@@ -90,7 +90,7 @@ Compare the page's *structure* (not its words) against `lib/layouts/`:
   preview, the PDF, and the printed page are the same size. Expected total
   across all colleges: 3–4 layouts ever.
 
-## Step 5 — Write `template.json`
+## Step 5 - Write `template.json`
 
 Step 2's table, transcribed. Statics go in `brand`, fields go in `fields[]`:
 
@@ -128,7 +128,7 @@ Same object read three times, so the form and the page can never disagree.
 `slot` says where on the page the value lands (`title` / `subtitle` /
 `details`).
 
-## Step 6 — Register and validate
+## Step 6 - Register and validate
 
 One line in `lib/templates/registry.ts`:
 
@@ -147,9 +147,9 @@ npm test
 The schema test validates every `template.json` in the repo: kebab-case id
 matching its folder, unique field keys, `options` present on every `select`,
 the layout id resolving, every slot being one the layout declares. A typo fails
-here with a message — never in production as a broken page.
+here with a message - never in production as a broken page.
 
-## Step 7 — Thumbnail and visual baseline
+## Step 7 - Thumbnail and visual baseline
 
 ```bash
 node scripts/make-thumb.mjs <id>     # picker thumbnail (dev server running)
@@ -159,7 +159,7 @@ npm run test:visual                  # records tests/visual/<id>.png baseline
 From now on any CSS change that shifts this template's pixels fails the visual
 diff (`--update` re-blesses after intentional changes).
 
-## Step 8 — Push → live
+## Step 8 - Push → live
 
 Commit, push, Vercel builds, the template appears in the picker.
 
@@ -174,5 +174,5 @@ Commit, push, Vercel builds, the template appears in the picker.
 | 5 write JSON | transcribed by hand | emitted as a draft by the importer |
 | 4 layouts | human, rare | human, rare |
 
-Steps 1 and 3 were deliberately built as reusable scripts — they are the
+Steps 1 and 3 were deliberately built as reusable scripts - they are the
 importer's front half, already written.

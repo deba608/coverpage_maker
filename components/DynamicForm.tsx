@@ -4,7 +4,7 @@ import type { FieldDef, TemplateValues } from '@/lib/templates/types'
 
 /**
  * Renders one input per FieldDef. Knows nothing about layouts or any specific
- * template — the schema drives everything, which is what lets a new template
+ * template - the schema drives everything, which is what lets a new template
  * ship as JSON only.
  */
 export function DynamicForm({

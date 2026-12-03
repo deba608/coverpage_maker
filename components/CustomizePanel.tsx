@@ -31,7 +31,7 @@ const LOGO_ALIGN_LABELS: Record<'left' | 'center' | 'right', string> = {
 /**
  * The "make it yours" panel: border, ink colour, typeface, seal size, alignment,
  * position, and a replacement seal upload. Everything is an override on top of the
- * template — Reset returns to exactly what the template ships.
+ * template - Reset returns to exactly what the template ships.
  */
 export function CustomizePanel({
   brand,

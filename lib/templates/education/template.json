@@ -1,6 +1,6 @@
 {
   "id": "education",
-  "name": "Education — Report",
+  "name": "Education - Report",
   "description": "Education practical examination report coverpage",
   "thumbnail": "/templates/education/thumb.png",
   "layout": "submission-page",

@@ -65,7 +65,7 @@ function NumInput({
   onChange: (v: number) => void
 }) {
   // Draft state holds partial input ("-", "") while typing. Committing only
-  // finite numbers keeps NaN out of the overrides — a stored NaN serializes
+  // finite numbers keeps NaN out of the overrides - a stored NaN serializes
   // to null in localStorage and later fails schema validation on download.
   const [draft, setDraft] = useState<string | null>(null)
   return (
@@ -154,7 +154,7 @@ export function ElementSelector({
   ]
 
   // Persistent outline on the active region: style the live preview DOM
-  // directly — CSS cannot key off React state. Cleaned up on every change so
+  // directly - CSS cannot key off React state. Cleaned up on every change so
   // switching tabs (or collapsing) never leaves a stale ring behind.
   useEffect(() => {
     const root = pageRef.current
@@ -186,7 +186,7 @@ export function ElementSelector({
       return
     }
     // Keystrokes moving the caret inside the open editor must not flip tabs
-    // or toggle the panel — clicks there are text edits, not selection.
+    // or toggle the panel - clicks there are text edits, not selection.
     if ((e.target as HTMLElement).closest('[data-editing]')) return
     const zoneId = (e.target as HTMLElement)
       .closest('[data-zone]')

@@ -1,4 +1,4 @@
-# Coverpage Maker — Design Spec
+# Coverpage Maker - Design Spec
 
 **Date:** 2026-08-06 (amended: layouts + config)
 **Status:** Draft
@@ -16,7 +16,7 @@ A web app where a user picks a template, fills a form that the template itself
 defines, sees a live preview, and downloads a print-ready A4 PDF.
 
 **And:** adding the second, fifth, and twentieth template must get progressively
-cheaper — not cost the same as the first.
+cheaper - not cost the same as the first.
 
 ## Non-goals
 
@@ -29,7 +29,7 @@ cheaper — not cost the same as the first.
 
 | Decision | Choice | Why |
 |---|---|---|
-| Template format | **Layout component + JSON config** | See "Layouts vs templates" — the decision that makes template #10 cheap. |
+| Template format | **Layout component + JSON config** | See "Layouts vs templates" - the decision that makes template #10 cheap. |
 | Render to PDF | Headless Chromium (Puppeteer) `page.pdf()` | Same engine that draws the preview, so preview and PDF are identical by construction. |
 | Field definition | Per-template JSON schema | Solves "inputs vary per template" without code changes. |
 | Framework | Next.js 16 (App Router), TypeScript | Server route for PDF, static hosting for the rest, deploys to Vercel unmodified. |
@@ -46,7 +46,7 @@ is effectively impossible.
 
 **One React component per template.** The obvious approach, and what the first
 version of this spec said. Rejected because it makes every template cost the same
-— a per-template CSS rewrite forever. See below.
+- a per-template CSS rewrite forever. See below.
 
 **Server-side image render (Satori / node-canvas).** Lighter than Chromium, but
 introduces a second layout engine that disagrees with the browser preview. The
@@ -65,7 +65,7 @@ outer border → institution name → address → seal
 ```
 
 covers the overwhelming majority of them. What actually differs between colleges
-is the institution name, the logo, the typeface, and the border treatment — not
+is the institution name, the logo, the typeface, and the border treatment - not
 the structure.
 
 **So the unit of reuse is a layout, and a template is data.**
@@ -92,12 +92,12 @@ lib/templates/sambalpur-lab/    ← data, no code at all
 | A genuinely novel design | A new layout component. Expected total: 3–4 layouts ever. |
 
 Roughly four layouts should cover everything: `classic-seal` (centred, bordered,
-seal — the Sambalpur page), `banner-header` (coloured header band), `minimal-line`
+seal - the Sambalpur page), `banner-header` (coloured header band), `minimal-line`
 (rules instead of boxes), `boxed-grid` (two-column detail table).
 
 ### BrandConfig
 
-The knobs a layout exposes to its templates. Deliberately small — a layout is
+The knobs a layout exposes to its templates. Deliberately small - a layout is
 allowed to be opinionated. If a template needs a knob that isn't here, that's
 evidence it wants a different layout, not a bigger config.
 
@@ -118,9 +118,9 @@ interface BrandConfig {
 A layout declares named slots; each field names the slot it renders into. This is
 what lets one layout serve templates with different field counts.
 
-- `title` — the big centred line (e.g. "CN LAB")
-- `subtitle` — under the title (e.g. "4th Semester")
-- `details` — the boxed `label : value` rows, one per field assigned here
+- `title` - the big centred line (e.g. "CN LAB")
+- `subtitle` - under the title (e.g. "4th Semester")
+- `details` - the boxed `label : value` rows, one per field assigned here
 
 A `details` field renders as `Label : value` using the field's own `label`, so the
 form and the page can never disagree about wording. Fields render in declaration
@@ -130,7 +130,7 @@ order within their slot.
 
 A template may set `"layout": "custom"` and ship its own `Template.tsx`. The
 registry supports it; nothing else changes. This exists so one weird design can
-never block the project — but reaching for it twice for similar pages means a new
+never block the project - but reaching for it twice for similar pages means a new
 shared layout is the right answer instead.
 
 ---
@@ -169,17 +169,17 @@ that to Chromium. There is no second implementation of the layout to keep in syn
 
 ## Components
 
-### 1. Types — `lib/templates/types.ts`
+### 1. Types - `lib/templates/types.ts`
 
 `FieldDef`, `BrandConfig`, `TemplateMeta`, `LayoutProps`. The whole contract.
 
-### 2. Schema — `lib/templates/schema.ts`
+### 2. Schema - `lib/templates/schema.ts`
 
 Zod mirror of the types, plus `valuesSchemaFor(fields)` which builds a per-template
 validator for submitted values. Two jobs: failing CI on a malformed
 `template.json`, and never trusting the client in the render route.
 
-### 3. Layout registry — `lib/layouts/registry.ts`
+### 3. Layout registry - `lib/layouts/registry.ts`
 
 Maps `LayoutId` → component. A layout component's contract:
 
@@ -188,26 +188,26 @@ function ClassicSeal({ brand, fields, values }: LayoutProps): ReactElement
 ```
 
 Pure function of props. No hooks, no browser APIs (it renders on the server), no
-network requests — fonts and logos come from `/public`. Renders exactly one
+network requests - fonts and logos come from `/public`. Renders exactly one
 `210mm × 297mm` root.
 
-### 4. Template registry — `lib/templates/registry.ts`
+### 4. Template registry - `lib/templates/registry.ts`
 
 Static imports of every `template.json`. Exports `listTemplates()` and
 `getTemplate(id)`, the latter resolving the layout component too. Static because a
 runtime filesystem scan does not work on a serverless host.
 
-### 5. DynamicForm — `components/DynamicForm.tsx`
+### 5. DynamicForm - `components/DynamicForm.tsx`
 
 Maps `FieldDef[]` → inputs. Knows nothing about layouts or any specific template.
 
-### 6. Preview — `components/Preview.tsx`
+### 6. Preview - `components/Preview.tsx`
 
 Renders the layout inside a container scaled with `transform: scale(k)` where
 `k = containerWidth / 794px` (A4 at 96 dpi). Scaling the whole page keeps the
 preview geometrically identical to the PDF at any viewport size.
 
-### 7. Render route — `app/api/render/route.ts`
+### 7. Render route - `app/api/render/route.ts`
 
 `POST { templateId, values }` → PDF. Look up template → validate values (400 on
 unknown id or missing required field) → `renderToStaticMarkup` → launch Chromium →
@@ -218,7 +218,7 @@ true })` → stream back as an attachment. Browser instance cached per warm lamb
 
 One `values: Record<string, string>` object lives in the page component. The form
 writes it, the preview reads it, the download posts it. Switching templates keeps
-values whose keys the new template also defines — so name/roll/branch carry over
+values whose keys the new template also defines - so name/roll/branch carry over
 between templates for free.
 
 ## Adding a template
@@ -234,7 +234,7 @@ lib/templates/vssut-dbms/
 ```json
 {
   "id": "vssut-dbms",
-  "name": "VSSUT — DBMS Lab",
+  "name": "VSSUT - DBMS Lab",
   "description": "Bordered coverpage with university seal",
   "thumbnail": "/templates/vssut-dbms/thumb.png",
   "layout": "classic-seal",
@@ -273,7 +273,7 @@ Plus one line in `registry.ts`. No CSS, no component, no build knowledge.
 
 ## Testing
 
-- **Schema validation** (vitest): every `template.json` parses; field keys unique; every `select` has `options`; every `layout` id resolves; every `slot` is one its layout declares. Runs over all templates automatically. **This is what makes JSON-only authoring safe** — a bad template fails CI instead of shipping a broken page.
+- **Schema validation** (vitest): every `template.json` parses; field keys unique; every `select` has `options`; every `layout` id resolves; every `slot` is one its layout declares. Runs over all templates automatically. **This is what makes JSON-only authoring safe** - a bad template fails CI instead of shipping a broken page.
 - **Layout purity** (vitest + RTL): each layout renders to static markup with empty values and with full values without throwing.
 - **API route** (vitest): valid payload → `%PDF` magic bytes; missing required field → 400; unknown id → 400.
 - **Visual regression** (Playwright): screenshot the preview per template against a committed baseline. The test that actually catches layout breakage.

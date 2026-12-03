@@ -1,6 +1,6 @@
 # Adding a template
 
-No CSS, no components — a template is data.
+No CSS, no components - a template is data.
 
 ## Steps
 
@@ -13,7 +13,7 @@ lib/templates/<your-id>/template.json
 ```json
 {
   "id": "your-id",
-  "name": "Your College — Lab Record",
+  "name": "Your College - Lab Record",
   "description": "Short line shown under the name",
   "thumbnail": "/templates/your-id/thumb.png",
   "layout": "classic-seal",
@@ -39,7 +39,7 @@ lib/templates/<your-id>/template.json
    ≥800px wide prints sharp; `scripts/extract-pdf-logo.mjs` can pull one out of
    an existing PDF).
 
-3. Register it — one line in `lib/templates/registry.ts`:
+3. Register it - one line in `lib/templates/registry.ts`:
 
 ```ts
 import yourId from './your-id/template.json'

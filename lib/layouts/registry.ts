@@ -10,7 +10,7 @@ export interface RegisteredLayout {
   /**
    * Click-to-edit regions, matching the data-zone tags the layout emits in
    * interactive (preview) mode. Layout-specific, so it lives beside the
-   * layout — drives the editor's tab bar.
+   * layout - drives the editor's tab bar.
    */
   tabs?: readonly LayoutTab[]
 }
@@ -34,7 +34,7 @@ export const layouts: Partial<Record<LayoutId, RegisteredLayout>> = {
     Component: ClassicSeal,
     slots: ['title', 'subtitle', 'details'],
     // Mirrors the data-zone tags in ClassicSeal. Subtitle maps to the
-    // title tab — the panel controls are identical.
+    // title tab - the panel controls are identical.
     tabs: [
       { id: 'heading', label: 'Heading' },
       { id: 'seal', label: 'Seal' },

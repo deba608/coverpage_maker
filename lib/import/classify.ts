@@ -1,5 +1,5 @@
 /**
- * Turns parsed PDF text into a draft TemplateMeta — the importer's guessing
+ * Turns parsed PDF text into a draft TemplateMeta - the importer's guessing
  * half. The user corrects the guesses in the editor; this only has to be
  * right often enough to save typing.
  *
@@ -71,7 +71,7 @@ export function classify(items: TextItem[], pageHeightMm: number): TemplateMeta 
     if (colonMatch && !topThird) {
       const label = colonMatch[1].trim()
       const sample = colonMatch[2].trim()
-      // A heading like "Submitted By :-" has no value — the layout prints it already.
+      // A heading like "Submitted By :-" has no value - the layout prints it already.
       if (!sample && /submitted|certificate/i.test(label)) continue
       const known = KNOWN_OPTION_SETS.find((k) => k.match.test(sample))
       fields.push({

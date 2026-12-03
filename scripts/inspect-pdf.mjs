@@ -30,7 +30,7 @@ for (let n = 1; n <= doc.numPages; n++) {
   const [, , widthPt, heightPt] = page.view
 
   console.log(
-    `\n=== page ${n} — ${(widthPt / PT_PER_MM).toFixed(1)} x ${(heightPt / PT_PER_MM).toFixed(1)} mm ` +
+    `\n=== page ${n} - ${(widthPt / PT_PER_MM).toFixed(1)} x ${(heightPt / PT_PER_MM).toFixed(1)} mm ` +
       `(${widthPt.toFixed(1)} x ${heightPt.toFixed(1)} pt) ===`,
   )
 

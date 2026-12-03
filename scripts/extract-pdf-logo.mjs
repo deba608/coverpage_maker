@@ -2,7 +2,7 @@
  * Extracts a PDF's logo as a transparent PNG.
  *
  * PDF stores a soft-masked image as two streams: the colour bitmap and a
- * greyscale /SMask holding its alpha. Extracted separately they look useless —
+ * greyscale /SMask holding its alpha. Extracted separately they look useless -
  * the colour half of a black line-art seal is a solid black rectangle. This
  * pairs them back up and writes RGBA.
  *
@@ -104,7 +104,7 @@ console.log(
 )
 if (width < 800) {
   console.log(
-    `warning: ${width}px wide. At 55mm that is ~${Math.round(width / (55 / 25.4))} dpi — soft in print. ` +
+    `warning: ${width}px wide. At 55mm that is ~${Math.round(width / (55 / 25.4))} dpi - soft in print. ` +
       'A higher-resolution source is worth finding.',
   )
 }

@@ -1,7 +1,7 @@
 import type { FieldDef, TemplateValues } from '@/lib/templates/types'
 
 /**
- * CSV in, values out — the bulk pipeline's data leg.
+ * CSV in, values out - the bulk pipeline's data leg.
  *
  * Column headers are field *labels* (what a teacher pasting from a class list
  * recognises), matched case-insensitively to the template's fields. Parsing
@@ -81,7 +81,7 @@ export interface MatchResult {
   rows: BulkRow[]
   /** Labels of fields with no CSV column, filled from the form for every row. */
   fromForm: string[]
-  /** Labels of required fields with no CSV column AND no form value — blocking. */
+  /** Labels of required fields with no CSV column AND no form value - blocking. */
   missingColumns: string[]
 }
 
@@ -89,7 +89,7 @@ export interface MatchResult {
  * Matches a parsed CSV against a template's fields.
  *
  * Header labels are matched case-insensitively with whitespace collapsed, so
- * "Roll  no" finds "Roll No". Unknown columns are ignored — a class list often
+ * "Roll  no" finds "Roll No". Unknown columns are ignored - a class list often
  * has extras like email.
  *
  * A field with no column is not automatically an error: it falls back to
