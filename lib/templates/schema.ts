@@ -49,8 +49,10 @@ export const brandConfigSchema = z.object({
   logoAlign: z.enum(['left', 'center', 'right']).optional(),
   logoOffsetYMm: z.number().min(-50).max(50).optional(),
   logoOffsetXMm: z.number().min(-80).max(80).optional(),
+  docType: z.string().max(60).optional(),
+  docConnector: z.string().max(20).optional(),
   font: z.enum(['serif', 'sans', 'times', 'garamond']),
-  border: z.enum(['double', 'single', 'none']),
+  border: z.enum(['double', 'single', 'triple', 'none']),
   accentColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, 'accentColor must be a 6-digit hex colour')
