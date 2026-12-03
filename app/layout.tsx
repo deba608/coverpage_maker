@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Instrument_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
+const display = Source_Serif_4({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["600", "700"],
@@ -15,9 +15,10 @@ const body = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Coverpage Maker",
+  title: "Coverpage Maker — Print-ready A4 coverpages",
   description:
-    "Generate print-ready A4 coverpage PDFs for lab reports and assignments",
+    "Pick a university coverpage template, fill in your details, and download a print-ready A4 PDF for lab records, assignments and term papers.",
+  applicationName: "Coverpage Maker",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

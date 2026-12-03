@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import type { FieldDef, TemplateMeta, TemplateValues } from '@/lib/templates/types'
+import { IconChevronDown, IconUsers } from './icons'
 import {
   buildTemplateCsv,
   matchCsv,
@@ -149,24 +150,26 @@ export function BulkPanel({
   }
 
   return (
-    <div className="mt-6 border-t border-rule pt-4">
+    <div className="disclosure">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between text-left"
+        className="disclosure-trigger"
       >
-        <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
-          Whole class at once
+        <span className="disclosure-icon">
+          <IconUsers className="h-4 w-4" />
         </span>
-        <span className="text-sm text-pencil" aria-hidden>
-          {open ? '−' : '+'}
+        <span className="min-w-0">
+          <span className="disclosure-title">Whole class at once</span>
+          <span className="disclosure-sub">CSV or pasted rows → a ZIP of PDFs, or one merged file.</span>
         </span>
+        <IconChevronDown className="disclosure-chevron h-4 w-4" />
       </button>
 
       {open && (
-        <div className="mt-4 space-y-4">
-          <p className="text-xs">
+        <div className="disclosure-body space-y-4">
+          <p className="text-xs leading-relaxed text-muted">
             Bring a class list — CSV file or paste straight from Excel/Sheets. Columns the sheet
             doesn&apos;t have (Lab Name, Semester…) are taken from the form above for every
             student.
@@ -221,8 +224,8 @@ export function BulkPanel({
           )}
 
           {matched && (
-            <div className="space-y-2">
-              <p className="text-xs">
+            <div className="tint-section space-y-2">
+              <p className="text-xs text-muted">
                 <span className="font-semibold text-ink">{sourceName}</span> — {valid.length}{' '}
                 ready
                 {invalid.length > 0 && (
@@ -231,7 +234,7 @@ export function BulkPanel({
               </p>
 
               {matched.fromForm.length > 0 && (
-                <p className="text-xs">
+                <p className="text-xs text-muted">
                   <span className="font-semibold text-ink">From the form for all rows:</span>{' '}
                   {matched.fromForm.join(', ')}
                 </p>
@@ -245,7 +248,7 @@ export function BulkPanel({
               )}
 
               {invalid.length > 0 && (
-                <ul className="max-h-28 space-y-0.5 overflow-y-auto text-xs text-pencil">
+                <ul className="max-h-28 space-y-0.5 overflow-y-auto text-xs text-muted">
                   {invalid.slice(0, 20).map((r) => (
                     <li key={r.index}>
                       Row {r.index}: {r.errors.join('; ')}
@@ -254,9 +257,9 @@ export function BulkPanel({
                 </ul>
               )}
 
-              <fieldset className="flex gap-4 text-xs">
+              <fieldset className="grid gap-2 sm:grid-cols-2">
                 <legend className="sr-only">Output format</legend>
-                <label className="flex items-center gap-1.5">
+                <label className="choice">
                   <input
                     type="radio"
                     name="bulk-output"
@@ -265,9 +268,7 @@ export function BulkPanel({
                   />
                   One PDF each (ZIP)
                 </label>
-                <label
-                  className={`flex items-center gap-1.5 ${mergedAllowed ? '' : 'opacity-40'}`}
-                >
+                <label className={`choice ${mergedAllowed ? '' : 'opacity-40'}`}>
                   <input
                     type="radio"
                     name="bulk-output"
@@ -294,18 +295,33 @@ export function BulkPanel({
                     : `Generate ${valid.length} PDF${valid.length === 1 ? '' : 's'} (ZIP)`}
               </button>
               {generating && output === 'zip' && (
-                <button
-                  type="button"
-                  className="btn-ghost w-full"
-                  onClick={() => (cancelled.current = true)}
-                >
-                  Cancel
-                </button>
+                <div className="space-y-1.5">
+                  <div
+                    className="progress"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={progress.total}
+                    aria-valuenow={progress.done}
+                    aria-label="Generating PDFs"
+                  >
+                    <span style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+                  </div>
+                  <p className="helper">
+                    {progress.done} of {progress.total} PDFs ready
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-ghost w-full"
+                    onClick={() => (cancelled.current = true)}
+                  >
+                    Cancel
+                  </button>
+                </div>
               )}
             </div>
           )}
 
-          {error && <p className="text-xs text-margin">{error}</p>}
+          {error && <p className="alert alert-danger">{error}</p>}
         </div>
       )}
     </div>

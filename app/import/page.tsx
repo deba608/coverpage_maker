@@ -1,31 +1,34 @@
 import Link from 'next/link'
 import { ImportEditor } from '@/components/ImportEditor'
+import { Brand } from '@/components/Brand'
+import { IconArrowLeft } from '@/components/icons'
 
 export const metadata = { title: 'Import a template — Coverpage Maker' }
 
 export default function ImportPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <header className="mb-8">
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4 mb-4">
-          <Link
-            href="/"
-            className="btn-ghost inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium"
-          >
-            ← Back to templates
+    <>
+      <header className="app-bar">
+        <div className="app-bar-inner">
+          <Brand />
+          <Link href="/" className="btn-secondary btn-sm">
+            <IconArrowLeft className="h-3.5 w-3.5" />
+            Back to templates
           </Link>
-          <div className="name-slip">
-            <h1 className="text-lg sm:text-xl font-semibold leading-tight">
-              Import your college&apos;s coverpage
-            </h1>
-          </div>
         </div>
-        <p className="max-w-xl text-sm">
-          Drop the PDF you already use. The college name, seal, and the blanks you fill in are
-          picked out automatically — check them, fix anything, save.
-        </p>
       </header>
-      <ImportEditor />
-    </div>
+
+      <main className="app-main">
+        <div className="page-intro">
+          <p className="field-label">Import</p>
+          <h1 className="page-title">Bring your college&apos;s coverpage</h1>
+          <p className="page-lede">
+            Drop the PDF you already use. The college name, seal, and the blanks you fill in are
+            picked out automatically — check them, fix anything, save.
+          </p>
+        </div>
+        <ImportEditor />
+      </main>
+    </>
   )
 }
