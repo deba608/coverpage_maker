@@ -34,6 +34,49 @@ export interface FieldDef {
   maxLength?: number
 }
 
+/** A line of the measured Word cover. `{fieldKey}` inserts a field value. */
+export interface CoverLine {
+  /** Text with `{fieldKey}` tokens, e.g. `Roll No. {rollNo}`. */
+  text: string
+  /** Top of the line box in mm, measured from the source DOCX PDF. */
+  yMm: number
+  /** Left of the line box in mm. Default 25.4 (Word's 1in margin). */
+  xMm?: number
+  /** Wrap width in mm. Default 159.2 (A4 minus two 1in margins). */
+  widthMm?: number
+  sizePt: number
+  bold?: boolean
+  italic?: boolean
+  align?: 'left' | 'center' | 'right'
+  /**
+   * Typeface family key. `palatino` is only used by the Biotechnology sheet,
+   * whose values are set in Palatino Linotype in the source.
+   */
+  font?: 'times' | 'palatino'
+  /** Multiple of the font size used for wrapped lines. Default 1.25. */
+  lineHeight?: number
+  /** Letter spacing in mm. Default 0. */
+  trackingMm?: number
+}
+
+/** A raster element at an exact page position (measured from the PDF). */
+export interface CoverImage {
+  /** `@logo` resolves to brand.logo; anything else is a /public path or data URI. */
+  src: string
+  xMm: number
+  yMm: number
+  widthMm: number
+  heightMm: number
+}
+
+/** A rule (hairline or filled bar) under a heading. */
+export interface CoverRule {
+  xMm: number
+  yMm: number
+  widthMm: number
+  heightMm: number
+}
+
 /**
  * The knobs a layout exposes to its templates.
  *
@@ -60,7 +103,9 @@ export interface BrandConfig {
   /** Connector word between docType and topic, e.g. "on". Empty hides it. */
   docConnector?: string
   font: 'serif' | 'sans' | 'times' | 'garamond'
-  border: 'double' | 'single' | 'triple' | 'none'
+  border: 'double' | 'single' | 'triple' | 'word-triple' | 'twisted' | 'none'
+  /** Exact Word page border colour; falls back to accentColor. */
+  borderColor?: string
   /** Hex colour for rules and headings. Default #000. */
   accentColor?: string
   /** Heading above the details table. Default "Submitted By :-". Empty string hides it. */
@@ -75,6 +120,13 @@ export interface BrandConfig {
   detailsSizePt?: number
   /** Content top padding in mm (controls vertical position). Default 28. */
   contentTopMm?: number
+  /**
+   * Exact Word-cover geometry. When present, the `word-cover` layout renders
+   * these measured positions instead of a flowing header/seal/footer stack.
+   */
+  coverLines?: CoverLine[]
+  coverImages?: CoverImage[]
+  coverRules?: CoverRule[]
 }
 
 /**
@@ -83,7 +135,7 @@ export interface BrandConfig {
  * reaching for it twice on similar pages means a new shared layout is the right
  * answer instead.
  */
-export type LayoutId = 'classic-seal' | 'submission-page' | 'custom'
+export type LayoutId = 'classic-seal' | 'submission-page' | 'word-cover' | 'custom'
 
 export interface TemplateMeta {
   id: string

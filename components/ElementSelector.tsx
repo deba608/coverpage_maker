@@ -19,7 +19,12 @@ const FONT_LABELS: Record<BrandConfig['font'], string> = {
 }
 const BORDER_OPTIONS: BrandConfig['border'][] = ['double', 'single', 'none']
 const BORDER_LABELS: Record<BrandConfig['border'], string> = {
-  double: 'Double line', single: 'Single line', none: 'No border',
+  double: 'Double line',
+  single: 'Single line',
+  triple: 'Triple line',
+  'word-triple': 'Word triple line',
+  twisted: 'Word twisted line',
+  none: 'No border',
 }
 
 interface Props {

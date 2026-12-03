@@ -1,0 +1,176 @@
+/*
+ * word-cover — exact reproductions of the eight source DOCX covers.
+ *
+ * Every paragraph is absolutely positioned from measurements taken off the
+ * Word-exported PDFs (see scripts/inspect-pdf.mjs). Text uses Tinos, a
+ * metric-compatible Times New Roman, so preview and the font-less PDF lambda
+ * shape identically.
+ *
+ * Border metrics come from the PDF drawings:
+ *   thinThickThinSmallGap sz=24/space=24
+ *     outer hairline 8.47mm (0.25mm), thick line 8.97mm (1.06mm),
+ *     inner hairline 10.29mm (0.25mm)
+ *   twistedLines1 sz=18/space=24 (navy band on a dark blue border)
+ *     hairline 8.47mm, navy 9.58mm (1.62mm), hairline 12.34mm
+ */
+
+.wc-page {
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  position: relative;
+  background: #fff;
+  color: var(--wc-accent, #000);
+  font-family: var(--wc-font, 'Times New Roman', Times, serif);
+  text-align: center;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wc-page *,
+.wc-page *::before,
+.wc-page *::after {
+  box-sizing: border-box;
+}
+
+/* ── Page borders ── */
+.wc-border {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wc-b {
+  position: absolute;
+  display: none;
+  border: 0 solid var(--wc-border, #000);
+}
+
+/* thinThickThinSmallGap — 3 visible lines */
+.wc-page[data-border='thin-thick-thin'] .wc-b-1 {
+  display: block;
+  inset: var(--wc-inset, 8.47mm);
+  border-width: 0.25mm;
+}
+.wc-page[data-border='thin-thick-thin'] .wc-b-2 {
+  display: block;
+  inset: calc(var(--wc-inset, 8.47mm) + 0.5mm);
+  border-width: 1.06mm;
+}
+.wc-page[data-border='thin-thick-thin'] .wc-b-3 {
+  display: block;
+  inset: calc(var(--wc-inset, 8.47mm) + 1.82mm);
+  border-width: 0.25mm;
+}
+
+/* twistedLines1 — two hairlines around a wide navy band */
+.wc-page[data-border='twisted'] .wc-b-1 {
+  display: block;
+  inset: var(--wc-inset, 8.47mm);
+  border-width: 0.24mm;
+  border-color: #000;
+}
+.wc-page[data-border='twisted'] .wc-b-2 {
+  display: block;
+  inset: calc(var(--wc-inset, 8.47mm) + 1.11mm);
+  border-width: 1.62mm;
+  border-color: var(--wc-border, #000080);
+}
+.wc-page[data-border='twisted'] .wc-b-3 {
+  display: block;
+  inset: calc(var(--wc-inset, 8.47mm) + 3.87mm);
+  border-width: 0.24mm;
+  border-color: #000;
+}
+
+/* Classic double / single, offered by the customisation panel. */
+.wc-page[data-border='double'] .wc-b-1 {
+  display: block;
+  inset: var(--wc-inset, 8.47mm);
+  border-width: 0.7mm;
+}
+.wc-page[data-border='double'] .wc-b-2 {
+  display: block;
+  inset: calc(var(--wc-inset, 8.47mm) + 2.2mm);
+  border-width: 0.25mm;
+}
+.wc-page[data-border='single'] .wc-b-1 {
+  display: block;
+  inset: var(--wc-inset, 8.47mm);
+  border-width: 0.5mm;
+}
+
+/* ── Measured text lines ── */
+.wc-line {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--wc-accent, #000);
+  /* The source PDF's y is the ascent-box top; a CSS line box adds half-leading
+   * above it. Pull the box up by that half-leading so glyphs land on the
+   * measured baseline. Tinos/Times em box is 1.107em. */
+  transform: translateY(calc((1.107 - var(--wc-lh, 1.25)) / 2 * 1em));
+}
+
+.wc-line sup {
+  font-size: 0.66em;
+  vertical-align: super;
+  line-height: 0;
+}
+
+/* ── Rules and images ── */
+.wc-rule {
+  position: absolute;
+  background: var(--wc-border, #000);
+}
+
+.wc-img {
+  position: absolute;
+  display: block;
+}
+
+.wc-img img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+}
+
+.wc-placeholder {
+  color: #a3a3a3;
+}
+
+.wc-resize {
+  display: none;
+}
+
+.wc-page[data-interactive] .wc-resize {
+  display: block;
+  position: absolute;
+  right: -2.5mm;
+  bottom: -2.5mm;
+  width: 5mm;
+  height: 5mm;
+  box-sizing: border-box;
+  border: 0.6mm solid #fff;
+  border-radius: 1mm;
+  background: rgba(59, 130, 246, 0.85);
+  cursor: nwse-resize;
+  z-index: 3;
+}
+
+/* ── Interactive mode ── */
+.wc-page[data-interactive] [data-zone] {
+  cursor: pointer;
+}
+
+.wc-page[data-interactive] [data-zone]:hover {
+  outline: 2px solid rgba(59, 130, 246, 0.45);
+  outline-offset: 2px;
+}
+
+.wc-page[data-interactive] [data-zone='seal'] {
+  cursor: move;
+}
