@@ -15,11 +15,13 @@ export function Navbar() {
     <nav className="border-b border-rule bg-sheet print:hidden">
       <div className="mx-auto flex w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 py-3">
-          <span className="name-slip !py-1 !px-2.5 !shadow-none !border-[1px]">
-            <span className="text-sm font-bold leading-none tracking-tight text-ink font-[family-name:var(--font-display)]">
-              CM
-            </span>
-          </span>
+          <img
+            src="/web-app-manifest-192x192.png"
+            alt=""
+            width={28}
+            height={28}
+            className="h-7 w-7 object-contain"
+          />
           <span className="hidden text-sm font-semibold text-ink sm:inline font-[family-name:var(--font-display)]">
             Coverpage Maker
           </span>
@@ -49,7 +51,7 @@ export function Navbar() {
 
         <div className="ml-auto">
           <a
-            href="https://github.com/Deba608/coverpage-maker"
+            href="https://github.com/deba608/coverpage_maker"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs text-pencil/60 transition-colors hover:text-ink"
