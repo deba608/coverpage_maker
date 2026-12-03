@@ -167,7 +167,9 @@ export function ClassicSeal({
 
         {details.length > 0 && (
           <div className="cs-details" {...zoneProps('details')}>
-            <p className="cs-details-heading">Submitted By :-</p>
+            {(brand.detailsHeading ?? 'Submitted By :-') !== '' && (
+              <p className="cs-details-heading">{brand.detailsHeading ?? 'Submitted By :-'}</p>
+            )}
             <table className="cs-details-table">
               <tbody>
                 {details.map((f) => (

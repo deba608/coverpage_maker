@@ -55,6 +55,7 @@ export const brandConfigSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, 'accentColor must be a 6-digit hex colour')
     .optional(),
+  detailsHeading: z.string().max(60).optional(),
   borderInsetMm: z.number().min(2).max(40).optional(),
   institutionSizePt: z.number().min(8).max(40).optional(),
   titleSizePt: z.number().min(8).max(48).optional(),
