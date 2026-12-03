@@ -6,48 +6,74 @@
   "layout": "submission-page",
   "brand": {
     "institution": ["P. G. DEPARTMENT OF ECONOMICS", "SAMBALPUR UNIVERSITY"],
-    "address": "Jyoti Vihar, Burla – 768019, Odisha",
+    "address": "JYOTI VIHAR, BURLA – 768019, ODISHA",
     "logo": "/templates/sambalpur-lab/seal.png",
-    "logoWidthMm": 40,
+    "logoWidthMm": 45,
     "font": "times",
-    "border": "double",
+    "border": "triple",
+    "docType": "A Project Work",
+    "docConnector": "on",
     "detailsHeading": "Submitted to"
   },
   "fields": [
     {
       "key": "topic",
       "slot": "title",
-      "label": "A Project Work ON",
+      "label": "Topic",
       "type": "text",
       "required": true,
-      "maxLength": 80,
-      "placeholder": "Green Economy and its Relevance to India"
+      "maxLength": 100,
+      "placeholder": "Economic Development in India"
+    },
+    {
+      "key": "paperNo",
+      "slot": "subtitle",
+      "label": "Paper / Subject",
+      "type": "text",
+      "maxLength": 60,
+      "placeholder": "Paper No. EC-C-4.1.5"
+    },
+    {
+      "key": "batch",
+      "slot": "subtitle",
+      "label": "Batch",
+      "type": "text",
+      "maxLength": 30,
+      "placeholder": "(Batch 2023-2025)"
     },
     {
       "key": "submittedTo",
       "slot": "left",
-      "label": "Name",
+      "label": "Teacher Name",
       "type": "text",
       "maxLength": 50,
-      "placeholder": "Dr. Purnima Rani Barik"
+      "placeholder": "Dr. Professor Name"
+    },
+    {
+      "key": "submittedToDesignation",
+      "slot": "left",
+      "label": "Designation",
+      "type": "text",
+      "maxLength": 50,
+      "placeholder": "Assistant Professor"
     },
     {
       "key": "name",
       "slot": "right",
-      "label": "Name",
+      "label": "Student Name",
       "type": "text",
       "required": true,
       "maxLength": 40,
-      "placeholder": "Mausumi Sahoo"
+      "placeholder": "Student Name"
     },
     {
       "key": "rollNo",
       "slot": "right",
-      "label": "Roll No",
+      "label": "Roll No.",
       "type": "text",
       "required": true,
-      "maxLength": 20,
-      "placeholder": "ECON2025-29"
+      "maxLength": 25,
+      "placeholder": "Roll No. ECON25-001"
     }
   ]
 }

@@ -1,74 +1,51 @@
 {
   "id": "bed-med",
   "name": "B.Ed–M.Ed — Internal Assignment",
-  "description": "3-year Integrated B.ED-M.ED Programme internal assignment coverpage",
+  "description": "3-year Integrated B.Ed-M.Ed internal assignment coverpage",
   "thumbnail": "/templates/bed-med/thumb.png",
   "layout": "submission-page",
   "brand": {
-    "institution": ["SAMBALPUR UNIVERSITY"],
-    "address": "Jyoti Vihar – 768019, Burla, Sambalpur, Odisha, India",
+    "institution": ["PG DEPARTMENT OF EDUCATION", "SAMBALPUR UNIVERSITY"],
+    "address": "JYOTI VIHAR – 768019, BURLA, SAMBALPUR, ODISHA, INDIA",
     "logo": "/templates/sambalpur-lab/seal.png",
-    "logoWidthMm": 40,
+    "logoWidthMm": 45,
     "font": "times",
-    "border": "double",
-    "detailsHeading": "Assigned By"
+    "border": "none",
+    "docType": "Submission of",
+    "docConnector": "",
+    "detailsHeading": "Assigned By",
+    "titleSizePt": 18
   },
   "fields": [
     {
-      "key": "subject",
+      "key": "assignmentType",
       "slot": "title",
-      "label": "Submission of Internal Assignment",
+      "label": "Assignment Type",
       "type": "text",
       "required": true,
+      "maxLength": 60,
+      "placeholder": "INTERNAL ASSIGNMENT"
+    },
+    {
+      "key": "subject",
+      "slot": "subtitle",
+      "label": "Subject",
+      "type": "text",
       "maxLength": 80,
       "placeholder": "RTS 1 : Introduction to Research Methods"
     },
     {
-      "key": "semesterInfo",
+      "key": "programme",
       "slot": "subtitle",
-      "label": "Semester & Programme",
+      "label": "Programme",
       "type": "text",
-      "maxLength": 80,
-      "placeholder": "Third Semester, 3-year Integrated B.ED-M.ED Programme"
-    },
-    {
-      "key": "name",
-      "slot": "right",
-      "label": "Name",
-      "type": "text",
-      "required": true,
-      "maxLength": 40,
-      "placeholder": "Swarup Kumar Sahu"
-    },
-    {
-      "key": "rollNo",
-      "slot": "right",
-      "label": "Roll No",
-      "type": "text",
-      "required": true,
-      "maxLength": 20,
-      "placeholder": "23ED48"
-    },
-    {
-      "key": "examRollNo",
-      "slot": "right",
-      "label": "Exam Roll No",
-      "type": "text",
-      "maxLength": 20,
-      "placeholder": "54S23BM19"
-    },
-    {
-      "key": "batch",
-      "slot": "right",
-      "label": "Batch",
-      "type": "text",
-      "maxLength": 20,
-      "placeholder": "2023-2026"
+      "maxLength": 60,
+      "placeholder": "3 year Integrated B.ED-M.ED Programme"
     },
     {
       "key": "assignedBy",
       "slot": "left",
-      "label": "Name",
+      "label": "Teacher Name",
       "type": "text",
       "maxLength": 50,
       "placeholder": "Dr. Benudhar Pradhan"
@@ -80,6 +57,32 @@
       "type": "text",
       "maxLength": 60,
       "placeholder": "Assistant Professor, PG Dept of Education"
+    },
+    {
+      "key": "name",
+      "slot": "right",
+      "label": "Student Name",
+      "type": "text",
+      "required": true,
+      "maxLength": 40,
+      "placeholder": "SWARUP KUMAR SAHU"
+    },
+    {
+      "key": "rollNo",
+      "slot": "right",
+      "label": "Roll No.",
+      "type": "text",
+      "required": true,
+      "maxLength": 25,
+      "placeholder": "Roll No. 23ED48"
+    },
+    {
+      "key": "semester",
+      "slot": "right",
+      "label": "Semester & Batch",
+      "type": "text",
+      "maxLength": 50,
+      "placeholder": "3rd Semester, 2023-2026"
     }
   ]
 }

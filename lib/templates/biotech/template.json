@@ -6,35 +6,46 @@
   "layout": "submission-page",
   "brand": {
     "institution": ["DEPT OF BIOTECHNOLOGY AND BIOINFORMATICS", "SAMBALPUR UNIVERSITY"],
-    "address": "Jyoti Vihar, Burla",
+    "address": "JYOTI VIHAR, BURLA",
     "logo": "/templates/sambalpur-lab/seal.png",
     "logoWidthMm": 40,
     "font": "times",
-    "border": "double",
-    "detailsHeading": "Submitted To"
+    "border": "triple",
+    "docType": "Assignment On",
+    "detailsHeading": "SUBMITTED TO :",
+    "detailsSizePt": 14,
+    "titleSizePt": 19
   },
   "fields": [
     {
       "key": "topic",
       "slot": "title",
-      "label": "Assignment On",
+      "label": "Topic",
       "type": "text",
       "required": true,
-      "maxLength": 100,
+      "maxLength": 120,
       "placeholder": "Successful entrepreneurs of India & Odisha"
     },
     {
       "key": "subject",
       "slot": "subtitle",
-      "label": "Subject & Academic Year",
+      "label": "Subject",
       "type": "text",
-      "maxLength": 80,
-      "placeholder": "Sub : Entrepreneurship Development | Academic Year: 2025-27"
+      "maxLength": 60,
+      "placeholder": "Sub : Entrepreneurship Development"
+    },
+    {
+      "key": "academicYear",
+      "slot": "subtitle",
+      "label": "Academic Year",
+      "type": "text",
+      "maxLength": 30,
+      "placeholder": "ACADEMIC YEAR: 2025-27"
     },
     {
       "key": "submittedTo",
       "slot": "left",
-      "label": "Name",
+      "label": "Teacher Name",
       "type": "text",
       "maxLength": 50,
       "placeholder": "Dr. Sarika Sahu"
@@ -42,7 +53,7 @@
     {
       "key": "name",
       "slot": "right",
-      "label": "Name",
+      "label": "Student Name",
       "type": "text",
       "required": true,
       "maxLength": 40,
@@ -51,11 +62,11 @@
     {
       "key": "rollNo",
       "slot": "right",
-      "label": "Roll No",
+      "label": "Roll No.",
       "type": "text",
       "required": true,
-      "maxLength": 20,
-      "placeholder": "52S25BT27"
+      "maxLength": 25,
+      "placeholder": "Roll No : 52S25BT27"
     },
     {
       "key": "semester",
