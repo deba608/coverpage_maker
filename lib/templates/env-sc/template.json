@@ -1,71 +1,45 @@
 {
   "id": "env-sc",
-  "name": "Environmental Science — Assignment",
-  "description": "PG Dept of Environmental Sciences assignment coverpage",
+  "name": "Environmental Science - Assignment",
+  "description": "PG Dept of Environmental Sciences assignment coverpage, matched to Env sc.docx",
   "thumbnail": "/templates/env-sc/thumb.png",
-  "layout": "submission-page",
+  "layout": "word-cover",
   "brand": {
     "institution": ["P. G. DEPT. OF ENVIRONMENTAL SCIENCES", "SAMBALPUR UNIVERSITY"],
-    "address": "JYOTI VIHAR, BURLA – 768019, ODISHA",
-    "logo": "/templates/sambalpur-lab/seal.png",
-    "logoWidthMm": 45,
+    "logo": "/templates/env-sc/seal.jpg",
+    "logoWidthMm": 51.75,
     "font": "times",
-    "border": "triple",
-    "docType": "An Assignment",
-    "docConnector": "ON",
-    "detailsHeading": "Submitted to"
+    "border": "word-triple",
+    "coverLines": [
+      { "text": "An Assignment", "yMm": 25.72, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "ON", "yMm": 36.35, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "{topic}", "yMm": 46.24, "sizePt": 21, "bold": true, "align": "center" },
+      { "text": "{subjectCode}", "yMm": 76.57, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "{semester}", "yMm": 85.97, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "{batch}", "yMm": 95.71, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "Submitted to", "yMm": 199.61, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "Submitted by", "yMm": 199.61, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{submittedTo}", "yMm": 206.12, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{name}", "yMm": 206.12, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{submittedTo2}", "yMm": 212.6, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{rollNo}", "yMm": 212.6, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "P. G. DEPT. OF ENVIRONMENTAL SCIENCES", "yMm": 234.95, "sizePt": 20, "bold": true, "align": "center" },
+      { "text": "SAMBALPUR UNIVERSITY", "yMm": 243.64, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "JYOTI VIHAR, BURLA – 768019", "yMm": 251.55, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "ODISHA", "yMm": 259.43, "sizePt": 18, "bold": true, "align": "center" }
+    ],
+    "coverImages": [
+      { "src": "@logo", "xMm": 79.08, "yMm": 124.44, "widthMm": 51.75, "heightMm": 48.7 }
+    ]
   },
   "fields": [
-    {
-      "key": "topic",
-      "slot": "title",
-      "label": "Topic",
-      "type": "text",
-      "required": true,
-      "maxLength": 120,
-      "placeholder": "Why protein is important and estimation of protein content"
-    },
-    {
-      "key": "subjectCode",
-      "slot": "subtitle",
-      "label": "Subject Code & Name",
-      "type": "text",
-      "maxLength": 80,
-      "placeholder": "ENS 414C : Method of Analysis of Environmental Sample"
-    },
-    {
-      "key": "semester",
-      "slot": "subtitle",
-      "label": "Semester & Batch",
-      "type": "text",
-      "maxLength": 60,
-      "placeholder": "1st Semester Examination 2026 (Batch 2025-2027)"
-    },
-    {
-      "key": "submittedTo",
-      "slot": "left",
-      "label": "Teacher Name",
-      "type": "text",
-      "maxLength": 50,
-      "placeholder": "Dr. Iswar Baitharu"
-    },
-    {
-      "key": "name",
-      "slot": "right",
-      "label": "Student Name",
-      "type": "text",
-      "required": true,
-      "maxLength": 40,
-      "placeholder": "Sibani Padhi"
-    },
-    {
-      "key": "rollNo",
-      "slot": "right",
-      "label": "Roll No.",
-      "type": "text",
-      "required": true,
-      "maxLength": 25,
-      "placeholder": "Roll No. ENVI25024"
-    }
+    { "key": "topic", "slot": "title", "label": "Topic", "type": "text", "required": true, "maxLength": 160, "placeholder": "Why protein is important and estimation of protein content in a leaf sample using hypothetical data." },
+    { "key": "subjectCode", "slot": "subtitle", "label": "Subject Code & Name", "type": "text", "maxLength": 90, "placeholder": "ENS 414C : Method of Analysis of Environmental Sample" },
+    { "key": "semester", "slot": "subtitle", "label": "Semester Examination", "type": "text", "maxLength": 60, "placeholder": "1st Semester Examination 2026" },
+    { "key": "batch", "slot": "subtitle", "label": "Batch", "type": "text", "maxLength": 30, "placeholder": "(Batch 2025-2027)" },
+    { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Iswar Baitharu" },
+    { "key": "submittedTo2", "slot": "left", "label": "Second Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Jayashree Maharana" },
+    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Sibani Padhi" },
+    { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "Roll No.ENVI25024" }
   ]
 }

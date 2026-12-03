@@ -1,71 +1,41 @@
 {
   "id": "pol-sc",
-  "name": "Political Science — Term Paper",
-  "description": "PG Dept of Political Science term paper coverpage",
+  "name": "Political Science - Term Paper",
+  "description": "PG Dept of Political Science term paper coverpage, matched to pol sc.docx",
   "thumbnail": "/templates/pol-sc/thumb.png",
-  "layout": "submission-page",
+  "layout": "word-cover",
   "brand": {
     "institution": ["P. G. DEPARTMENT OF POLITICAL SCIENCE", "SAMBALPUR UNIVERSITY"],
-    "address": "JYOTI VIHAR, BURLA – 768019, ODISHA",
-    "logo": "/templates/sambalpur-lab/seal.png",
-    "logoWidthMm": 45,
+    "logo": "/templates/pol-sc/seal.jpg",
+    "logoWidthMm": 51.75,
     "font": "times",
-    "border": "triple",
-    "docType": "A Term Paper",
-    "docConnector": "on",
-    "detailsHeading": "Submitted to"
+    "border": "word-triple",
+    "coverLines": [
+      { "text": "A Term Paper", "yMm": 25.72, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "on", "yMm": 36.35, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "{topic}", "yMm": 46.24, "sizePt": 21, "bold": true, "align": "center" },
+      { "text": "{paperNo}", "yMm": 58.19, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "{batch}", "yMm": 76.82, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "Submitted to", "yMm": 180.72, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "Submitted by", "yMm": 180.72, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{submittedTo}", "yMm": 187.2, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{name}", "yMm": 187.2, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "Roll No. {rollNo}", "yMm": 193.72, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "P. G. DEPARTMENT OF POLITICAL SCIENCE", "yMm": 238.3, "sizePt": 20, "bold": true, "align": "center" },
+      { "text": "SAMBALPUR UNIVERSITY", "yMm": 247.02, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "JYOTI VIHAR, BURLA – 768019", "yMm": 254.9, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "ODISHA", "yMm": 262.77, "sizePt": 18, "bold": true, "align": "center" }
+    ],
+    "coverImages": [
+      { "src": "@logo", "xMm": 79.08, "yMm": 105.54, "widthMm": 51.75, "heightMm": 48.7 }
+    ]
   },
   "fields": [
-    {
-      "key": "topic",
-      "slot": "title",
-      "label": "Topic",
-      "type": "text",
-      "required": true,
-      "maxLength": 100,
-      "placeholder": "Sixteen Mahajanpada"
-    },
-    {
-      "key": "paperNo",
-      "slot": "subtitle",
-      "label": "Paper No.",
-      "type": "text",
-      "maxLength": 40,
-      "placeholder": "Paper No. HI-C-4.1.5"
-    },
-    {
-      "key": "batch",
-      "slot": "subtitle",
-      "label": "Batch",
-      "type": "text",
-      "maxLength": 30,
-      "placeholder": "(Batch 2023-2025)"
-    },
-    {
-      "key": "submittedTo",
-      "slot": "left",
-      "label": "Teacher Name",
-      "type": "text",
-      "maxLength": 50,
-      "placeholder": "Dr. Himanshu Sekhar Mishra"
-    },
-    {
-      "key": "name",
-      "slot": "right",
-      "label": "Student Name",
-      "type": "text",
-      "required": true,
-      "maxLength": 40,
-      "placeholder": "GAYTRI URMAL"
-    },
-    {
-      "key": "rollNo",
-      "slot": "right",
-      "label": "Roll No.",
-      "type": "text",
-      "required": true,
-      "maxLength": 25,
-      "placeholder": "Roll No. POLI25-016"
-    }
+    { "key": "topic", "slot": "title", "label": "Topic", "type": "text", "required": true, "maxLength": 100, "placeholder": "Sixteen Mahajanpada" },
+    { "key": "paperNo", "slot": "subtitle", "label": "Paper No.", "type": "text", "maxLength": 40, "placeholder": "Paper No. HI-C-4.1.5" },
+    { "key": "batch", "slot": "subtitle", "label": "Batch", "type": "text", "maxLength": 30, "placeholder": "(Batch 2023-2025)" },
+    { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Himanshu Sekhar Mishra" },
+    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "GAYTRI URMAL" },
+    { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "POLI25-016" }
   ]
 }
