@@ -17,7 +17,7 @@ export type FieldType = 'text' | 'select' | 'number' | 'date'
  * Where a field renders on the page. Layouts declare which slots they support;
  * the schema test rejects a template that uses one its layout does not.
  */
-export type SlotId = 'title' | 'subtitle' | 'details'
+export type SlotId = 'title' | 'subtitle' | 'details' | 'left' | 'right'
 
 export interface FieldDef {
   /** Key in the values object. Unique within a template. */
@@ -79,7 +79,7 @@ export interface BrandConfig {
  * reaching for it twice on similar pages means a new shared layout is the right
  * answer instead.
  */
-export type LayoutId = 'classic-seal' | 'custom'
+export type LayoutId = 'classic-seal' | 'submission-page' | 'custom'
 
 export interface TemplateMeta {
   id: string

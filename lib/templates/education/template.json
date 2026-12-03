@@ -1,0 +1,77 @@
+{
+  "id": "education",
+  "name": "Education — Report",
+  "description": "Education Hons practical examination report coverpage",
+  "thumbnail": "/templates/education/thumb.png",
+  "layout": "submission-page",
+  "brand": {
+    "institution": ["SAMBALPUR UNIVERSITY"],
+    "address": "Jyoti Vihar, Burla – 768019, Odisha",
+    "logo": "/templates/sambalpur-lab/seal.png",
+    "logoWidthMm": 40,
+    "font": "times",
+    "border": "double",
+    "detailsHeading": "Supervised By"
+  },
+  "fields": [
+    {
+      "key": "topic",
+      "slot": "title",
+      "label": "A Report On",
+      "type": "text",
+      "required": true,
+      "maxLength": 80,
+      "placeholder": "Implementation of NEP-1986 in Elementary School"
+    },
+    {
+      "key": "fulfilment",
+      "slot": "subtitle",
+      "label": "For the partial fulfilment of",
+      "type": "text",
+      "maxLength": 80,
+      "placeholder": "+3 3rd Sem Education Hons. Practical Exam, 2026"
+    },
+    {
+      "key": "supervisedBy",
+      "slot": "left",
+      "label": "Name",
+      "type": "text",
+      "maxLength": 50,
+      "placeholder": "Mr. Rajani Kanta Patel"
+    },
+    {
+      "key": "supervisorDesignation",
+      "slot": "left",
+      "label": "Designation",
+      "type": "text",
+      "maxLength": 60,
+      "placeholder": "H.O.D. Education, Burla N.A.C. College"
+    },
+    {
+      "key": "name",
+      "slot": "right",
+      "label": "Name",
+      "type": "text",
+      "required": true,
+      "maxLength": 40,
+      "placeholder": "Sushanta Muna"
+    },
+    {
+      "key": "semester",
+      "slot": "right",
+      "label": "Semester",
+      "type": "text",
+      "maxLength": 40,
+      "placeholder": "+3 3rd Sem Education (Hons)"
+    },
+    {
+      "key": "rollNo",
+      "slot": "right",
+      "label": "Roll No",
+      "type": "text",
+      "required": true,
+      "maxLength": 20,
+      "placeholder": "NO4024EDN002"
+    }
+  ]
+}

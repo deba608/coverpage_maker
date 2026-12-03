@@ -1,7 +1,14 @@
 import type { LayoutComponent, TemplateMeta } from './types'
 import { getLayout } from '@/lib/layouts/registry'
 import sambalpurLab from './sambalpur-lab/template.json'
-import sambalpurUniversal from './sambalpur-universal/template.json'
+import polSc from './pol-sc/template.json'
+import bedMed from './bed-med/template.json'
+import biotech from './biotech/template.json'
+import economics from './economics/template.json'
+import education from './education/template.json'
+import envSc from './env-sc/template.json'
+import history from './history/template.json'
+import idc from './idc/template.json'
 
 export interface RegisteredTemplate {
   meta: TemplateMeta
@@ -21,7 +28,14 @@ export interface RegisteredTemplate {
  */
 const templates: RegisteredTemplate[] = [
   { meta: sambalpurLab as TemplateMeta },
-  { meta: sambalpurUniversal as TemplateMeta },
+  { meta: polSc as TemplateMeta },
+  { meta: bedMed as TemplateMeta },
+  { meta: biotech as TemplateMeta },
+  { meta: economics as TemplateMeta },
+  { meta: education as TemplateMeta },
+  { meta: envSc as TemplateMeta },
+  { meta: history as TemplateMeta },
+  { meta: idc as TemplateMeta },
 ]
 
 const byId = new Map(templates.map((t) => [t.meta.id, t]))

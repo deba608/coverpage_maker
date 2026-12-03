@@ -1,0 +1,85 @@
+{
+  "id": "bed-med",
+  "name": "B.Ed–M.Ed — Internal Assignment",
+  "description": "3-year Integrated B.ED-M.ED Programme internal assignment coverpage",
+  "thumbnail": "/templates/bed-med/thumb.png",
+  "layout": "submission-page",
+  "brand": {
+    "institution": ["SAMBALPUR UNIVERSITY"],
+    "address": "Jyoti Vihar – 768019, Burla, Sambalpur, Odisha, India",
+    "logo": "/templates/sambalpur-lab/seal.png",
+    "logoWidthMm": 40,
+    "font": "times",
+    "border": "double",
+    "detailsHeading": "Assigned By"
+  },
+  "fields": [
+    {
+      "key": "subject",
+      "slot": "title",
+      "label": "Submission of Internal Assignment",
+      "type": "text",
+      "required": true,
+      "maxLength": 80,
+      "placeholder": "RTS 1 : Introduction to Research Methods"
+    },
+    {
+      "key": "semesterInfo",
+      "slot": "subtitle",
+      "label": "Semester & Programme",
+      "type": "text",
+      "maxLength": 80,
+      "placeholder": "Third Semester, 3-year Integrated B.ED-M.ED Programme"
+    },
+    {
+      "key": "name",
+      "slot": "right",
+      "label": "Name",
+      "type": "text",
+      "required": true,
+      "maxLength": 40,
+      "placeholder": "Swarup Kumar Sahu"
+    },
+    {
+      "key": "rollNo",
+      "slot": "right",
+      "label": "Roll No",
+      "type": "text",
+      "required": true,
+      "maxLength": 20,
+      "placeholder": "23ED48"
+    },
+    {
+      "key": "examRollNo",
+      "slot": "right",
+      "label": "Exam Roll No",
+      "type": "text",
+      "maxLength": 20,
+      "placeholder": "54S23BM19"
+    },
+    {
+      "key": "batch",
+      "slot": "right",
+      "label": "Batch",
+      "type": "text",
+      "maxLength": 20,
+      "placeholder": "2023-2026"
+    },
+    {
+      "key": "assignedBy",
+      "slot": "left",
+      "label": "Name",
+      "type": "text",
+      "maxLength": 50,
+      "placeholder": "Dr. Benudhar Pradhan"
+    },
+    {
+      "key": "assignedByDesignation",
+      "slot": "left",
+      "label": "Designation",
+      "type": "text",
+      "maxLength": 60,
+      "placeholder": "Assistant Professor, PG Dept of Education"
+    }
+  ]
+}

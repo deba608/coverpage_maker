@@ -1,0 +1,207 @@
+/*
+ * submission-page — the standard Indian university assignment/term-paper
+ * coverpage: title at top, two-column submitted-to/by in the middle,
+ * institution block with seal at the bottom.
+ */
+
+.sp-page h1,
+.sp-page h2,
+.sp-page p {
+  color: inherit;
+  font-family: inherit;
+}
+
+.sp-page {
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box;
+  position: relative;
+  background: #fff;
+  color: var(--sp-accent, #000);
+  font-family: var(--sp-font, 'Times New Roman', Times, serif);
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Border */
+.sp-border {
+  position: absolute;
+  inset: var(--sp-border-inset, 12mm);
+  border-radius: 4mm;
+  pointer-events: none;
+}
+
+.sp-page[data-border='single'] .sp-border {
+  border: 1.2mm solid var(--sp-accent, #000);
+}
+
+.sp-page[data-border='double'] .sp-border {
+  border: 1.2mm solid var(--sp-accent, #000);
+}
+
+.sp-page[data-border='double'] .sp-border::after {
+  content: '';
+  position: absolute;
+  inset: 1.6mm;
+  border: 0.4mm solid var(--sp-accent, #000);
+  border-radius: 2.8mm;
+}
+
+.sp-page[data-border='none'] .sp-border {
+  display: none;
+}
+
+.sp-content {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--sp-content-top, 32mm) 24mm 24mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Title section — top of page */
+.sp-doc-type {
+  font-size: 16pt;
+  font-weight: 400;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.sp-title {
+  font-size: var(--sp-title-size, 22pt);
+  font-weight: 700;
+  margin: 3mm 0 0;
+  line-height: 1.3;
+}
+
+.sp-subtitle {
+  font-size: 15pt;
+  font-weight: 400;
+  margin: 4mm 0 0;
+}
+
+/* Two-column submitted section */
+.sp-columns {
+  width: 160mm;
+  display: flex;
+  justify-content: space-between;
+  margin: auto 0;
+  text-align: left;
+  font-size: var(--sp-details-size, 16pt);
+  gap: 10mm;
+}
+
+.sp-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sp-col-heading {
+  font-weight: 700;
+  font-size: 15pt;
+  margin: 0 0 2mm;
+  text-decoration: underline;
+  text-underline-offset: 1.5mm;
+}
+
+.sp-col-field {
+  margin: 1.5mm 0;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* Institution block — bottom of page */
+.sp-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sp-logo-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 4mm;
+}
+
+.sp-logo-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.sp-logo {
+  width: var(--sp-logo-width, 40mm);
+  max-height: 40mm;
+  object-fit: contain;
+}
+
+.sp-resize-handle {
+  display: none;
+}
+
+.sp-page[data-interactive] .sp-resize-handle {
+  display: block;
+  position: absolute;
+  right: -2.5mm;
+  bottom: -2.5mm;
+  width: 5mm;
+  height: 5mm;
+  box-sizing: border-box;
+  border: 0.6mm solid #fff;
+  border-radius: 1mm;
+  background: rgba(59, 130, 246, 0.85);
+  cursor: nwse-resize;
+}
+
+.sp-institution {
+  font-size: var(--sp-institution-size, 18pt);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.sp-address {
+  font-size: 16pt;
+  font-weight: 700;
+  margin: 1mm 0 0;
+}
+
+/* Placeholder styling */
+.sp-placeholder {
+  color: #999;
+}
+
+/* Interactive mode */
+.sp-page[data-interactive] [data-zone] {
+  cursor: pointer;
+}
+
+.sp-page[data-interactive] [data-zone]:hover {
+  outline: 2px solid rgba(59, 130, 246, 0.45);
+  outline-offset: 2px;
+}
+
+.sp-page[data-interactive] [data-zone='seal'] {
+  cursor: move;
+}
+
+/* Auto-shrink for long values */
+.sp-fit-md {
+  font-size: 14pt;
+}
+
+.sp-fit-sm {
+  font-size: 12pt;
+}
+
+.sp-title.sp-fit-md {
+  font-size: 18pt;
+}
+
+.sp-title.sp-fit-sm {
+  font-size: 15pt;
+}

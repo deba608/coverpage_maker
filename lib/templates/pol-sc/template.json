@@ -1,0 +1,61 @@
+{
+  "id": "pol-sc",
+  "name": "Political Science — Term Paper",
+  "description": "PG Dept of Political Science term paper coverpage",
+  "thumbnail": "/templates/pol-sc/thumb.png",
+  "layout": "submission-page",
+  "brand": {
+    "institution": ["P. G. DEPARTMENT OF POLITICAL SCIENCE", "SAMBALPUR UNIVERSITY"],
+    "address": "Jyoti Vihar, Burla – 768019, Odisha",
+    "logo": "/templates/sambalpur-lab/seal.png",
+    "logoWidthMm": 40,
+    "font": "times",
+    "border": "double",
+    "detailsHeading": "Submitted to"
+  },
+  "fields": [
+    {
+      "key": "topic",
+      "slot": "title",
+      "label": "A Term Paper on",
+      "type": "text",
+      "required": true,
+      "maxLength": 80,
+      "placeholder": "Sixteen Mahajanpada"
+    },
+    {
+      "key": "paperInfo",
+      "slot": "subtitle",
+      "label": "Paper No. & Batch",
+      "type": "text",
+      "maxLength": 60,
+      "placeholder": "Paper No. HI-C-4.1.5 (Batch 2023-2025)"
+    },
+    {
+      "key": "submittedTo",
+      "slot": "left",
+      "label": "Name",
+      "type": "text",
+      "maxLength": 50,
+      "placeholder": "Dr. Himanshu Sekhar Mishra"
+    },
+    {
+      "key": "name",
+      "slot": "right",
+      "label": "Name",
+      "type": "text",
+      "required": true,
+      "maxLength": 40,
+      "placeholder": "Gayatri Urmal"
+    },
+    {
+      "key": "rollNo",
+      "slot": "right",
+      "label": "Roll No",
+      "type": "text",
+      "required": true,
+      "maxLength": 30,
+      "placeholder": "POLI25-016"
+    }
+  ]
+}

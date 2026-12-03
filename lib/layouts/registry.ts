@@ -1,5 +1,6 @@
 import type { LayoutComponent, LayoutId, SlotId } from '@/lib/templates/types'
 import { ClassicSeal } from './classic-seal/ClassicSeal'
+import { SubmissionPage } from './submission-page/SubmissionPage'
 
 export interface RegisteredLayout {
   Component: LayoutComponent
@@ -38,6 +39,16 @@ export const layouts: Partial<Record<LayoutId, RegisteredLayout>> = {
       { id: 'seal', label: 'Seal' },
       { id: 'title', label: 'Title' },
       { id: 'details', label: 'Details' },
+    ],
+  },
+  'submission-page': {
+    Component: SubmissionPage,
+    slots: ['title', 'subtitle', 'left', 'right'],
+    tabs: [
+      { id: 'title', label: 'Title' },
+      { id: 'details', label: 'Details' },
+      { id: 'seal', label: 'Seal' },
+      { id: 'heading', label: 'Footer' },
     ],
   },
 }

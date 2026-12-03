@@ -10,7 +10,7 @@ import { z } from 'zod'
  * The first job is what makes JSON-only template authoring safe.
  */
 
-export const slotIdSchema = z.enum(['title', 'subtitle', 'details'])
+export const slotIdSchema = z.enum(['title', 'subtitle', 'details', 'left', 'right'])
 
 export const fieldDefSchema = z
   .object({
@@ -63,7 +63,7 @@ export const brandConfigSchema = z.object({
   contentTopMm: z.number().min(5).max(80).optional(),
 })
 
-export const layoutIdSchema = z.enum(['classic-seal', 'custom'])
+export const layoutIdSchema = z.enum(['classic-seal', 'submission-page', 'custom'])
 
 export const templateMetaSchema = z
   .object({
