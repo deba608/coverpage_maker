@@ -55,8 +55,12 @@ export interface BrandConfig {
   logoOffsetYMm?: number
   /** Horizontal position offset in millimetres (-80 to 80). Default 0. */
   logoOffsetXMm?: number
+  /** Document type label shown above the topic, e.g. "A Term Paper". */
+  docType?: string
+  /** Connector word between docType and topic, e.g. "on". Empty hides it. */
+  docConnector?: string
   font: 'serif' | 'sans' | 'times' | 'garamond'
-  border: 'double' | 'single' | 'none'
+  border: 'double' | 'single' | 'triple' | 'none'
   /** Hex colour for rules and headings. Default #000. */
   accentColor?: string
   /** Heading above the details table. Default "Submitted By :-". Empty string hides it. */
