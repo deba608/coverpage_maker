@@ -1,79 +1,37 @@
 {
   "id": "economics",
-  "name": "Economics — Project Work",
-  "description": "PG Dept of Economics project work coverpage",
+  "name": "Economics - Project Work",
+  "description": "PG Dept of Economics project work coverpage, matched to Economics.docx",
   "thumbnail": "/templates/economics/thumb.png",
-  "layout": "submission-page",
+  "layout": "word-cover",
   "brand": {
     "institution": ["P. G. DEPARTMENT OF ECONOMICS", "SAMBALPUR UNIVERSITY"],
-    "address": "JYOTI VIHAR, BURLA – 768019, ODISHA",
-    "logo": "/templates/sambalpur-lab/seal.png",
-    "logoWidthMm": 45,
+    "logo": "/templates/economics/seal.jpg",
+    "logoWidthMm": 51.75,
     "font": "times",
-    "border": "triple",
-    "docType": "A Project Work",
-    "docConnector": "on",
-    "detailsHeading": "Submitted to"
+    "border": "word-triple",
+    "coverLines": [
+      { "text": "A Project Work", "yMm": 25.72, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "ON", "yMm": 36.35, "sizePt": 16, "bold": true, "align": "center" },
+      { "text": "{topic}", "yMm": 46.24, "sizePt": 21, "bold": true, "align": "center" },
+      { "text": "Submitted to", "yMm": 159.98, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "Submitted by", "yMm": 159.98, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{submittedTo}", "yMm": 166.46, "xMm": 25.41, "widthMm": 88, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{name}", "yMm": 166.46, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "{rollNo}", "yMm": 172.98, "xMm": 114.32, "widthMm": 70, "sizePt": 16, "bold": true, "align": "left" },
+      { "text": "P. G. DEPARTMENT OF ECONOMICS", "yMm": 207.97, "sizePt": 20, "bold": true, "align": "center" },
+      { "text": "SAMBALPUR UNIVERSITY", "yMm": 216.71, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "JYOTI VIHAR, BURLA – 768019", "yMm": 224.59, "sizePt": 18, "bold": true, "align": "center" },
+      { "text": "ODISHA", "yMm": 232.46, "sizePt": 18, "bold": true, "align": "center" }
+    ],
+    "coverImages": [
+      { "src": "@logo", "xMm": 79.08, "yMm": 87.43, "widthMm": 51.75, "heightMm": 48.7 }
+    ]
   },
   "fields": [
-    {
-      "key": "topic",
-      "slot": "title",
-      "label": "Topic",
-      "type": "text",
-      "required": true,
-      "maxLength": 100,
-      "placeholder": "Economic Development in India"
-    },
-    {
-      "key": "paperNo",
-      "slot": "subtitle",
-      "label": "Paper / Subject",
-      "type": "text",
-      "maxLength": 60,
-      "placeholder": "Paper No. EC-C-4.1.5"
-    },
-    {
-      "key": "batch",
-      "slot": "subtitle",
-      "label": "Batch",
-      "type": "text",
-      "maxLength": 30,
-      "placeholder": "(Batch 2023-2025)"
-    },
-    {
-      "key": "submittedTo",
-      "slot": "left",
-      "label": "Teacher Name",
-      "type": "text",
-      "maxLength": 50,
-      "placeholder": "Dr. Professor Name"
-    },
-    {
-      "key": "submittedToDesignation",
-      "slot": "left",
-      "label": "Designation",
-      "type": "text",
-      "maxLength": 50,
-      "placeholder": "Assistant Professor"
-    },
-    {
-      "key": "name",
-      "slot": "right",
-      "label": "Student Name",
-      "type": "text",
-      "required": true,
-      "maxLength": 40,
-      "placeholder": "Student Name"
-    },
-    {
-      "key": "rollNo",
-      "slot": "right",
-      "label": "Roll No.",
-      "type": "text",
-      "required": true,
-      "maxLength": 25,
-      "placeholder": "Roll No. ECON25-001"
-    }
+    { "key": "topic", "slot": "title", "label": "Topic", "type": "text", "required": true, "maxLength": 120, "placeholder": "Green Economy and its Relevance to India" },
+    { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Purnima Rani Barik" },
+    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Mausumi Sahoo" },
+    { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "ECON2025-29" }
   ]
 }
