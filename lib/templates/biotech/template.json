@@ -1,0 +1,69 @@
+{
+  "id": "biotech",
+  "name": "Biotechnology — Assignment",
+  "description": "Dept of Biotechnology and Bioinformatics assignment coverpage",
+  "thumbnail": "/templates/biotech/thumb.png",
+  "layout": "submission-page",
+  "brand": {
+    "institution": ["DEPT OF BIOTECHNOLOGY AND BIOINFORMATICS", "SAMBALPUR UNIVERSITY"],
+    "address": "Jyoti Vihar, Burla",
+    "logo": "/templates/sambalpur-lab/seal.png",
+    "logoWidthMm": 40,
+    "font": "times",
+    "border": "double",
+    "detailsHeading": "Submitted To"
+  },
+  "fields": [
+    {
+      "key": "topic",
+      "slot": "title",
+      "label": "Assignment On",
+      "type": "text",
+      "required": true,
+      "maxLength": 100,
+      "placeholder": "Successful entrepreneurs of India & Odisha"
+    },
+    {
+      "key": "subject",
+      "slot": "subtitle",
+      "label": "Subject & Academic Year",
+      "type": "text",
+      "maxLength": 80,
+      "placeholder": "Sub : Entrepreneurship Development | Academic Year: 2025-27"
+    },
+    {
+      "key": "submittedTo",
+      "slot": "left",
+      "label": "Name",
+      "type": "text",
+      "maxLength": 50,
+      "placeholder": "Dr. Sarika Sahu"
+    },
+    {
+      "key": "name",
+      "slot": "right",
+      "label": "Name",
+      "type": "text",
+      "required": true,
+      "maxLength": 40,
+      "placeholder": "Sneha Chakraborty"
+    },
+    {
+      "key": "rollNo",
+      "slot": "right",
+      "label": "Roll No",
+      "type": "text",
+      "required": true,
+      "maxLength": 20,
+      "placeholder": "52S25BT27"
+    },
+    {
+      "key": "semester",
+      "slot": "right",
+      "label": "Course & Semester",
+      "type": "text",
+      "maxLength": 40,
+      "placeholder": "M.Sc Bio Technology 3rd Semester"
+    }
+  ]
+}

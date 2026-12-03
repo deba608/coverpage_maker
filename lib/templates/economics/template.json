@@ -1,0 +1,53 @@
+{
+  "id": "economics",
+  "name": "Economics — Project Work",
+  "description": "PG Dept of Economics project work coverpage",
+  "thumbnail": "/templates/economics/thumb.png",
+  "layout": "submission-page",
+  "brand": {
+    "institution": ["P. G. DEPARTMENT OF ECONOMICS", "SAMBALPUR UNIVERSITY"],
+    "address": "Jyoti Vihar, Burla – 768019, Odisha",
+    "logo": "/templates/sambalpur-lab/seal.png",
+    "logoWidthMm": 40,
+    "font": "times",
+    "border": "double",
+    "detailsHeading": "Submitted to"
+  },
+  "fields": [
+    {
+      "key": "topic",
+      "slot": "title",
+      "label": "A Project Work ON",
+      "type": "text",
+      "required": true,
+      "maxLength": 80,
+      "placeholder": "Green Economy and its Relevance to India"
+    },
+    {
+      "key": "submittedTo",
+      "slot": "left",
+      "label": "Name",
+      "type": "text",
+      "maxLength": 50,
+      "placeholder": "Dr. Purnima Rani Barik"
+    },
+    {
+      "key": "name",
+      "slot": "right",
+      "label": "Name",
+      "type": "text",
+      "required": true,
+      "maxLength": 40,
+      "placeholder": "Mausumi Sahoo"
+    },
+    {
+      "key": "rollNo",
+      "slot": "right",
+      "label": "Roll No",
+      "type": "text",
+      "required": true,
+      "maxLength": 20,
+      "placeholder": "ECON2025-29"
+    }
+  ]
+}
