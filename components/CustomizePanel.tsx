@@ -5,7 +5,6 @@
 import { useRef, useState } from 'react'
 import type { BrandConfig } from '@/lib/templates/types'
 import { fileToLogoDataUri, hasOverrides, type BrandOverrides } from '@/lib/customize'
-import { IconChevronDown, IconSliders } from './icons'
 
 const FONT_LABELS: Record<BrandConfig['font'], string> = {
   times: 'Times (classic)',
@@ -78,25 +77,23 @@ export function CustomizePanel({
   }
 
   return (
-    <div className="disclosure">
+    <div className="mt-6 border-t border-rule pt-4">
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="disclosure-trigger"
+        className="flex w-full items-center justify-between text-left"
       >
-        <span className="disclosure-icon">
-          <IconSliders className="h-4 w-4" />
+        <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
+          Customize the page
         </span>
-        <span className="min-w-0">
-          <span className="disclosure-title">Customize the page</span>
-          <span className="disclosure-sub">Border, typeface, seal and page spacing.</span>
+        <span className="text-sm text-pencil" aria-hidden>
+          {open ? '−' : '+'}
         </span>
-        <IconChevronDown className="disclosure-chevron h-4 w-4" />
       </button>
 
       {open && (
-        <div className="disclosure-body space-y-4">
+        <div className="mt-4 space-y-4">
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-ink">Border</span>
             <select
@@ -133,14 +130,14 @@ export function CustomizePanel({
               type="color"
               value={effective.accentColor}
               onChange={(e) => set('accentColor', e.target.value)}
-              className="h-8 w-14 cursor-pointer rounded-md border border-rule-strong bg-surface p-0.5"
+              className="h-8 w-14 cursor-pointer rounded-[2px] border border-rule bg-sheet p-0.5"
               aria-label="Ink colour"
             />
           </label>
 
           {/* Seal / Logo customizer section */}
-          <div className="tint-section space-y-3">
-            <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted">
+          <div className="rounded-[2px] border border-rule/60 bg-sheet/40 p-3 space-y-3">
+            <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-pencil">
               Seal / Logo
             </span>
 
@@ -151,10 +148,10 @@ export function CustomizePanel({
                   <img
                     src={effective.logo}
                     alt=""
-                    className="h-12 w-12 rounded-md border border-rule bg-surface object-contain"
+                    className="h-12 w-12 rounded-[2px] border border-rule bg-sheet object-contain"
                   />
                 ) : (
-                  <span className="grid h-12 w-12 place-items-center rounded-md border border-dashed border-rule-strong text-[0.625rem] text-muted">
+                  <span className="grid h-12 w-12 place-items-center rounded-[2px] border border-dashed border-rule text-[0.625rem] text-pencil">
                     none
                   </span>
                 )}
@@ -207,10 +204,10 @@ export function CustomizePanel({
                     key={align}
                     type="button"
                     onClick={() => set('logoAlign', align)}
-                    className={`rounded-md border px-2 py-1 text-xs font-medium transition-colors ${
+                    className={`rounded-[2px] border px-2 py-1 text-xs font-medium transition-colors ${
                       effective.logoAlign === align
                         ? 'border-ink bg-ink text-sheet'
-                        : 'border-rule bg-surface text-ink hover:border-rule-strong'
+                        : 'border-rule bg-sheet text-ink hover:border-pencil'
                     }`}
                   >
                     {LOGO_ALIGN_LABELS[align]}

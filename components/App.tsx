@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import type { LayoutComponent, TemplateMeta, TemplateValues } from '@/lib/templates/types'
 import { DynamicForm, isComplete } from './DynamicForm'
 import { Preview } from './Preview'
@@ -9,8 +8,6 @@ import { TemplatePicker } from './TemplatePicker'
 import { CustomizePanel } from './CustomizePanel'
 import { BulkPanel } from './BulkPanel'
 import { ElementSelector } from './ElementSelector'
-import { Brand } from './Brand'
-import { IconAlert, IconDownload, IconFilePlus, IconShare, IconUpload } from './icons'
 import { useLocalStorage } from '@/lib/useLocalStorage'
 import { applyOverrides, hasOverrides, type OverridesByTemplate } from '@/lib/customize'
 import { getTemplate } from '@/lib/templates/registry'
@@ -199,170 +196,122 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   }
 
   return (
-    <>
-      <header className="app-bar">
-        <div className="app-bar-inner">
-          <Brand heading />
-          <div className="app-actions">
-            <span className="autosave">
-              <span className="autosave-dot" aria-hidden />
-              Autosaved
-            </span>
-            <button type="button" className="btn-ghost btn-sm" onClick={exportBackup}>
-              <IconDownload className="h-3.5 w-3.5" />
-              Export
-            </button>
-            <button
-              type="button"
-              className="btn-ghost btn-sm"
-              onClick={() => restoreRef.current?.click()}
-            >
-              <IconUpload className="h-3.5 w-3.5" />
-              Restore
-            </button>
-            <Link href="/import" className="btn-primary btn-sm">
-              <IconFilePlus className="h-3.5 w-3.5" />
-              <span>
-                Import<span className="hidden sm:inline"> template</span>
-              </span>
-            </Link>
-            <input
-              ref={restoreRef}
-              type="file"
-              accept=".json,application/json"
-              className="hidden"
-              onChange={(e) => importBackup(e.target.files?.[0])}
-            />
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="name-slip">
+            <h1 className="text-xl leading-tight sm:text-2xl">Coverpage Maker</h1>
           </div>
+          <p className="mt-2 text-sm">
+            Fill in your details, download the A4 PDF, staple it on top.
+          </p>
         </div>
       </header>
 
-      <main className="app-main">
-        {notice && (
-          <div className="notice-bar" role="status">
-            <IconAlert className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-            <span>{notice}</span>
-          </div>
+      <section aria-label="Templates" className="mb-6">
+        <h2 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
+          Templates
+        </h2>
+        <TemplatePicker
+          templates={all}
+          customIds={customIds}
+          selectedId={meta.id}
+          onSelect={setTemplateId}
+          onDelete={removeCustom}
+        />
+        {missingSelected && (
+          <p className="mt-3 text-xs text-margin">
+            The selected template is no longer available in this browser — showing{' '}
+            {resolved.meta.name} instead.
+          </p>
         )}
-
-        <section aria-label="Templates" className="mb-8">
-          <div className="section-head">
-            <div>
-              <h2 className="section-title">Templates</h2>
-              <p className="section-sub">Choose a coverpage — your details carry across.</p>
-            </div>
-            <span className="chip">{all.length} available</span>
-          </div>
-          <TemplatePicker
-            templates={all}
-            customIds={customIds}
-            selectedId={meta.id}
-            onSelect={setTemplateId}
-            onDelete={removeCustom}
-          />
-          {missingSelected && (
-            <p className="alert alert-warn mt-3" role="status">
-              The selected template is no longer available in this browser — showing{' '}
-              {resolved.meta.name} instead.
-            </p>
-          )}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           {customIds.has(meta.id) && (
-            <div className="mt-3">
-              <button type="button" className="btn-ghost btn-sm" onClick={shareCurrent}>
-                <IconShare className="h-3.5 w-3.5" />
-                Share this template
-              </button>
-            </div>
+            <button type="button" className="btn-ghost" onClick={shareCurrent}>
+              Share this template (copy link)
+            </button>
           )}
+          <button type="button" className="btn-ghost" onClick={exportBackup}>
+            Export backup
+          </button>
+          <button type="button" className="btn-ghost" onClick={() => restoreRef.current?.click()}>
+            Restore backup
+          </button>
+          <input
+            ref={restoreRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={(e) => importBackup(e.target.files?.[0])}
+          />
+          {notice && <p className="w-full text-xs text-pencil">{notice}</p>}
+        </div>
+      </section>
+
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(280px,400px)_1fr]">
+        <section aria-label="Your details" className="ruled-card p-6 pl-14">
+          <h2 className="mb-4 text-base">Your details</h2>
+          <DynamicForm fields={meta.fields} values={values} onChange={setValues} />
+
+          <CustomizePanel brand={baseMeta.brand} overrides={overrides} onChange={setOverrides} />
+          <BulkPanel meta={meta} formValues={values} buildRequestBase={buildRequestBase} />
+
+          <div className="mt-8 border-t border-rule pt-6">
+            <button
+              type="button"
+              onClick={download}
+              disabled={!complete || downloading}
+              className="btn-ink w-full"
+            >
+              {downloading ? 'Preparing your PDF…' : 'Download PDF'}
+            </button>
+
+            {!complete && (
+              <p className="mt-2 text-xs">
+                Fields marked <span className="font-semibold text-margin">*</span> are needed for the
+                download.
+              </p>
+            )}
+            {error && (
+              <p className="mt-2 text-xs text-margin">
+                {error} You can also print this page with Ctrl+P — the preview prints as the full
+                A4 sheet.
+              </p>
+            )}
+          </div>
         </section>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(340px,400px)_minmax(0,1fr)] lg:gap-8">
-          <section aria-label="Your details" className="panel p-5 sm:p-6">
-            <div className="panel-head">
-              <div>
-                <h2 className="panel-title">Your details</h2>
-                <p className="panel-sub">These print on every copy.</p>
-              </div>
-              <span className={complete ? 'status status-ready' : 'status status-draft'}>
-                {complete ? 'Ready' : 'Incomplete'}
-              </span>
-            </div>
-
-            <DynamicForm fields={meta.fields} values={values} onChange={setValues} />
-
-            <CustomizePanel brand={baseMeta.brand} overrides={overrides} onChange={setOverrides} />
-            <BulkPanel meta={meta} formValues={values} buildRequestBase={buildRequestBase} />
-
-            <div className="mt-6 border-t border-rule pt-6">
-              <button
-                type="button"
-                onClick={download}
-                disabled={!complete || downloading}
-                aria-busy={downloading}
-                className="btn-primary btn-lg w-full"
-              >
-                <IconDownload className="h-4 w-4" />
-                {downloading ? 'Preparing your PDF…' : 'Download PDF'}
-              </button>
-
-              {!complete ? (
-                <p className="helper mt-2.5">
-                  Fields marked <span className="font-semibold text-margin">*</span> are required to
-                  download.
-                </p>
-              ) : (
-                <p className="helper mt-2.5">A4 sheet · print at 100% — do not scale.</p>
-              )}
-              {error && (
-                <p className="alert alert-danger mt-3">
-                  {error} You can also print this page with Ctrl+P — the preview prints as the full
-                  A4 sheet.
-                </p>
-              )}
-            </div>
-          </section>
-
-          <section aria-label="Preview" className="min-w-0 lg:sticky lg:top-24">
-            <div className="panel-head">
-              <div>
-                <h2 className="panel-title">Live preview</h2>
-                <p className="panel-sub">Click a section to adjust · double-click text to type.</p>
-              </div>
-              <span className="chip">A4 · 210 × 297 mm</span>
-            </div>
-            <ElementSelector
-              brand={baseMeta.brand}
-              overrides={overrides}
-              onChange={setOverrides}
-              tabs={getLayout(baseMeta.layout)?.tabs}
-              onRequestEdit={setEditingKey}
-              scale={previewScale}
-            >
-              <Preview onScale={onScale}>
-                <Component
-                  brand={meta.brand}
-                  fields={meta.fields}
-                  values={values}
-                  interactive
-                  editingKey={editingKey}
-                  onCommitEdit={commitEdit}
-                  onCancelEdit={() => setEditingKey(null)}
-                />
-              </Preview>
-            </ElementSelector>
-          </section>
-        </div>
-      </main>
-
-      <footer className="app-footer">
-        <span>Local-first — templates and details stay in this browser.</span>
-        <span>Print at 100% · A4</span>
-      </footer>
+        <section aria-label="Preview" className="min-w-0 lg:sticky lg:top-8">
+          <h2 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
+            Preview — click a section, double-click text to type
+          </h2>
+          <ElementSelector
+            brand={baseMeta.brand}
+            overrides={overrides}
+            onChange={setOverrides}
+            tabs={getLayout(baseMeta.layout)?.tabs}
+            onRequestEdit={setEditingKey}
+            scale={previewScale}
+          >
+            <Preview onScale={onScale}>
+              <Component
+                brand={meta.brand}
+                fields={meta.fields}
+                values={values}
+                interactive
+                editingKey={editingKey}
+                onCommitEdit={commitEdit}
+                onCancelEdit={() => setEditingKey(null)}
+              />
+            </Preview>
+          </ElementSelector>
+        </section>
+      </div>
 
       {/* Unscaled copy used only by Ctrl+P — the fallback when /api/render fails. */}
       <div className="print-only" aria-hidden>
         <Component brand={meta.brand} fields={meta.fields} values={values} />
       </div>
-    </>
+    </div>
   )
 }

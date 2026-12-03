@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { BrandConfig } from '@/lib/templates/types'
 import type { LayoutTab } from '@/lib/layouts/registry'
 import type { BrandOverrides } from '@/lib/customize'
-import { IconChevronDown } from './icons'
 
 type ZoneId = string
 
@@ -53,7 +52,7 @@ function Row({ children }: { children: React.ReactNode }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="field-label">{label}</span>
+      <span className="text-[11px] font-medium uppercase tracking-wide text-pencil">{label}</span>
       {children}
     </label>
   )
@@ -83,9 +82,9 @@ function NumInput({
           }
         }}
         onBlur={() => setDraft(null)}
-        className="field-input field-input-sm w-20 tabular-nums"
+        className="w-16 rounded border border-rule bg-sheet px-2 py-1 text-sm text-ink tabular-nums"
       />
-      {unit && <span className="text-xs text-muted">{unit}</span>}
+      {unit && <span className="text-xs text-pencil">{unit}</span>}
     </div>
   )
 }
@@ -100,7 +99,7 @@ function SelInput<T extends string>({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value as T)}
-      className={`field-input field-input-sm ${width}`}
+      className={`${width} rounded border border-rule bg-sheet px-2 py-1 text-sm text-ink`}
     >
       {options.map((o) => <option key={o} value={o}>{labels[o]}</option>)}
     </select>
@@ -112,9 +111,9 @@ function ColorInput({ value, onChange }: { value: string; onChange: (v: string) 
     <div className="flex items-center gap-2">
       <input
         type="color" value={value} onChange={(e) => onChange(e.target.value)}
-        className="h-8 w-10 cursor-pointer rounded-md border border-rule-strong bg-surface p-0.5"
+        className="h-8 w-10 cursor-pointer rounded border border-rule bg-sheet p-0.5"
       />
-      <span className="font-mono text-xs text-muted">{value.toUpperCase()}</span>
+      <span className="font-mono text-xs text-pencil">{value.toUpperCase()}</span>
     </div>
   )
 }
@@ -413,7 +412,7 @@ export function ElementSelector({
           handle with data-drag-handle in interactive mode. */}
       <div
         ref={pageRef}
-        className="preview-stage"
+        className="relative w-full"
         onClick={handlePreviewClick}
         onDoubleClick={handlePreviewDoubleClick}
         onPointerDown={handlePointerDown}
@@ -425,21 +424,25 @@ export function ElementSelector({
       </div>
 
       {/* Properties panel */}
-      <div className="inspector">
+      <div className="mt-2 rounded-[3px] border border-rule bg-sheet shadow-sm">
         {/* Tab bar */}
-        <div className="inspector-tabs">
+        <div className="flex items-center border-b border-rule">
           <div className="flex flex-1 overflow-x-auto">
             {allTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
-                aria-pressed={active === tab.id && !collapsed}
                 onClick={() => {
                   if (active === tab.id) { setCollapsed(!collapsed); return }
                   setActive(tab.id)
                   setCollapsed(false)
                 }}
-                className="inspector-tab"
+                className={[
+                  'shrink-0 px-3 py-2 text-xs font-medium transition-colors',
+                  active === tab.id && !collapsed
+                    ? 'border-b-2 border-[color:var(--ink)] text-ink'
+                    : 'text-pencil hover:text-ink',
+                ].join(' ')}
               >
                 {tab.label}
               </button>
@@ -448,21 +451,17 @@ export function ElementSelector({
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
-            className="inspector-toggle"
+            className="px-3 py-2 text-pencil hover:text-ink"
             title={collapsed ? 'Expand' : 'Collapse'}
             aria-label={collapsed ? 'Expand properties' : 'Collapse properties'}
-            aria-expanded={!collapsed}
           >
-            <IconChevronDown
-              className="h-4 w-4 transition-transform"
-              style={{ transform: collapsed ? undefined : 'rotate(180deg)' }}
-            />
+            <span className="text-xs">{collapsed ? '▲' : '▼'}</span>
           </button>
         </div>
 
         {/* Content area */}
         {!collapsed && (
-          <div className="inspector-body">
+          <div className="p-4">
             {renderContent()}
           </div>
         )}

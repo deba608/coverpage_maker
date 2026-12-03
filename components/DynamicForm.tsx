@@ -24,7 +24,7 @@ export function DynamicForm({
         const id = `field-${field.key}`
         return (
           <div key={field.key}>
-            <label htmlFor={id} className="field-label">
+            <label htmlFor={id} className="mb-1 block text-[0.8125rem] font-semibold text-ink">
               {field.label}
               {field.required && <span className="text-margin"> *</span>}
             </label>

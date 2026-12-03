@@ -10,7 +10,6 @@ import { classify } from '@/lib/import/classify'
 import { parsePdf } from '@/lib/import/parsePdf'
 import { saveCustomTemplate } from '@/lib/import/storage'
 import { fileToLogoDataUri } from '@/lib/customize'
-import { IconUpload } from './icons'
 import { Preview } from './Preview'
 
 type Stage = { step: 'drop' } | { step: 'parsing' } | { step: 'edit'; meta: TemplateMeta }
@@ -56,16 +55,16 @@ export function ImportEditor() {
           onDragOver={(e) => { e.preventDefault(); setDragOver(true) }}
           onDragLeave={() => setDragOver(false)}
           onDrop={(e) => { e.preventDefault(); setDragOver(false); handleFile(e.dataTransfer.files[0]) }}
-          className={`dropzone ${dragOver ? 'is-over' : ''}`}
+          className={`grid min-h-[280px] w-full place-items-center rounded-[2px] border-2 border-dashed
+                      p-8 text-center transition-colors ${
+                        dragOver ? 'border-ink bg-sheet' : 'border-rule bg-transparent hover:border-ink'
+                      }`}
         >
           <span>
-            <span className="dropzone-icon">
-              <IconUpload className="h-5 w-5" />
-            </span>
-            <span className="dropzone-title">
+            <span className="mb-2 block font-[family-name:var(--font-display)] text-lg text-ink">
               {parsing ? 'Reading your coverpage…' : 'Drop your coverpage PDF here'}
             </span>
-            <span className="dropzone-sub">
+            <span className="block text-sm">
               {parsing
                 ? 'Finding the college name, the seal, and the fields you fill in.'
                 : 'or click to choose a file. It is read here in your browser — never uploaded.'}
@@ -79,8 +78,8 @@ export function ImportEditor() {
           className="hidden"
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
-        {problem && <p className="alert alert-danger mt-3">{problem}</p>}
-        <p className="helper mt-4">
+        {problem && <p className="mt-3 text-sm text-margin">{problem}</p>}
+        <p className="mt-4 text-xs">
           Works best with a PDF that has real text (exported from Word or Canva). A filled-in
           example beats a blank one — the sample values teach the importer which parts change.
         </p>
@@ -154,13 +153,9 @@ function Editor({ initial, onSave }: { initial: TemplateMeta; onSave: (meta: Tem
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(320px,440px)_1fr]">
       <div className="flex flex-col gap-6">
-        <section className="panel p-5 sm:p-6">
-          <div className="panel-head">
-            <div>
-              <h2 className="panel-title">College header</h2>
-              <p className="panel-sub">Printed the same on every copy.</p>
-            </div>
-          </div>
+        <section className="ruled-card p-5 pl-12">
+          <h2 className="mb-3 text-base">College header</h2>
+          <p className="mb-3 text-xs">Printed the same on every copy.</p>
           {meta.brand.institution.map((line, i) => (
             <input key={i} className="field-input mb-2" value={line}
               aria-label={`Institution line ${i + 1}`}
@@ -188,9 +183,9 @@ function Editor({ initial, onSave }: { initial: TemplateMeta; onSave: (meta: Tem
 
           <div className="flex items-center gap-3">
             {meta.brand.logo ? (
-              <img src={meta.brand.logo} alt="College seal" className="h-14 w-14 rounded-md border border-rule bg-surface object-contain" />
+              <img src={meta.brand.logo} alt="College seal" className="h-14 w-14 border border-rule object-contain" />
             ) : (
-              <span className="grid h-14 w-14 place-items-center rounded-md border border-dashed border-rule-strong text-[0.6rem] text-muted">
+              <span className="grid h-14 w-14 place-items-center border border-dashed border-rule text-[0.6rem]">
                 no seal
               </span>
             )}
@@ -203,17 +198,13 @@ function Editor({ initial, onSave }: { initial: TemplateMeta; onSave: (meta: Tem
           {logoProblem && <p className="mt-2 text-xs text-margin">{logoProblem}</p>}
         </section>
 
-        <section className="panel p-5 sm:p-6">
-          <div className="panel-head">
-            <div>
-              <h2 className="panel-title">Fields you fill in</h2>
-              <p className="panel-sub">These become the form. Everything else stays fixed.</p>
-            </div>
-          </div>
+        <section className="ruled-card p-5 pl-12">
+          <h2 className="mb-1 text-base">Fields you fill in</h2>
+          <p className="mb-3 text-xs">These become the form. Everything else stays fixed.</p>
 
           <div className="flex flex-col gap-3">
             {meta.fields.map((f, i) => (
-              <div key={i} className="rounded-lg border border-rule bg-surface p-3">
+              <div key={i} className="rounded-[2px] border border-rule bg-sheet p-3">
                 <div className="mb-2 flex items-center gap-2">
                   <input className="field-input" value={f.label} aria-label="Field label"
                     onChange={(e) => setField(i, { label: e.target.value })} />
@@ -263,13 +254,8 @@ function Editor({ initial, onSave }: { initial: TemplateMeta; onSave: (meta: Tem
           </button>
         </section>
 
-        <section className="panel p-5 sm:p-6">
-          <div className="panel-head">
-            <div>
-              <h2 className="panel-title">Save</h2>
-              <p className="panel-sub">Stored in this browser only — ready on your template shelf.</p>
-            </div>
-          </div>
+        <section className="ruled-card p-5 pl-12">
+          <h2 className="mb-3 text-base">Save</h2>
           <input className="field-input mb-3" aria-label="Template name" value={meta.name}
             onChange={(e) => setMeta((m) => ({ ...m, name: e.target.value }))} />
           <button type="button" className="btn-ink w-full" disabled={!validation.success}
@@ -277,21 +263,26 @@ function Editor({ initial, onSave }: { initial: TemplateMeta; onSave: (meta: Tem
             Save template
           </button>
           {!validation.success && (
-            <p className="alert alert-warn mt-3">
+            <p className="mt-2 text-xs text-margin">
               {validation.error.issues[0]?.message ?? 'Fix the highlighted fields to save.'}
             </p>
           )}
+          <p className="mt-2 text-xs">
+            Saved in this browser only — it appears on your template shelf, ready to use.
+          </p>
         </section>
       </div>
 
-      <div className="min-w-0 lg:sticky lg:top-24">
-        <p className="field-label">Preview — updates as you edit</p>
+      <div className="min-w-0 lg:sticky lg:top-8">
+        <h2 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
+          Preview — updates as you edit
+        </h2>
         {layout && validation.success ? (
           <Preview>
             <layout.Component brand={meta.brand} fields={meta.fields} values={sample} />
           </Preview>
         ) : (
-          <p className="helper">The preview returns once the template is valid.</p>
+          <p className="text-sm">The preview returns once the template is valid.</p>
         )}
       </div>
     </div>
