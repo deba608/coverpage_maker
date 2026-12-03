@@ -1,6 +1,7 @@
 import type { LayoutComponent, TemplateMeta } from './types'
 import { getLayout } from '@/lib/layouts/registry'
 import sambalpurLab from './sambalpur-lab/template.json'
+import sambalpurUniversal from './sambalpur-universal/template.json'
 
 export interface RegisteredTemplate {
   meta: TemplateMeta
@@ -20,6 +21,7 @@ export interface RegisteredTemplate {
  */
 const templates: RegisteredTemplate[] = [
   { meta: sambalpurLab as TemplateMeta },
+  { meta: sambalpurUniversal as TemplateMeta },
 ]
 
 const byId = new Map(templates.map((t) => [t.meta.id, t]))

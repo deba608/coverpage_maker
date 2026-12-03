@@ -59,6 +59,8 @@ export interface BrandConfig {
   border: 'double' | 'single' | 'none'
   /** Hex colour for rules and headings. Default #000. */
   accentColor?: string
+  /** Heading above the details table. Default "Submitted By :-". Empty string hides it. */
+  detailsHeading?: string
   /** Distance in mm from page edge to the outer border line. Default 14. */
   borderInsetMm?: number
   /** Institution heading font size in pt. Default 20. */

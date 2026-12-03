@@ -1,0 +1,102 @@
+{
+  "id": "sambalpur-universal",
+  "name": "Sambalpur University — Universal",
+  "description": "Coverpage for assignments, term papers, reports, and project work across all PG departments",
+  "thumbnail": "/templates/sambalpur-universal/thumb.png",
+  "layout": "classic-seal",
+  "brand": {
+    "institution": ["SAMBALPUR UNIVERSITY"],
+    "address": "Jyoti Vihar, Burla – 768019, Odisha",
+    "logo": "/templates/sambalpur-lab/seal.png",
+    "logoWidthMm": 55,
+    "font": "times",
+    "border": "double",
+    "detailsHeading": ""
+  },
+  "fields": [
+    {
+      "key": "documentType",
+      "slot": "title",
+      "label": "Document Type & Topic",
+      "type": "text",
+      "required": true,
+      "maxLength": 100,
+      "placeholder": "A Term Paper on Sixteen Mahajanpada"
+    },
+    {
+      "key": "paperInfo",
+      "slot": "subtitle",
+      "label": "Paper / Subject Info",
+      "type": "text",
+      "maxLength": 80,
+      "placeholder": "Paper No. HI-C-4.1.5 (Batch 2023-2025)"
+    },
+    {
+      "key": "department",
+      "slot": "details",
+      "label": "Department",
+      "type": "text",
+      "required": true,
+      "maxLength": 60,
+      "placeholder": "P. G. Dept. of Political Science"
+    },
+    {
+      "key": "programme",
+      "slot": "details",
+      "label": "Programme",
+      "type": "text",
+      "maxLength": 60,
+      "placeholder": "M.A. Political Science"
+    },
+    {
+      "key": "semester",
+      "slot": "details",
+      "label": "Semester",
+      "type": "text",
+      "maxLength": 30,
+      "placeholder": "3rd Semester"
+    },
+    {
+      "key": "batch",
+      "slot": "details",
+      "label": "Batch / Academic Year",
+      "type": "text",
+      "maxLength": 30,
+      "placeholder": "2023-2025"
+    },
+    {
+      "key": "guideName",
+      "slot": "details",
+      "label": "Submitted To",
+      "type": "text",
+      "maxLength": 50,
+      "placeholder": "Dr. Himanshu Sekhar Mishra"
+    },
+    {
+      "key": "guideDesignation",
+      "slot": "details",
+      "label": "Designation",
+      "type": "text",
+      "maxLength": 60,
+      "placeholder": "Associate Professor & HOD"
+    },
+    {
+      "key": "name",
+      "slot": "details",
+      "label": "Submitted By",
+      "type": "text",
+      "required": true,
+      "maxLength": 40,
+      "placeholder": "Gayatri Urmal"
+    },
+    {
+      "key": "rollNo",
+      "slot": "details",
+      "label": "Roll No",
+      "type": "text",
+      "required": true,
+      "maxLength": 30,
+      "placeholder": "POLI25-016"
+    }
+  ]
+}
