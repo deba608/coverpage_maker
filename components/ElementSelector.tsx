@@ -149,6 +149,9 @@ function LineText({ value, onChange }: { value: string; onChange: (text: string)
 interface PopoverState {
   zone: ZoneId
   lineIndex?: number
+  editLineText?: boolean
+  elementKey?: string
+  sizePt?: number
   topPx: number
   leftPx: number
   placement: 'bottom' | 'top'
@@ -173,9 +176,28 @@ export function ElementSelector({
   const pageRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
 
+  const [boxMode, setBoxMode] = useState(false)
+  const [selection, setSelection] = useState<string[]>([])
+  type Point = { x: number; y: number }
+  const [box, setBox] = useState<{ start: Point; end: Point; origin: Point } | null>(null)
+  const marquee = useRef<{ start: Point; additive: boolean; id?: string } | null>(null)
+  const selectionSelector = '[data-element], [data-line-index], [data-nudge="logo-move"]'
+  function itemId(el: HTMLElement) {
+    if (el.dataset.element) return el.dataset.element
+    if (el.dataset.lineIndex !== undefined) return `line/${el.dataset.lineIndex}`
+    return 'logo'
+  }
+  useEffect(() => {
+    const nodes = pageRef.current?.querySelectorAll<HTMLElement>(selectionSelector)
+    nodes?.forEach(el => el.toggleAttribute('data-selected', selection.includes(itemId(el))))
+    return () => nodes?.forEach(el => el.removeAttribute('data-selected'))
+  }, [selection, children])
+
   interface DragSession {
     lineIndex?: number
-    mode: 'seal' | 'heading' | 'resize' | 'line'
+    elementKey?: string
+    groupBase?: BrandOverrides
+    mode: 'group' | 'element' | 'seal' | 'heading' | 'resize' | 'line'
     recorded?: boolean
     startX: number
     startY: number
@@ -195,7 +217,7 @@ export function ElementSelector({
     logoAlign:          (overrides.logoAlign           ?? brand.logoAlign           ?? 'center') as 'left'|'center'|'right',
     logoOffsetYMm:       overrides.logoOffsetYMm       ?? brand.logoOffsetYMm       ?? 0,
     logoOffsetXMm:       overrides.logoOffsetXMm       ?? brand.logoOffsetXMm       ?? 0,
-    borderInsetMm:       overrides.borderInsetMm       ?? brand.borderInsetMm       ?? 14,
+    borderInsetMm:       overrides.borderInsetMm       ?? brand.borderInsetMm       ?? (brand.coverLines ? 8.47 : tabs.some(tab => tab.label === 'Footer') ? 10 : 14),
     institutionSizePt:   overrides.institutionSizePt   ?? brand.institutionSizePt   ?? 20,
     titleSizePt:         overrides.titleSizePt         ?? brand.titleSizePt         ?? 24,
     detailsSizePt:       overrides.detailsSizePt       ?? brand.detailsSizePt       ?? 20,
@@ -222,6 +244,14 @@ export function ElementSelector({
   }
 
   const lineOverrides = overrides.linesByTemplate?.[templateId] ?? {}
+  const elements = overrides.elementsByTemplate?.[templateId] ?? {}
+  function changeElement(key: string, changes: NonNullable<BrandConfig['textElements']>[string]) {
+    set('elementsByTemplate', {
+      ...overrides.elementsByTemplate,
+      [templateId]: { ...elements, [key]: { ...brand.textElements?.[key], ...elements[key], ...changes } },
+    })
+  }
+
   function getLine(index: number) {
     return { ...brand.coverLines![index], ...lineOverrides[index] }
   }
@@ -231,6 +261,35 @@ export function ElementSelector({
       ...overrides.linesByTemplate,
       [templateId]: { ...lineOverrides, [index]: { ...lineOverrides[index], ...changes } },
     })
+  }
+
+  function adjustSelection(base: BrandOverrides, dx: number, dy: number, sizePt?: number) {
+    const next = { ...base }
+    const lines = { ...base.linesByTemplate?.[templateId] }
+    const items = { ...base.elementsByTemplate?.[templateId] }
+    for (const id of selection) {
+      if (id === 'logo') {
+        if (sizePt !== undefined) continue
+        next.logoOffsetXMm = clamp((base.logoOffsetXMm ?? brand.logoOffsetXMm ?? 0) + dx, -80, 80)
+        next.logoOffsetYMm = clamp((base.logoOffsetYMm ?? brand.logoOffsetYMm ?? 0) + dy, -40, 40)
+      } else if (id.startsWith('line/')) {
+        const index = Number(id.slice(5))
+        const line = { ...brand.coverLines![index], ...lines[index] }
+        lines[index] = { ...lines[index], ...(sizePt !== undefined ? { sizePt } : {
+          xMm: clamp((line.xMm ?? 25.4) + dx, 0, 210),
+          yMm: clamp(line.yMm + dy, 0, 297),
+        }) }
+        next.linesByTemplate = { ...base.linesByTemplate, [templateId]: lines }
+      } else {
+        const item = { ...brand.textElements?.[id], ...items[id] }
+        items[id] = { ...item, ...(sizePt !== undefined ? { sizePt } : {
+          xMm: clamp((item.xMm ?? 0) + dx, -210, 210),
+          yMm: clamp((item.yMm ?? 0) + dy, -297, 297),
+        }) }
+        next.elementsByTemplate = { ...base.elementsByTemplate, [templateId]: items }
+      }
+    }
+    patchOverrides(next)
   }
 
   function clamp(v: number, min: number, max: number): number {
@@ -252,7 +311,7 @@ export function ElementSelector({
     const applied: HTMLElement[] = []
     if (popover) {
       root
-        .querySelectorAll<HTMLElement>(popover.lineIndex === undefined ? `[data-zone="${popover.zone}"]` : `[data-line-index="${popover.lineIndex}"]`)
+        .querySelectorAll<HTMLElement>(popover.elementKey ? `[data-element="${CSS.escape(popover.elementKey)}"]` : popover.lineIndex === undefined ? `[data-zone="${popover.zone}"]` : `[data-line-index="${popover.lineIndex}"]`)
         .forEach((el) => {
           el.style.outline = '2px solid rgba(59,130,246,0.5)'
           el.style.outlineOffset = '2px'
@@ -315,6 +374,11 @@ export function ElementSelector({
     return e.target as HTMLElement
   }
 
+  function textElement(hit: HTMLElement) {
+    return hit.closest<HTMLElement>('[data-element]') ??
+      hit.closest('p, td, .sp-submitted-left, .sp-submitted-right')?.querySelector<HTMLElement>('[data-element]')
+  }
+
   function handlePreviewClick(e: React.MouseEvent) {
     if (draggedRef.current) {
       draggedRef.current = false
@@ -337,14 +401,15 @@ export function ElementSelector({
     const zoneId = editorMode === 'page' ? 'page' : zoneEl?.getAttribute('data-zone')
     const index = editorMode === 'page' ? undefined : zoneEl?.dataset.lineIndex
     const lineIndex = index === undefined ? undefined : Number(index)
-    const hasInlineFields = lineIndex !== undefined && /\{[A-Za-z0-9_]+\}/.test(getLine(lineIndex).text)
-    if (!zoneId || (editorMode === 'text' && (zoneId === 'seal' || hasInlineFields))) {
+    const element = editorMode === 'position' ? textElement(hit) : undefined
+    const elementKey = element?.dataset.element
+    if (!zoneId || (editorMode === 'text' && (zoneId === 'seal' || Boolean(fieldKey || brandKey)))) {
       setPopover(null)
       return
     }
 
     // Clicking the same zone toggles the style popover off, unless we just started editing.
-    if (popover?.zone === zoneId && popover.lineIndex === lineIndex && !fieldKey && !brandKey) {
+    if (popover?.zone === zoneId && popover.lineIndex === lineIndex && popover.elementKey === elementKey && !fieldKey && !brandKey) {
       setPopover(null)
       return
     }
@@ -352,7 +417,7 @@ export function ElementSelector({
     const containerRect = pageRef.current!.getBoundingClientRect()
     const zoneRect = editorMode === 'page'
       ? new DOMRect(e.clientX, e.clientY, 0, 0)
-      : (zoneEl ?? pageRef.current)!.getBoundingClientRect()
+      : (element ?? zoneEl ?? pageRef.current)!.getBoundingClientRect()
     const popoverWidth = 320
     const gap = 10
 
@@ -369,21 +434,64 @@ export function ElementSelector({
       spaceBelow < 170 && zoneRect.top - containerRect.top > 170 ? 'top' : 'bottom'
     const topPx = placement === 'bottom' ? placeBelowTop : zoneRect.top - containerRect.top - gap
 
-    setPopover({ zone: zoneId, lineIndex, topPx, leftPx, placement })
+    const sizePt = element ? Math.round(parseFloat(getComputedStyle(element).fontSize) * 0.75 * 10) / 10 : undefined
+    setPopover({ zone: zoneId, lineIndex, elementKey, sizePt, topPx, leftPx, placement })
+  }
+
+  function handleDoubleClick(e: React.MouseEvent) {
+    if (editorMode === 'text' || selection.length || boxMode) return
+    const hit = hitElement(e)
+    if (hit.closest('[data-editing]')) return
+    const element = textElement(hit) ?? hit
+    const field = element.closest<HTMLElement>('[data-field-key]')?.dataset.fieldKey
+    const brandKey = element.closest<HTMLElement>('[data-brand-key]')?.dataset.brandKey
+    if (field || brandKey) {
+      setPopover(null)
+      if (field) onRequestEdit?.(field)
+      else if (brandKey) onRequestBrandEdit?.(brandKey)
+      return
+    }
+    const line = hit.closest<HTMLElement>('[data-line-index]')
+    if (!line) return
+    const rect = pageRef.current!.getBoundingClientRect()
+    const below = e.clientY - rect.top < rect.height - 120
+    setPopover({
+      zone: line.dataset.zone!, lineIndex: Number(line.dataset.lineIndex), editLineText: true,
+      leftPx: clamp(e.clientX - rect.left, 8, Math.max(8, rect.width - 328)),
+      topPx: e.clientY - rect.top + (below ? 12 : -12), placement: below ? 'bottom' : 'top',
+    })
   }
 
   function handlePointerDown(e: React.PointerEvent) {
     draggedRef.current = false
     if (editorMode !== 'position' || e.button !== 0) return
     const hit = hitElement(e)
+    if (hit.closest('[data-editing]')) return
+    const target = hit.closest<HTMLElement>(selectionSelector) ?? textElement(hit)
+    const id = target ? itemId(target) : undefined
+    const additive = e.shiftKey || e.ctrlKey || e.metaKey
+    const movingGroup = id && selection.includes(id) && !additive
+    if ((boxMode || additive) && !movingGroup) {
+      const start = { x: e.clientX, y: e.clientY }
+      marquee.current = { start, additive, id }
+      const rect = pageRef.current!.getBoundingClientRect()
+      setBox({ start, end: start, origin: { x: rect.left, y: rect.top } })
+      setPopover(null)
+      e.preventDefault()
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+    if (!movingGroup && selection.length) setSelection([])
     const onHandle = !!hit.closest('[data-drag-handle="logo"]')
     const zone = hit.closest('[data-zone]')?.getAttribute('data-zone')
     const index = hit.closest<HTMLElement>('[data-line-index]')?.dataset.lineIndex
     const lineIndex = index === undefined ? undefined : Number(index)
     const line = lineIndex === undefined ? undefined : getLine(lineIndex)
-    const mode: DragSession['mode'] | null = onHandle
+    const elementKey = textElement(hit)?.dataset.element
+    const adjustment = elementKey ? elements[elementKey] ?? brand.textElements?.[elementKey] : undefined
+    const mode: DragSession['mode'] | null = movingGroup ? 'group' : onHandle
       ? 'resize'
-      : line ? 'line' : zone === 'seal'
+      : elementKey ? 'element' : line ? 'line' : zone === 'seal'
         ? 'seal'
         : zone === 'heading'
           ? 'heading'
@@ -393,18 +501,25 @@ export function ElementSelector({
     e.preventDefault()
     drag.current = {
       mode,
+      groupBase: movingGroup ? overrides : undefined,
       startX: e.clientX,
       startY: e.clientY,
       baseWidthMm: eff.logoWidthMm,
       lineIndex,
-      baseOffsetXMm: line ? line.xMm ?? 25.4 : eff.logoOffsetXMm,
-      baseOffsetYMm: line?.yMm ?? eff.logoOffsetYMm,
+      elementKey,
+      baseOffsetXMm: elementKey ? adjustment?.xMm ?? 0 : line ? line.xMm ?? 25.4 : eff.logoOffsetXMm,
+      baseOffsetYMm: elementKey ? adjustment?.yMm ?? 0 : line?.yMm ?? eff.logoOffsetYMm,
       baseTopMm: eff.contentTopMm,
     }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
   function handlePointerMove(e: React.PointerEvent) {
+    if (marquee.current) {
+      const end = { x: e.clientX, y: e.clientY }
+      setBox(previous => previous && { ...previous, end })
+      return
+    }
     const d = drag.current
     if (!d) return
     const dxPx = e.clientX - d.startX
@@ -415,7 +530,14 @@ export function ElementSelector({
     if (!draggedRef.current) return
     setPopover(null)
     const mmPerPx = pxPerMm()
-    if (d.mode === 'line' && d.lineIndex !== undefined) {
+    if (d.mode === 'group' && d.groupBase) {
+      adjustSelection(d.groupBase, round05(dxPx / mmPerPx), round05(dyPx / mmPerPx))
+    } else if (d.mode === 'element' && d.elementKey) {
+      changeElement(d.elementKey, {
+        xMm: clamp(round05(d.baseOffsetXMm + dxPx / mmPerPx), -210, 210),
+        yMm: clamp(round05(d.baseOffsetYMm + dyPx / mmPerPx), -297, 297),
+      })
+    } else if (d.mode === 'line' && d.lineIndex !== undefined) {
       changeLine(d.lineIndex, {
         xMm: clamp(round05(d.baseOffsetXMm + dxPx / mmPerPx), 0, 210),
         yMm: clamp(round05(d.baseOffsetYMm + dyPx / mmPerPx), 0, 297),
@@ -436,7 +558,27 @@ export function ElementSelector({
     }
   }
 
-  function handlePointerUp() {
+  function handlePointerUp(e: React.PointerEvent) {
+    const session = marquee.current
+    if (session) {
+      const { start, id, additive } = session
+      const left = Math.min(start.x, e.clientX), right = Math.max(start.x, e.clientX)
+      const top = Math.min(start.y, e.clientY), bottom = Math.max(start.y, e.clientY)
+      if (right - left + bottom - top > 4) {
+        const hits = Array.from(pageRef.current!.querySelectorAll<HTMLElement>(selectionSelector))
+          .filter(el => {
+            const r = el.getBoundingClientRect()
+            return r.width && r.height && r.right >= left && r.left <= right && r.bottom >= top && r.top <= bottom
+          }).map(itemId)
+        setSelection(previous => Array.from(new Set([...(additive ? previous : []), ...hits])))
+      } else if (id) {
+        setSelection(previous => previous.includes(id) ? previous.filter(key => key !== id) : [...previous, id])
+      } else if (!additive) setSelection([])
+      marquee.current = null
+      setBox(null)
+      draggedRef.current = true
+    }
+    if (drag.current?.mode === 'group') draggedRef.current = true
     drag.current = null
   }
 
@@ -504,10 +646,19 @@ export function ElementSelector({
   }
 
   function resetZone(zone: ZoneId) {
-    if (popover?.lineIndex !== undefined && editorMode !== 'page') {
+    if (popover?.elementKey) {
+      const key = popover.elementKey
+      const next = { ...elements }
+      const text = next[key]?.text
+      if (text === undefined) delete next[key]
+      else next[key] = { text }
+      set('elementsByTemplate', { ...overrides.elementsByTemplate, [templateId]: next })
+      return
+    }
+    if (popover?.lineIndex !== undefined && (editorMode !== 'page' || popover.editLineText)) {
       const index = popover.lineIndex
       const changes = { ...lineOverrides[index] }
-      if (editorMode === 'text') delete changes.text
+      if (editorMode === 'text' || popover.editLineText) delete changes.text
       else {
         delete changes.xMm
         delete changes.yMm
@@ -529,10 +680,19 @@ export function ElementSelector({
   }
 
   function renderPopoverContent(zone: ZoneId) {
-    if (popover?.lineIndex !== undefined && editorMode !== 'page') {
+    if (popover?.elementKey) {
+      const key = popover.elementKey
+      const adjustment = elements[key] ?? brand.textElements?.[key]
+      return <Row>
+        <Field label="X offset"><NumInput value={adjustment?.xMm ?? 0} min={-210} max={210} unit="mm" onChange={xMm => changeElement(key, { xMm })} /></Field>
+        <Field label="Y offset"><NumInput value={adjustment?.yMm ?? 0} min={-297} max={297} unit="mm" onChange={yMm => changeElement(key, { yMm })} /></Field>
+        <Field label="Size"><NumInput value={adjustment?.sizePt ?? (popover.sizePt || 16)} min={4} max={72} unit="pt" onChange={sizePt => changeElement(key, { sizePt })} /></Field>
+      </Row>
+    }
+    if (popover?.lineIndex !== undefined && (editorMode !== 'page' || popover.editLineText)) {
       const index = popover.lineIndex
       const line = getLine(index)
-      if (editorMode === 'text') {
+      if (editorMode === 'text' || popover.editLineText) {
         return <Field label="Line text"><LineText value={line.text}
           onChange={text => changeLine(index, { text })} /></Field>
       }
@@ -714,6 +874,8 @@ export function ElementSelector({
           <button key={mode} type="button" aria-pressed={editorMode === mode}
             className={`flex h-6 items-center px-2 text-[11px] font-medium transition-colors ${editorMode === mode ? 'bg-ink text-sheet' : 'text-pencil hover:bg-rule/25'}`}
             onClick={() => {
+              setSelection([])
+              setBoxMode(false)
               drag.current = null
               draggedRef.current = false
               setPopover(null)
@@ -722,29 +884,56 @@ export function ElementSelector({
         ))}
       </div>
       </div>
+      {editorMode === 'position' && <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+        <button type="button" className="btn-ghost !px-2 !py-1" aria-pressed={boxMode}
+          onClick={() => { setBoxMode(!boxMode); setPopover(null) }}>
+          {boxMode ? 'Box select on' : 'Box select'}
+        </button>
+        {selection.length > 0 && <>
+          <span aria-live="polite">{selection.length} selected</span>
+          {selection.some(id => id !== 'logo') && <label>Text size (pt) <input
+            aria-label="Selected text size" type="number" min={4} max={72} placeholder="4–72"
+            className="w-16 rounded border border-rule px-1"
+            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+            onBlur={e => {
+              const size = e.target.valueAsNumber
+              if (Number.isFinite(size) && size >= 4 && size <= 72) adjustSelection(overrides, 0, 0, size)
+              e.target.value = ''
+            }} /></label>}
+          <button type="button" className="underline" onClick={() => setSelection([])}>Clear selection</button>
+        </>}
+      </div>}
       <p className="mb-2 text-xs text-pencil" aria-live="polite">
-        {editorMode === 'text' ? 'Click text to edit it.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color.' :
-          'Select a section to adjust its size. Drag movable elements or enter exact measurements.'}
+        {editorMode === 'text' ? 'Click text to edit it.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color. Double-click text to edit it.' :
+          'Click an item to position or resize it. Shift-click to select multiple items, or use Box select and drag a rectangle. Drag selected items together. Double-click text to edit it.'}
       </p>
       </div>
       <div className="relative w-full lg:col-start-1 lg:row-start-2">
       <div
         ref={pageRef}
         data-editor-mode={editorMode}
+        style={{ touchAction: boxMode ? 'none' : undefined }}
         className="relative w-full"
         onClick={handlePreviewClick}
+        onDoubleClick={handleDoubleClick}
         onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerCancel={() => { drag.current = null; marquee.current = null; setBox(null) }}
       >
         {children}
+        {box && <div aria-hidden className="pointer-events-none absolute z-20 border border-blue-600 bg-blue-500/15"
+          style={{
+            left: Math.min(box.start.x, box.end.x) - box.origin.x,
+            top: Math.min(box.start.y, box.end.y) - box.origin.y,
+            width: Math.abs(box.start.x - box.end.x), height: Math.abs(box.start.y - box.end.y),
+          }} />}
       </div>
 
       {popover && (
         <div
-          key={`${popover.zone}-${popover.lineIndex}-${editorMode}`}
+          key={`${popover.elementKey}-${popover.zone}-${popover.lineIndex}-${editorMode}`}
           ref={popoverRef}
           className="absolute z-30 w-80 max-w-[calc(100%_-_1rem)] rounded-md border border-rule bg-sheet/95 px-2.5 py-2 shadow-md backdrop-blur-sm text-[11px]"
           style={{

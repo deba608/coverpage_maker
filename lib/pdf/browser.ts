@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import type { Browser } from 'puppeteer-core'
 
 /**
@@ -17,7 +18,11 @@ export async function getBrowser(): Promise<Browser> {
 
   if (process.env.NODE_ENV !== 'production') {
     const puppeteer = (await import('puppeteer')).default
-    cached = (await puppeteer.launch({ headless: true })) as unknown as Browser
+    const executablePath = await puppeteer.executablePath()
+    const launchOptions = existsSync(executablePath) || process.env.PUPPETEER_EXECUTABLE_PATH
+      ? { executablePath }
+      : { channel: 'chrome' as const }
+    cached = (await puppeteer.launch({ ...launchOptions, headless: true })) as unknown as Browser
     return cached
   }
 
