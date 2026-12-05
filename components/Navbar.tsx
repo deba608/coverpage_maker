@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -15,11 +16,13 @@ export function Navbar() {
     <nav className="border-b border-rule bg-sheet print:hidden">
       <div className="mx-auto flex w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 py-3">
-          <img
+          <Image
             src="/web-app-manifest-192x192.png"
             alt=""
             width={28}
             height={28}
+            sizes="28px"
+            loading="eager"
             className="h-7 w-7 object-contain"
           />
           <span className="hidden text-sm font-semibold text-ink sm:inline font-[family-name:var(--font-display)]">
@@ -34,15 +37,19 @@ export function Navbar() {
               <Link
                 key={href}
                 href={href}
+                aria-current={active ? 'page' : undefined}
                 className={`relative px-3 py-3 text-[0.8125rem] font-medium transition-colors ${
                   active
                     ? 'text-ink'
-                    : 'text-pencil/70 hover:text-ink'
+                    : 'text-pencil/80 hover:text-ink'
                 }`}
               >
                 {label}
                 {active && (
-                  <span className="absolute inset-x-3 -bottom-px h-[2px] bg-margin rounded-full" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 -bottom-px h-[2px] bg-margin rounded-full"
+                  />
                 )}
               </Link>
             )
@@ -54,7 +61,7 @@ export function Navbar() {
             href="https://github.com/deba608/coverpage_maker"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs text-pencil/60 transition-colors hover:text-ink"
+            className="inline-flex items-center gap-1.5 text-xs text-pencil/80 transition-colors hover:text-ink"
             aria-label="GitHub repository"
           >
             <svg
