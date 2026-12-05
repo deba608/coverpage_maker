@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { LayoutComponent, TemplateMeta, TemplateValues } from '@/lib/templates/types'
 import { DynamicForm, isComplete } from './DynamicForm'
 import { Preview } from './Preview'
@@ -9,6 +9,7 @@ import { CustomizePanel } from './CustomizePanel'
 import { BulkPanel } from './BulkPanel'
 import { ElementSelector } from './ElementSelector'
 import { useLocalStorage } from '@/lib/useLocalStorage'
+import { useHistory } from '@/lib/useHistory'
 import { applyOverrides, hasOverrides, type OverridesByTemplate } from '@/lib/customize'
 import { getTemplate } from '@/lib/templates/registry'
 import { getLayout } from '@/lib/layouts/registry'
@@ -86,11 +87,15 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   const { meta: baseMeta, Component } = resolved
 
   const overrides = overridesById[baseMeta.id] ?? {}
-  // Everything below - preview, print copy, single and bulk downloads - sees
-  // the same customized meta, so what you see is always what prints.
   const meta = applyOverrides(baseMeta, overrides)
 
   const complete = isComplete(meta.fields, values)
+
+  const undoStack = useRef<string[]>([])
+  const redoStack = useRef<string[]>([])
+  const lastSnapshot = useRef(JSON.stringify(overrides))
+  const canUndo = undoStack.current.length > 0
+  const canRedo = redoStack.current.length > 0
 
   function commitEdit(key: string, raw: string) {
     setValues({ ...values, [key]: raw.trim() })
@@ -117,7 +122,30 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   }
 
   function setOverrides(next: (typeof overridesById)[string]) {
+    const snap = JSON.stringify(next)
+    if (snap !== lastSnapshot.current) {
+      undoStack.current.push(lastSnapshot.current)
+      if (undoStack.current.length > 50) undoStack.current.shift()
+      redoStack.current = []
+      lastSnapshot.current = snap
+    }
     setOverridesById({ ...overridesById, [baseMeta.id]: next })
+  }
+
+  function undo() {
+    const prev = undoStack.current.pop()
+    if (prev === undefined) return
+    redoStack.current.push(lastSnapshot.current)
+    lastSnapshot.current = prev
+    setOverridesById({ ...overridesById, [baseMeta.id]: JSON.parse(prev) })
+  }
+
+  function redo() {
+    const next = redoStack.current.pop()
+    if (next === undefined) return
+    undoStack.current.push(lastSnapshot.current)
+    lastSnapshot.current = next
+    setOverridesById({ ...overridesById, [baseMeta.id]: JSON.parse(next) })
   }
 
   // Overridden templates must travel inline: the registry copy on the server
@@ -280,6 +308,10 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             onRequestEdit={setEditingKey}
             onRequestBrandEdit={setEditingBrandKey}
             scale={previewScale}
+            onUndo={undo}
+            onRedo={redo}
+            canUndo={canUndo}
+            canRedo={canRedo}
           >
             <Preview onScale={onScale}>
               <Component
