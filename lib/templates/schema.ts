@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { textFonts } from './types'
 
 /**
  * Runtime mirror of the interfaces in ./types.ts.
@@ -41,15 +42,23 @@ const assetRef = z
     'must be a /public path or a png/jpeg/webp data URI',
   )
 
+const textFormat = {
+  typeface: z.enum(textFonts).optional(),
+  color: z.string().regex(/^#[a-f0-9]{6}$/i).optional(),
+  highlight: z.string().regex(/^#[a-f0-9]{6}$/i).optional(),
+  underline: z.boolean().optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right', 'justify']).optional(),
+}
+
 export const coverLineSchema = z.object({
+  ...textFormat,
   text: z.string().min(1).max(300),
   yMm: z.number().min(0).max(300),
   xMm: z.number().min(0).max(210).optional(),
   widthMm: z.number().positive().max(210).optional(),
   sizePt: z.number().min(4).max(72),
-  bold: z.boolean().optional(),
-  italic: z.boolean().optional(),
-  align: z.enum(['left', 'center', 'right']).optional(),
   font: z.enum(['times', 'palatino']).optional(),
   lineHeight: z.number().min(0.8).max(4).optional(),
   trackingMm: z.number().min(-2).max(5).optional(),
@@ -81,6 +90,7 @@ export const coverRuleSchema = z.object({
 
 export const brandConfigSchema = z.object({
   textElements: z.record(z.string(), z.object({
+    ...textFormat,
     xMm: z.number().min(-210).max(210).optional(),
     yMm: z.number().min(-297).max(297).optional(),
     sizePt: z.number().min(4).max(72).optional(),

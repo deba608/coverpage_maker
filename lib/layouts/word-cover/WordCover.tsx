@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- next/image needs the runtime;
  * layouts must render via renderToStaticMarkup in the PDF route. */
 import type { CoverImage, CoverLine, FieldDef, LayoutProps } from '@/lib/templates/types'
-import { focusAndSelect } from '@/lib/inlineEdit'
+import { focusAndSelect, textFormatStyle } from '@/lib/inlineEdit'
 import './word-cover.css'
 
 const FONT_STACKS: Record<string, string> = {
@@ -207,6 +207,7 @@ export function WordCover({
               fontWeight: line.bold ? 700 : 400,
               fontStyle: line.italic ? 'italic' : 'normal',
               fontFamily: line.font ? COVER_FONT_STACKS[line.font] : undefined,
+              ...textFormatStyle(line),
               textAlign: line.align ?? 'center',
               lineHeight: line.lineHeight ?? 1.25,
               '--wc-lh': String(line.lineHeight ?? 1.25),
@@ -214,7 +215,7 @@ export function WordCover({
             } as React.CSSProperties
           }
         >
-          {renderCopy(line.text)}
+          {line.highlight ? <span style={{ backgroundColor: line.highlight }}>{renderCopy(line.text)}</span> : renderCopy(line.text)}
         </div>
       ))}
 
