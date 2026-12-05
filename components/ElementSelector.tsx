@@ -862,9 +862,9 @@ export function ElementSelector({
           </svg>
         </button>
         <span className="h-4 w-px bg-rule" aria-hidden="true" />
-        <button type="button" onClick={() => onChange({})}
+        <button type="button" onClick={() => onChange(overrides.fieldsByTemplate ? { fieldsByTemplate: overrides.fieldsByTemplate } : {})}
           className="flex h-6 items-center px-2 text-[11px] font-medium text-pencil transition-colors hover:bg-rule/25 hover:text-ink"
-          title="Reset all to template defaults">
+          title="Reset all styling to template defaults">
           Reset all
         </button>
       </div>

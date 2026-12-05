@@ -96,21 +96,24 @@ export function WordCover({
         const field = fieldsByKey.get(match[1])
         if (field) {
           const value = values[field.key]?.trim()
-          out.push(
-            value ? (
+          if (value) {
+            out.push(
               <span key={`${field.key}-${i}`} {...valueProps(field)}>
                 {value}
-              </span>
-            ) : (
+              </span>,
+            )
+          } else if (interactive) {
+            // Preview-only hint; blank values stay blank in print and PDF.
+            out.push(
               <span
                 key={`${field.key}-${i}`}
                 className="wc-placeholder"
                 {...valueProps(field)}
               >
                 [{field.label}]
-              </span>
-            ),
-          )
+              </span>,
+            )
+          }
         }
       } else if (match[2] !== undefined) {
         out.push(<sup key={`sup-${i}`}>{match[2]}</sup>)

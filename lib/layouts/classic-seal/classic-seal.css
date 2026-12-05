@@ -179,8 +179,8 @@
   font-size: 16pt;
 }
 
-/* Empty-state placeholders in the preview render grey; a generated PDF always
- * has values, so this never shows in output. */
+/* Empty-state placeholders are an editor-only hint (grey); blank fields render
+ * empty in print and the generated PDF. */
 .cs-placeholder {
   color: #999;
 }
