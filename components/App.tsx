@@ -270,7 +270,34 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         </div>
       </section>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(280px,400px)_1fr]">
+      <div className="grid items-start gap-8 lg:grid-cols-[1fr_minmax(280px,400px)]">
+        <section aria-label="Preview" className="min-w-0 lg:sticky lg:top-8">
+          <ElementSelector
+            brand={baseMeta.brand}
+            overrides={overrides}
+            onChange={setOverrides}
+            tabs={getLayout(baseMeta.layout)?.tabs}
+            onRequestEdit={setEditingKey}
+            onRequestBrandEdit={setEditingBrandKey}
+            scale={previewScale}
+          >
+            <Preview onScale={onScale}>
+              <Component
+                brand={meta.brand}
+                fields={meta.fields}
+                values={values}
+                interactive
+                editingKey={editingKey}
+                onCommitEdit={commitEdit}
+                onCancelEdit={() => setEditingKey(null)}
+                editingBrandKey={editingBrandKey}
+                onCommitBrandEdit={commitBrandEdit}
+                onCancelBrandEdit={() => setEditingBrandKey(null)}
+              />
+            </Preview>
+          </ElementSelector>
+        </section>
+
         <section aria-label="Your details" className="ruled-card p-6 pl-14">
           <h2 className="mb-4 text-base">Your details</h2>
           <DynamicForm fields={meta.fields} values={values} onChange={setValues} />
@@ -301,36 +328,6 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
               </p>
             )}
           </div>
-        </section>
-
-        <section aria-label="Preview" className="min-w-0 lg:sticky lg:top-8">
-          <h2 className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
-            Preview - click a section, double-click text to type
-          </h2>
-          <ElementSelector
-            brand={baseMeta.brand}
-            overrides={overrides}
-            onChange={setOverrides}
-            tabs={getLayout(baseMeta.layout)?.tabs}
-            onRequestEdit={setEditingKey}
-            onRequestBrandEdit={setEditingBrandKey}
-            scale={previewScale}
-          >
-            <Preview onScale={onScale}>
-              <Component
-                brand={meta.brand}
-                fields={meta.fields}
-                values={values}
-                interactive
-                editingKey={editingKey}
-                onCommitEdit={commitEdit}
-                onCancelEdit={() => setEditingKey(null)}
-                editingBrandKey={editingBrandKey}
-                onCommitBrandEdit={commitBrandEdit}
-                onCancelBrandEdit={() => setEditingBrandKey(null)}
-              />
-            </Preview>
-          </ElementSelector>
         </section>
       </div>
 
