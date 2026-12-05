@@ -178,6 +178,7 @@ function ToolButton({
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
+      data-show-label={showLabel || undefined}
       className={`flex h-7 items-center justify-center transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 ${
         showLabel ? 'gap-1 px-2 text-[11px] font-medium' : 'w-7'
       } ${pressed ? 'bg-ink text-sheet' : 'text-pencil'}`}
@@ -1298,7 +1299,7 @@ export function ElementSelector({
       </div>}
         <div role="group" aria-label="Preview mode"
           className="ml-auto inline-flex shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
-          <ToolButton label="Edit text" pressed={editorMode === 'text'} onClick={() => switchMode('text')}>
+          <ToolButton label="Edit text" pressed={editorMode === 'text'} onClick={() => switchMode('text')} showLabel>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z" />
@@ -1306,7 +1307,7 @@ export function ElementSelector({
             </svg>
           </ToolButton>
           <ToolDivider />
-          <ToolButton label="Position & size" pressed={editorMode === 'position'} onClick={() => switchMode('position')}>
+          <ToolButton label="Position" pressed={editorMode === 'position'} onClick={() => switchMode('position')} showLabel>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 3v18M3 12h18" />
@@ -1314,7 +1315,7 @@ export function ElementSelector({
             </svg>
           </ToolButton>
           <ToolDivider />
-          <ToolButton label="Page style" pressed={editorMode === 'page'} onClick={() => switchMode('page')}>
+          <ToolButton label="Page" pressed={editorMode === 'page'} onClick={() => switchMode('page')} showLabel>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="2" />
