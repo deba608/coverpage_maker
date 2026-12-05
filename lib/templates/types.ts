@@ -169,6 +169,12 @@ export interface LayoutProps {
   onCommitEdit?: (key: string, value: string) => void
   /** Escape abandons the edit; the previous value stays. */
   onCancelEdit?: () => void
+  /** Brand text key being edited inline (e.g. "institution.0", "address"). */
+  editingBrandKey?: string | null
+  /** Commit an inline brand text edit. */
+  onCommitBrandEdit?: (key: string, value: string) => void
+  /** Cancel an inline brand text edit. */
+  onCancelBrandEdit?: () => void
 }
 
 /**

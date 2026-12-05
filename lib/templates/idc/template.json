@@ -38,7 +38,7 @@
     { "key": "idcSubject", "slot": "subtitle", "label": "IDC Subject", "type": "text", "maxLength": 40, "placeholder": "IDC-ECONOMICS" },
     { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Mukta Purohit" },
     { "key": "designation", "slot": "left", "label": "Designation", "type": "text", "maxLength": 50, "placeholder": "Assistant Professor" },
-    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Surabhi Bhoi" },
+    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Debashish Pradhan" },
     { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "06S24EN09" },
     { "key": "department", "slot": "right", "label": "Department", "type": "text", "maxLength": 50, "placeholder": "P. G. Dept. of English" },
     { "key": "semester", "slot": "right", "label": "Semester", "type": "text", "maxLength": 40, "placeholder": "M.A. 2nd Semester" }

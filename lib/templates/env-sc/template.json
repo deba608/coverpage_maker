@@ -39,7 +39,7 @@
     { "key": "batch", "slot": "subtitle", "label": "Batch", "type": "text", "maxLength": 30, "placeholder": "(Batch 2025-2027)" },
     { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Iswar Baitharu" },
     { "key": "submittedTo2", "slot": "left", "label": "Second Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Jayashree Maharana" },
-    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Sibani Padhi" },
+    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Debashish Pradhan" },
     { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "Roll No.ENVI25024" }
   ]
 }

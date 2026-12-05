@@ -65,7 +65,7 @@
       "type": "text",
       "required": true,
       "maxLength": 40,
-      "placeholder": "SWARUP KUMAR SAHU"
+      "placeholder": "Debashish Pradhan"
     },
     {
       "key": "rollNo",

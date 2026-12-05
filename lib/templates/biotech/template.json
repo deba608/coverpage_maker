@@ -57,7 +57,7 @@
       "type": "text",
       "required": true,
       "maxLength": 40,
-      "placeholder": "Sneha Chakraborty"
+      "placeholder": "Debashish Pradhan"
     },
     {
       "key": "rollNo",
