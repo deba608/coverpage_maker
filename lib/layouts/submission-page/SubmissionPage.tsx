@@ -20,6 +20,9 @@ export function SubmissionPage({
   editingKey,
   onCommitEdit,
   onCancelEdit,
+  editingBrandKey,
+  onCommitBrandEdit,
+  onCancelBrandEdit,
 }: LayoutProps) {
   const title = fieldsInSlot(fields, 'title')[0]
   const subtitleFields = fieldsInSlot(fields, 'subtitle')
@@ -50,6 +53,40 @@ export function SubmissionPage({
         onCommitEdit?.(field.key, (el.textContent ?? '').trim())
       },
       onKeyDown: (e: React.KeyboardEvent<HTMLSpanElement>) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          e.currentTarget.blur()
+        }
+        if (e.key === 'Escape') {
+          e.currentTarget.dataset.cancelled = 'true'
+          e.currentTarget.blur()
+        }
+      },
+    }
+  }
+
+  const brandProps = (key: string) => {
+    if (!interactive) return {}
+    const editing = editingBrandKey === key
+    const base: Record<string, unknown> = { 'data-brand-key': key }
+    if (!editing) return base
+
+    return {
+      ...base,
+      'data-editing': 'true',
+      contentEditable: true,
+      suppressContentEditableWarning: true,
+      ref: focusAndSelect,
+      onBlur: (e: React.FocusEvent<HTMLElement>) => {
+        const el = e.currentTarget
+        if (el.dataset.cancelled) {
+          delete el.dataset.cancelled
+          onCancelBrandEdit?.()
+          return
+        }
+        onCommitBrandEdit?.(key, (el.textContent ?? '').trim())
+      },
+      onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
         if (e.key === 'Enter') {
           e.preventDefault()
           e.currentTarget.blur()
@@ -99,11 +136,15 @@ export function SubmissionPage({
       <div className="sp-content">
         {/* ── Header: docType, connector, topic, info lines ── */}
         <div className="sp-header" {...zoneProps('title')}>
-          {brand.docType && (
-            <p className="sp-doc-type">{brand.docType}</p>
+          {(brand.docType || interactive) && (
+            <p className="sp-doc-type" {...brandProps('docType')}>
+              {brand.docType || (interactive ? '[Doc Type]' : '')}
+            </p>
           )}
-          {brand.docConnector && (
-            <p className="sp-connector">{brand.docConnector}</p>
+          {(brand.docConnector || interactive) && (
+            <p className="sp-connector" {...brandProps('docConnector')}>
+              {brand.docConnector || (interactive ? '[on]' : '')}
+            </p>
           )}
           {title && (
             <p className="sp-topic">{show(title)}</p>
