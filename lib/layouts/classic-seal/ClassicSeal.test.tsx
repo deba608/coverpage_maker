@@ -91,6 +91,24 @@ describe('ClassicSeal', () => {
     expect(preview).toContain('cs-resize-handle')
   })
 
+  it('makes the drag handles keyboard accessible in preview mode only', () => {
+    const pdf = renderToStaticMarkup(
+      <ClassicSeal brand={meta.brand} fields={meta.fields} values={full} />,
+    )
+    expect(pdf).not.toContain('data-nudge')
+    expect(pdf).not.toContain('tabindex')
+
+    const preview = renderToStaticMarkup(
+      <ClassicSeal brand={meta.brand} fields={meta.fields} values={full} interactive />,
+    )
+    expect(preview).toContain('data-nudge="logo-move"')
+    expect(preview).toContain('data-nudge="content-top"')
+    expect(preview).toContain('role="slider"')
+    expect(preview).toContain('aria-label="Logo width"')
+    expect(preview).toContain(`aria-valuenow="${meta.brand.logoWidthMm ?? 55}"`)
+    expect(preview).toContain('tabindex="0"')
+  })
+
   it('tags values and zones only in interactive mode - the PDF path stays clean', () => {
     const pdf = renderToStaticMarkup(
       <ClassicSeal brand={meta.brand} fields={meta.fields} values={full} />,
