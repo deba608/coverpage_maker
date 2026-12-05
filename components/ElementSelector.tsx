@@ -134,6 +134,8 @@ function TextInput({
 interface PopoverState {
   zone: ZoneId
   topPx: number
+  leftPx: number
+  placement: 'bottom' | 'top'
 }
 
 export function ElementSelector({
@@ -283,38 +285,49 @@ export function ElementSelector({
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
 
+    const fieldKey = hit.closest('[data-field-key]')?.getAttribute('data-field-key')
+    const brandKey = hit.closest('[data-brand-key]')?.getAttribute('data-brand-key')
+
+    // Direct text edit on click (keeps editing intuitive; no extra double-click).
+    if (fieldKey && onRequestEdit) {
+      onRequestEdit(fieldKey)
+    } else if (brandKey && onRequestBrandEdit) {
+      onRequestBrandEdit(brandKey)
+    }
+
     const zoneEl = hit.closest('[data-zone]') as HTMLElement | null
     const zoneId = zoneEl?.getAttribute('data-zone') ?? 'page'
 
-    if (popover?.zone === zoneId) {
+    // Clicking the same zone toggles the style popover off, unless we just started editing.
+    if (popover?.zone === zoneId && !fieldKey && !brandKey) {
       setPopover(null)
       return
     }
 
     const containerRect = pageRef.current!.getBoundingClientRect()
-    const zoneRect = zoneEl?.getBoundingClientRect()
-    const topPx = zoneRect
-      ? zoneRect.bottom - containerRect.top + 8
-      : e.clientY - containerRect.top + 12
+    const zoneRect = (zoneEl ?? pageRef.current)!.getBoundingClientRect()
+    const popoverWidth = 320
+    const gap = 10
 
-    setPopover({ zone: zoneId, topPx })
+    // Place below the selected zone so it never covers the text itself.
+    // Horizontal: prefer right side of the zone, then middle; always clamp inside preview.
+    const rightAligned = zoneRect.right - containerRect.left - popoverWidth
+    const middleAligned = zoneRect.left - containerRect.left + zoneRect.width / 2 - popoverWidth / 2
+    const pick = rightAligned >= 8 ? rightAligned : middleAligned
+    const leftPx = Math.min(Math.max(8, pick), Math.max(8, containerRect.width - popoverWidth - 8))
+
+    const placeBelowTop = zoneRect.bottom - containerRect.top + gap
+    const spaceBelow = containerRect.bottom - zoneRect.bottom
+    const placement: 'bottom' | 'top' =
+      spaceBelow < 170 && zoneRect.top - containerRect.top > 170 ? 'top' : 'bottom'
+    const topPx = placement === 'bottom' ? placeBelowTop : zoneRect.top - containerRect.top - gap
+
+    setPopover({ zone: zoneId, topPx, leftPx, placement })
   }
 
   function handlePreviewDoubleClick(e: React.MouseEvent) {
-    const hit = hitElement(e)
-    const fieldKey = hit
-      .closest('[data-field-key]')
-      ?.getAttribute('data-field-key')
-    if (fieldKey && onRequestEdit) {
-      onRequestEdit(fieldKey)
-      return
-    }
-    const brandKey = hit
-      .closest('[data-brand-key]')
-      ?.getAttribute('data-brand-key')
-    if (brandKey && onRequestBrandEdit) {
-      onRequestBrandEdit(brandKey)
-    }
+    // Click already starts inline editing; keep double-click as a safe fallback.
+    handlePreviewClick(e)
   }
 
   function handlePointerDown(e: React.PointerEvent) {
@@ -638,10 +651,14 @@ export function ElementSelector({
       {popover && (
         <div
           ref={popoverRef}
-          className="absolute left-2 right-2 z-30 rounded border border-rule bg-sheet/95 px-2 py-1.5 shadow-sm backdrop-blur-sm text-[11px]"
-          style={{ top: popover.topPx }}
+          className="absolute z-30 w-[min(320px,calc(100%-1rem))] rounded-md border border-rule bg-sheet/95 px-2.5 py-2 shadow-md backdrop-blur-sm text-[11px]"
+          style={{
+            top: popover.topPx,
+            left: popover.leftPx,
+            transform: popover.placement === 'top' ? 'translateY(-100%)' : undefined,
+          }}
         >
-          <div className="flex items-center gap-1.5 mb-1">
+          <div className="mb-1.5 flex items-center gap-2">
             <span className="text-[9px] font-semibold uppercase tracking-widest text-pencil">
               {tabLabel(popover.zone)}
             </span>
