@@ -7,7 +7,6 @@ import type {
   FieldDef,
   FieldType,
   PageAttachment,
-  SlotId,
   TemplateMeta,
   TextFormat,
 } from '@/lib/templates/types'
@@ -22,6 +21,11 @@ const A4_WIDTH_PX = 794
 /** Millimetres moved per arrow-key press on a preview handle. */
 const KEY_NUDGE_MM = 0.5
 const KEY_NUDGE_SHIFT_MM = 5
+
+/** Stable unique id for an inserted photo (called from event handlers only). */
+function nextPhotoId(): string {
+  return `photo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+}
 
 const FONT_OPTIONS: BrandConfig['font'][] = ['times', 'serif', 'garamond', 'sans']
 const FONT_LABELS: Record<BrandConfig['font'], string> = {
@@ -157,13 +161,14 @@ function TextInput({
 /* ── floating popover ── */
 
 function ToolButton({
-  label, pressed, disabled, onClick, children,
+  label, pressed, disabled, onClick, children, showLabel = false,
 }: {
   label: string
   pressed?: boolean
   disabled?: boolean
   onClick?: () => void
   children: React.ReactNode
+  showLabel?: boolean
 }) {
   return (
     <button
@@ -173,11 +178,12 @@ function ToolButton({
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-7 w-7 items-center justify-center transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 ${
-        pressed ? 'bg-ink text-sheet' : 'text-pencil'
-      }`}
+      className={`flex h-7 items-center justify-center transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 ${
+        showLabel ? 'gap-1 px-2 text-[11px] font-medium' : 'w-7'
+      } ${pressed ? 'bg-ink text-sheet' : 'text-pencil'}`}
     >
       {children}
+      {showLabel && <span>{label}</span>}
     </button>
   )
 }
@@ -231,10 +237,13 @@ export function ElementSelector({
   const [tool, setTool] = useState<'add-field' | 'remove-field' | null>(null)
   const [newFieldLabel, setNewFieldLabel] = useState('')
   const [newFieldType, setNewFieldType] = useState<ExtraFieldType>('text')
-  const [newFieldSlot, setNewFieldSlot] = useState<SlotId>('details')
+  type FieldTarget = { key: string; line?: number; offset?: number }
+  const [fieldTarget, setFieldTarget] = useState<FieldTarget>()
+  const [placement, setPlacement] = useState<FieldDef['position']>()
   const [photoError, setPhotoError] = useState<string | null>(null)
 
   const [boxMode, setBoxMode] = useState(false)
+  const [rulers, setRulers] = useState(false)
   const [selection, setSelection] = useState<string[]>([])
   const [textTargets, setTextTargets] = useState<string[]>([])
   const formatTargets = editorMode === 'text' ? textTargets : selection
@@ -328,9 +337,6 @@ export function ElementSelector({
   const customFields: FieldDef[] = overrides.fieldsByTemplate?.[templateId] ?? []
   const hiddenFields = overrides.hiddenFieldsByTemplate?.[templateId] ?? []
   const fieldSlots = meta ? (EXTRA_FIELD_SLOTS[meta.layout] ?? []) : []
-  const activeFieldSlot = fieldSlots.some((slot) => slot.id === newFieldSlot)
-    ? newFieldSlot
-    : fieldSlots[0]?.id ?? 'details'
   const attachments = overrides.attachmentsByTemplate?.[templateId] ?? []
   const allFields = [...baseFields, ...customFields]
 
@@ -343,26 +349,46 @@ export function ElementSelector({
 
   function addField() {
     const label = newFieldLabel.trim()
-    if (!label || !meta || fieldSlots.length === 0) return
+    if (!placement || !label || !meta || fieldSlots.length === 0) return
     const field: FieldDef = {
       key: customFieldKey(label, allFields.map((f) => f.key)),
       label,
       type: newFieldType,
-      slot: activeFieldSlot,
+      slot: fieldSlots[0].id,
+      position: placement,
       ...(newFieldType === 'text' ? { maxLength: 60 } : {}),
     }
+    setFieldTarget(undefined)
     writeCustomFields([...customFields, field])
+    setPlacement(undefined)
+    setTool(null)
     setNewFieldLabel('')
   }
 
   function removeField(key: string) {
-    if (customFields.some((field) => field.key === key)) {
+    if (customFields.some((field) => field.key === key && field.position)) {
       writeCustomFields(customFields.filter((field) => field.key !== key))
       return
     }
     const next = { ...overrides.hiddenFieldsByTemplate }
     next[templateId] = [...hiddenFields, key]
     onChange({ ...overrides, hiddenFieldsByTemplate: next })
+  }
+
+  function deleteTarget({ key, line, offset }: FieldTarget) {
+    const token = '{' + key + '}'
+    const copies = brand.coverLines?.reduce((count, _, i) => count + getLine(i).text.split(token).length - 1, 0)
+    if (line !== undefined && offset !== undefined && copies && copies > 1) {
+      const text = getLine(line).text
+      if (text.slice(offset, offset + token.length) !== token) return
+      changeLine(line, { text: text.slice(0, offset) + ' ' + text.slice(offset + token.length) })
+    } else removeField(key)
+    setFieldTarget(undefined)
+    setPlacement(undefined)
+    setTextTargets([])
+    setSelection([])
+    setPopover(null)
+    setTool(null)
   }
 
   function restoreField(key: string) {
@@ -377,7 +403,13 @@ export function ElementSelector({
     const attachmentsByTemplate = { ...overrides.attachmentsByTemplate }
     if (next.length > 0) attachmentsByTemplate[templateId] = next
     else delete attachmentsByTemplate[templateId]
-    onChange({ ...overrides, attachmentsByTemplate })
+    if (Object.keys(attachmentsByTemplate).length === 0) {
+      const rest = { ...overrides }
+      delete rest.attachmentsByTemplate
+      onChange(rest)
+    } else {
+      onChange({ ...overrides, attachmentsByTemplate })
+    }
   }
 
   function updateAttachment(index: number, changes: Partial<PageAttachment>) {
@@ -403,13 +435,21 @@ export function ElementSelector({
     try {
       const image = await fileToImageDataUri(file, 900)
       const ratio = image.height / image.width
-      const widthMm = Math.min(80, 210 - 20)
-      const heightMm = Math.min(120, widthMm * ratio)
+      let widthMm = 80
+      let heightMm = widthMm * ratio
+      if (heightMm > 120) {
+        heightMm = 120
+        widthMm = heightMm / ratio
+      }
       const attachment: PageAttachment = {
-        id: `photo-${Date.now().toString(36)}`,
+        id: nextPhotoId(),
         src: image.src,
-        xMm: Math.round(((210 - widthMm) / 2) * 10) / 10,
-        yMm: Math.round(Math.max(15, 297 - heightMm - 20) * 10) / 10,
+        xMm: Math.round(
+          clamp((210 - widthMm) / 2 + attachments.length * 6, 0, 210 - widthMm) * 10,
+        ) / 10,
+        yMm: Math.round(
+          clamp(297 - heightMm - 20 - attachments.length * 6, 5, 297 - heightMm) * 10,
+        ) / 10,
         widthMm: Math.round(widthMm * 10) / 10,
         heightMm: Math.round(heightMm * 10) / 10,
       }
@@ -584,6 +624,26 @@ export function ElementSelector({
       return
     }
     const hit = hitElement(e)
+    const paper = hit.closest<HTMLElement>('[data-interactive]')
+    const field = hit.closest<HTMLElement>('[data-field-key]')?.dataset.fieldKey
+    const label = hit.closest<HTMLElement>('[data-element]')?.dataset.element
+    const key = field ?? (label?.startsWith('label:') ? label.slice(6) : undefined)
+    const line = hit.closest<HTMLElement>('[data-line-index]')?.dataset.lineIndex
+    const offset = hit.closest<HTMLElement>('[data-token-offset]')?.dataset.tokenOffset
+    const target = paper && key && allFields.some(f => f.key === key)
+      ? { key, line: line === undefined ? undefined : Number(line), offset: offset === undefined ? undefined : Number(offset) }
+      : undefined
+    setFieldTarget(target)
+    const rect = paper?.getBoundingClientRect()
+    setPlacement(rect?.width && rect.height ? {
+      xMm: clamp((e.clientX - rect.left) * 210 / rect.width, 0, 210),
+      yMm: clamp((e.clientY - rect.top) * 297 / rect.height, 0, 297),
+    } : undefined)
+    if (tool) {
+      if (tool === 'remove-field' && target) deleteTarget(target)
+      setPopover(null)
+      return
+    }
     if (hit.closest('[data-editing]')) return
 
     const deleteAttachment = hit.closest<HTMLElement>('[data-attachment-delete]')
@@ -650,6 +710,7 @@ export function ElementSelector({
   }
 
   function handleDoubleClick(e: React.MouseEvent) {
+    if (tool) return
     if (editorMode === 'text' || selection.length || boxMode) return
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
@@ -675,6 +736,7 @@ export function ElementSelector({
   }
 
   function handlePointerDown(e: React.PointerEvent) {
+    if (tool) return
     draggedRef.current = false
     if (editorMode !== 'position' || e.button !== 0) return
     const hit = hitElement(e)
@@ -1120,76 +1182,232 @@ export function ElementSelector({
     return null
   }
 
+  function switchMode(mode: EditorMode) {
+    setPlacement(undefined)
+    setFieldTarget(undefined)
+    setSelection([])
+    setTextTargets([])
+    setBoxMode(false)
+    drag.current = null
+    draggedRef.current = false
+    setPopover(null)
+    setTool(null)
+    onModeChange(mode)
+  }
+
   return (
     <div className="relative lg:contents">
-      <div className="lg:col-start-1 lg:row-start-1">
-      {/* ── Toolbar: undo / redo / reset ── */}
-      <div className="mb-2 flex flex-wrap items-center gap-2">
-      <div className="flex items-center overflow-hidden rounded border border-rule bg-sheet w-fit"
-        role="group" aria-label="Edit history">
-        <button type="button" onClick={onUndo} disabled={!canUndo}
-          className="flex h-6 items-center gap-1 px-2 text-[11px] font-medium text-pencil transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
-          title="Undo (Ctrl+Z)">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M9 14 4 9l5-5" />
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-          </svg>
-          Undo
-        </button>
-        <span className="h-4 w-px bg-rule" aria-hidden="true" />
-        <button type="button" onClick={onRedo} disabled={!canRedo}
-          className="flex h-6 items-center gap-1 px-2 text-[11px] font-medium text-pencil transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
-          title="Redo (Ctrl+Y)">
-          Redo
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="m15 14 5-5-5-5" />
-            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
-          </svg>
-        </button>
-        <span className="h-4 w-px bg-rule" aria-hidden="true" />
-        <button type="button" onClick={() => onChange(overrides.fieldsByTemplate ? { fieldsByTemplate: overrides.fieldsByTemplate } : {})}
-          className="flex h-6 items-center px-2 text-[11px] font-medium text-pencil transition-colors hover:bg-rule/25 hover:text-ink"
-          title="Reset all styling to template defaults">
-          Reset all
-        </button>
-      </div>
+      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+      {/* ── Toolbar: history, content tools, preview modes ── */}
+      <div className="editor-command-row mb-1 flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto">
+        <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
+          role="group" aria-label="Edit history">
+          <ToolButton label="Undo (Ctrl+Z)" onClick={onUndo} disabled={!canUndo}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+            </svg>
+          </ToolButton>
+          <ToolDivider />
+          <ToolButton label="Redo (Ctrl+Y)" onClick={onRedo} disabled={!canRedo}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m15 14 5-5-5-5" />
+              <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+            </svg>
+          </ToolButton>
+          <ToolDivider />
+          <ToolButton label="Reset all styling to template defaults" onClick={resetStyling}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 4v5h5" />
+            </svg>
+          </ToolButton>
+        </div>
 
-      <div role="group" aria-label="Preview mode" className="ml-auto inline-flex items-center overflow-hidden rounded border border-rule bg-sheet">
-        {([['text', 'Edit text'], ['position', 'Position & size'], ['page', 'Page style']] as const).map(([mode, label]) => (
-          <button key={mode} type="button" aria-pressed={editorMode === mode}
-            className={`flex h-6 items-center px-2 text-[11px] font-medium transition-colors ${editorMode === mode ? 'bg-ink text-sheet' : 'text-pencil hover:bg-rule/25'}`}
-            onClick={() => {
-              setSelection([])
-              setTextTargets([])
-              setBoxMode(false)
-              drag.current = null
-              draggedRef.current = false
-              setPopover(null)
-              onModeChange(mode)
-            }}>{label}</button>
-        ))}
-      </div>
-      </div>
-      {editorMode === 'position' && <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-        <button type="button" className="btn-ghost !px-2 !py-1" aria-pressed={boxMode}
-          onClick={() => { setBoxMode(!boxMode); setPopover(null) }}>
-          {boxMode ? 'Box select on' : 'Box select'}
-        </button>
+        {meta && (
+          <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
+            role="group" aria-label="Fields and photos">
+            {fieldSlots.length > 0 && (
+              <>
+                <ToolButton
+                  label="Add a field"
+                  pressed={tool === 'add-field'}
+                  onClick={() => {
+                    setTool(tool === 'add-field' ? null : 'add-field')
+                    setPopover(null)
+                    setPhotoError(null)
+                  }}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                    <path d="M12 8v8M8 12h8" />
+                  </svg>
+                </ToolButton>
+                <ToolDivider />
+                <ToolButton
+                  label="Delete a field"
+                  pressed={tool === 'remove-field'}
+                  disabled={!!placement && !fieldTarget}
+                  onClick={() => fieldTarget ? deleteTarget(fieldTarget) : setTool(tool === 'remove-field' ? null : 'remove-field')}
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 7h16M10 11v6M14 11v6" />
+                    <path d="M6 7l1 13h10l1-13" />
+                    <path d="M9 7V4h6v3" />
+                  </svg>
+                </ToolButton>
+                <ToolDivider />
+              </>
+            )}
+            <ToolButton label="Insert a photo" onClick={() => photoInputRef.current?.click()}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="8.5" cy="9" r="1.5" />
+                <path d="m21 15-5-5L5 20" />
+              </svg>
+            </ToolButton>
+          </div>
+        )}
+
+      {editorMode === 'position' && <div className="flex shrink-0 items-center gap-2 text-xs">
+        <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
+          role="group" aria-label="Selection tools">
+          <ToolButton label="Box select" pressed={boxMode}
+            onClick={() => { setBoxMode(!boxMode); setPopover(null) }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="3 2" />
+            </svg>
+          </ToolButton>
+        </div>
         {selection.length > 0 && <>
           <span aria-live="polite">{selection.length} selected</span>
-          <button type="button" className="underline" onClick={() => setSelection([])}>Clear selection</button>
+          <ToolButton label="Clear selection" onClick={() => setSelection([])}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18" />
+            </svg>
+          </ToolButton>
         </>}
       </div>}
-      {(editorMode === 'text' || (editorMode === 'position' && selection.some(id => id !== 'logo'))) &&
-        <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection} />}
+        <div role="group" aria-label="Preview mode"
+          className="ml-auto inline-flex shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
+          <ToolButton label="Edit text" pressed={editorMode === 'text'} onClick={() => switchMode('text')}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z" />
+              <path d="m14 6 3 3" />
+            </svg>
+          </ToolButton>
+          <ToolDivider />
+          <ToolButton label="Position & size" pressed={editorMode === 'position'} onClick={() => switchMode('position')}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v18M3 12h18" />
+              <path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+            </svg>
+          </ToolButton>
+          <ToolDivider />
+          <ToolButton label="Page style" pressed={editorMode === 'page'} onClick={() => switchMode('page')}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M7 8h10M7 12h10M7 16h6" />
+            </svg>
+          </ToolButton>
+        </div>
+      </div>
+
+      {(editorMode === 'text' || editorMode === 'position') &&
+        <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
+          rulers={rulers} onRulersChange={setRulers} />}
+
+      <input
+        ref={photoInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        className="hidden"
+        aria-label="Insert a photo file"
+        onChange={(event) => insertPhoto(event.target.files?.[0])}
+      />
+
+      {tool === 'add-field' && !placement && <p className="mb-2 text-xs text-pencil">Click the exact spot on the page for the new field.</p>}
+      {tool === 'add-field' && placement && meta && (
+        <div className="mb-2 rounded border border-rule bg-sheet p-2.5 text-[11px]"
+          role="region" aria-label="Add a field">
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="min-w-0 flex-1">
+              <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-pencil">New field</span>
+              <input
+                className="field-input"
+                autoFocus
+                value={newFieldLabel}
+                placeholder="e.g. Subject code"
+                onChange={(event) => setNewFieldLabel(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    addField()
+                  }
+                }}
+              />
+            </label>
+            <label>
+              <span className="mb-1 block text-[10px] font-medium uppercase tracking-wide text-pencil">Type</span>
+              <select
+                className="field-input"
+                value={newFieldType}
+                onChange={(event) => setNewFieldType(event.target.value as ExtraFieldType)}
+              >
+                {(Object.keys(FIELD_TYPE_LABELS) as ExtraFieldType[]).map((type) => (
+                  <option key={type} value={type}>{FIELD_TYPE_LABELS[type]}</option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="btn-ghost !px-2.5 !py-1 !text-xs"
+              onClick={addField}
+              disabled={!newFieldLabel.trim()}
+            >
+              Add field
+            </button>
+            <button type="button" aria-label="Close add field" title="Close"
+              className="pb-1.5 text-sm text-pencil hover:text-ink"
+              onClick={() => setTool(null)}>
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
+      {tool === 'remove-field' && meta && (
+        <div className="mb-2 rounded border border-rule bg-sheet p-2.5 text-[11px]"
+          role="region" aria-label="Delete a field">
+          Click the field you want to delete. Undo restores it.
+          {hiddenFields.map(key => <button key={key} type="button" className="ml-2 underline" onClick={() => restoreField(key)}>
+            Restore {allFields.find(field => field.key === key)?.label ?? key}
+          </button>)}
+        </div>
+      )}
+
+      {photoError && (
+        <p className="mb-2 text-xs text-margin" role="alert">{photoError}</p>
+      )}
+
       <p className="mb-2 text-xs text-pencil" aria-live="polite">
         {editorMode === 'text' ? 'Click a text block to edit its wording or format the whole block.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color. Double-click text to edit it.' :
           'Click an item to position or resize it. Shift-click to select multiple items, or use Box select and drag a rectangle. Drag selected items together. Double-click text to edit it.'}
       </p>
       </div>
       <div className="relative w-full lg:col-start-1 lg:row-start-2">
+      <div className={`relative ${rulers && editorMode !== 'page' ? 'pl-5 pt-5' : ''}`}>
       <div
         ref={pageRef}
         data-editor-mode={editorMode}
@@ -1211,6 +1429,8 @@ export function ElementSelector({
             width: Math.abs(box.start.x - box.end.x), height: Math.abs(box.start.y - box.end.y),
           }} />}
       </div>
+      {rulers && editorMode !== 'page' && <PageRulers />}
+      </div>
 
       {popover && (
         <div
@@ -1218,8 +1438,8 @@ export function ElementSelector({
           ref={popoverRef}
           className="absolute z-30 w-80 max-w-[calc(100%_-_1rem)] rounded-md border border-rule bg-sheet/95 px-2.5 py-2 shadow-md backdrop-blur-sm text-[11px]"
           style={{
-            top: popover.topPx,
-            left: popover.leftPx,
+            top: popover.topPx + (rulers && editorMode !== 'page' ? 20 : 0),
+            left: popover.leftPx + (rulers && editorMode !== 'page' ? 20 : 0),
             transform: popover.placement === 'top' ? 'translateY(-100%)' : undefined,
           }}
         >
@@ -1243,4 +1463,32 @@ export function ElementSelector({
       </div>
     </div>
   )
+}
+
+const A4_MM = { width: 210, height: 297 }
+const RULER_STEP_MM = 5
+
+/** Canva-style rulers in the workspace gutter, marked in centimetres. */
+function PageRulers() {
+  const ticks = (total: number) => Array.from({ length: Math.floor(total / RULER_STEP_MM) + 1 }, (_, i) => i * RULER_STEP_MM)
+  const labels = (total: number) => ticks(total).filter(mm => mm > 0 && mm < total && mm % 10 === 0)
+  return <>
+    <div aria-hidden data-rulers className="absolute left-5 right-0 top-0 z-20 h-5 border-b border-rule bg-sheet text-[8px] leading-none text-pencil">
+      {ticks(A4_MM.width).map(mm =>
+        <span key={mm} className={`absolute bottom-0 w-px ${mm % 10 === 0 ? 'h-2 bg-pencil/60' : 'h-1 bg-pencil/30'}`}
+          style={{ left: `${(mm / A4_MM.width) * 100}%` }} />)}
+      {labels(A4_MM.width).map(mm =>
+        <span key={`label-${mm}`} className="absolute top-1 -translate-x-1/2 tabular-nums"
+          style={{ left: `${(mm / A4_MM.width) * 100}%` }}>{mm / 10}</span>)}
+    </div>
+    <div aria-hidden className="absolute bottom-0 left-0 top-5 z-20 w-5 border-r border-rule bg-sheet text-[8px] leading-none text-pencil">
+      {ticks(A4_MM.height).map(mm =>
+        <span key={mm} className={`absolute right-0 h-px ${mm % 10 === 0 ? 'w-2 bg-pencil/60' : 'w-1 bg-pencil/30'}`}
+          style={{ top: `${(mm / A4_MM.height) * 100}%` }} />)}
+      {labels(A4_MM.height).map(mm =>
+        <span key={`label-${mm}`} className="absolute tabular-nums"
+          style={{ top: `${(mm / A4_MM.height) * 100}%`, left: '50%', transform: 'translate(-50%, -50%) rotate(-90deg)' }}>{mm / 10}</span>)}
+    </div>
+    <div aria-hidden className="absolute left-0 top-0 z-30 size-5 border-b border-r border-rule bg-sheet" />
+  </>
 }

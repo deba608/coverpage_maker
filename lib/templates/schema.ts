@@ -19,6 +19,7 @@ export const fieldDefSchema = z
     label: z.string().min(1),
     type: z.enum(['text', 'select', 'number', 'date']),
     slot: slotIdSchema,
+    position: z.object({ xMm: z.number().min(0).max(210), yMm: z.number().min(0).max(297) }).optional(),
     required: z.boolean().optional(),
     options: z.array(z.string().min(1)).min(1).optional(),
     placeholder: z.string().optional(),
@@ -93,6 +94,7 @@ export const pageAttachmentSchema = coverImageSchema.extend({
 })
 
 export const brandConfigSchema = z.object({
+  fieldRows: z.array(fieldDefSchema).optional(),
   textElements: z.record(z.string(), z.object({
     ...textFormat,
     xMm: z.number().min(-210).max(210).optional(),
@@ -146,7 +148,7 @@ export const templateMetaSchema = z
     thumbnail: assetRef,
     layout: layoutIdSchema,
     brand: brandConfigSchema,
-    fields: z.array(fieldDefSchema).min(1),
+    fields: z.array(fieldDefSchema),
   })
   .refine((t) => new Set(t.fields.map((f) => f.key)).size === t.fields.length, {
     message: 'field keys must be unique within a template',

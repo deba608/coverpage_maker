@@ -61,9 +61,20 @@ export function CustomizePanel({
     }
   }
 
-  // Extra fields are content, not styling - "Reset to template" keeps them.
+  // Extra fields and inserted photos are content, not styling - "Reset to template" keeps them.
+  const contentOverrides: BrandOverrides = {
+    ...(overrides.fieldsByTemplate ? { fieldsByTemplate: overrides.fieldsByTemplate } : {}),
+    ...(overrides.hiddenFieldsByTemplate
+      ? { hiddenFieldsByTemplate: overrides.hiddenFieldsByTemplate }
+      : {}),
+    ...(overrides.attachmentsByTemplate
+      ? { attachmentsByTemplate: overrides.attachmentsByTemplate }
+      : {}),
+  }
   const styleOverrides = { ...overrides }
   delete styleOverrides.fieldsByTemplate
+  delete styleOverrides.hiddenFieldsByTemplate
+  delete styleOverrides.attachmentsByTemplate
 
   const effective = {
     border: overrides.border ?? brand.border,
@@ -302,7 +313,7 @@ export function CustomizePanel({
           </label>
 
           {hasOverrides(styleOverrides) && (
-            <button type="button" className="btn-ghost" onClick={() => onChange(overrides.fieldsByTemplate ? { fieldsByTemplate: overrides.fieldsByTemplate } : {})}>
+            <button type="button" className="btn-ghost" onClick={() => onChange(contentOverrides)}>
               Reset to template
             </button>
           )}

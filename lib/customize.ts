@@ -103,6 +103,9 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
       ? meta.fields
       : [...meta.fields.filter((field) => !hidden.has(field.key)), ...extraFields]
 
+  if (hidden.size && meta.layout !== 'word-cover') {
+    brand.fieldRows = [...(meta.brand.fieldRows ?? meta.fields), ...(o!.fieldsByTemplate?.[meta.id] ?? [])]
+  }
   return { ...meta, brand, fields }
 }
 

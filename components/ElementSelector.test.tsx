@@ -1,12 +1,22 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { ElementSelector } from './ElementSelector'
-import type { BrandConfig } from '@/lib/templates/types'
+import type { BrandConfig, TemplateMeta } from '@/lib/templates/types'
 
 const brand: BrandConfig = {
   institution: ['Example College'],
   font: 'times',
   border: 'none',
+}
+
+const meta: TemplateMeta = {
+  id: 'example',
+  name: 'Example',
+  description: '',
+  thumbnail: '',
+  layout: 'classic-seal',
+  brand,
+  fields: [{ key: 'name', label: 'Name', type: 'text', slot: 'details', required: true }],
 }
 
 function renderSelector(onChange = vi.fn()) {
@@ -137,5 +147,144 @@ describe('preview modes', () => {
     fireEvent.click(heading)
     expect(screen.getByLabelText('Border')).toBeInTheDocument()
     expect(onRequestEdit).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('toolbar content tools', () => {
+  it('adds a custom field from the toolbar', () => {
+    const onChange = vi.fn()
+    render(
+      <ElementSelector editorMode="position" onModeChange={vi.fn()} templateId="example"
+        brand={brand} meta={meta} overrides={{}} onChange={onChange} scale={1}>
+        <div data-interactive="" data-testid="paper"><span data-field-key="name">Name</span></div>
+      </ElementSelector>,
+    )
+
+    fireEvent.click(screen.getByLabelText('Add a field'))
+    const paper = screen.getByTestId('paper')
+    vi.spyOn(paper, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 210, 297))
+    fireEvent.click(paper, { clientX: 25, clientY: 40 })
+    fireEvent.change(screen.getByPlaceholderText('e.g. Subject code'), {
+      target: { value: 'Subject code' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Add field' }))
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        fieldsByTemplate: {
+          example: [
+            expect.objectContaining({
+              key: 'subject-code',
+              label: 'Subject code',
+              type: 'text',
+              slot: 'details',
+            }),
+          ],
+        },
+      }),
+    )
+  })
+
+  it('deletes a template field by hiding it', () => {
+    const onChange = vi.fn()
+    render(
+      <ElementSelector editorMode="position" onModeChange={vi.fn()} templateId="example"
+        brand={brand} meta={meta} overrides={{}} onChange={onChange} scale={1}>
+        <div data-interactive="" data-testid="paper"><span data-field-key="name">Name</span></div>
+      </ElementSelector>,
+    )
+
+    fireEvent.click(screen.getByLabelText('Delete a field'))
+    fireEvent.click(screen.getByText('Name'))
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hiddenFieldsByTemplate: { example: ['name'] } }),
+    )
+  })
+
+  it('restores a hidden field', () => {
+    const onChange = vi.fn()
+    render(
+      <ElementSelector editorMode="position" onModeChange={vi.fn()} templateId="example"
+        brand={brand} meta={meta}
+        overrides={{ hiddenFieldsByTemplate: { example: ['name'] } }}
+        onChange={onChange} scale={1}>
+        <div />
+      </ElementSelector>,
+    )
+
+    fireEvent.click(screen.getByLabelText('Delete a field'))
+    fireEvent.click(screen.getByRole('button', { name: 'Restore Name' }))
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ hiddenFieldsByTemplate: {} }),
+    )
+  })
+
+  it('moves an inserted photo with the keyboard', () => {
+    const onChange = vi.fn()
+    const photo = { id: 'photo-1', src: '/photo.png', xMm: 20, yMm: 30, widthMm: 40, heightMm: 20 }
+    render(
+      <ElementSelector editorMode="position" onModeChange={vi.fn()} templateId="example"
+        brand={brand} meta={meta}
+        overrides={{ attachmentsByTemplate: { example: [photo] } }}
+        onChange={onChange} scale={1}>
+        <div data-nudge="attachment-move" data-attachment-index={0} tabIndex={0}
+          role="group" aria-label="Move photo 1" />
+      </ElementSelector>,
+    )
+
+    fireEvent.keyDown(screen.getByLabelText('Move photo 1'), { key: 'ArrowRight' })
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        attachmentsByTemplate: { example: [{ ...photo, xMm: 20.5 }] },
+      }),
+    )
+  })
+
+  it('deletes an inserted photo from the preview', () => {
+    const onChange = vi.fn()
+    const photo = { id: 'photo-1', src: '/photo.png', xMm: 20, yMm: 30, widthMm: 40, heightMm: 20 }
+    render(
+      <ElementSelector editorMode="position" onModeChange={vi.fn()} templateId="example"
+        brand={brand} meta={meta}
+        overrides={{ attachmentsByTemplate: { example: [photo] } }}
+        onChange={onChange} scale={1}>
+        <button type="button" data-attachment-delete={0} aria-label="Remove photo 1">×</button>
+      </ElementSelector>,
+    )
+
+    fireEvent.click(screen.getByLabelText('Remove photo 1'))
+
+    expect(onChange).toHaveBeenLastCalledWith({})
+  })
+
+  it('resizes an inserted photo while preserving its aspect ratio', () => {
+    const onChange = vi.fn()
+    const photo = { id: 'photo-1', src: '/photo.png', xMm: 20, yMm: 30, widthMm: 40, heightMm: 20 }
+    render(
+      <ElementSelector editorMode="position" onModeChange={vi.fn()} templateId="example"
+        brand={brand} meta={meta}
+        overrides={{ attachmentsByTemplate: { example: [photo] } }}
+        onChange={onChange} scale={1}>
+        <div data-nudge="attachment-move" data-attachment-index={0} tabIndex={0}
+          role="group" aria-label="Move photo 1">
+          <span data-attachment-resize={0} data-attachment-index={0} tabIndex={0}
+            role="slider" aria-label="Photo 1 width" aria-valuenow={40}
+            aria-valuemin={10} aria-valuemax={200} />
+        </div>
+      </ElementSelector>,
+    )
+
+    fireEvent.keyDown(screen.getByLabelText('Photo 1 width'), { key: 'ArrowRight' })
+
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        attachmentsByTemplate: {
+          example: [{ ...photo, widthMm: 40.5, heightMm: 20.3 }],
+        },
+      }),
+    )
   })
 })

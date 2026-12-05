@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LayoutComponent, TemplateMeta, TemplateValues } from '@/lib/templates/types'
 import { DynamicForm, isComplete } from './DynamicForm'
-import { FieldsPanel } from './FieldsPanel'
 import { Preview } from './Preview'
 import Link from 'next/link'
 import { CustomizePanel } from './CustomizePanel'
@@ -304,6 +303,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             brand={baseMeta.brand}
             overrides={overrides}
             onChange={setOverrides}
+            meta={baseMeta}
             tabs={getLayout(baseMeta.layout)?.tabs}
             onRequestEdit={setEditingKey}
             onRequestBrandEdit={setEditingBrandKey}
@@ -336,7 +336,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             <h2 className="mb-4 text-base">Your details</h2>
             <DynamicForm fields={meta.fields} values={values} onChange={setValues} />
 
-            <FieldsPanel meta={meta} overrides={overrides} onChange={setOverrides} />
+
 
             <CustomizePanel brand={baseMeta.brand} overrides={overrides} onChange={setOverrides} />
             <BulkPanel meta={meta} formValues={values} buildRequestBase={buildRequestBase} />
