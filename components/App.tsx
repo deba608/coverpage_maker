@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LayoutComponent, TemplateMeta, TemplateValues } from '@/lib/templates/types'
 import { DynamicForm, isComplete } from './DynamicForm'
 import { Preview } from './Preview'
-import { TemplatePicker } from './TemplatePicker'
+import Link from 'next/link'
 import { CustomizePanel } from './CustomizePanel'
 import { BulkPanel } from './BulkPanel'
 import { ElementSelector, type EditorMode } from './ElementSelector'
@@ -237,23 +237,22 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-4">
       <section aria-label="Templates" className="mb-6">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
-            Templates
-          </h2>
-          <select
-            value={meta.id}
-            onChange={(e) => setTemplateId(e.target.value)}
-            className="rounded border border-rule bg-sheet px-2 py-1 text-xs text-ink"
-          >
-            {all.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}{customIds.has(t.id) ? ' (Imported)' : ''}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex min-w-0 items-center gap-2 text-xs text-pencil">
+            Template
+            <select value={meta.id} onChange={event => setTemplateId(event.target.value)}
+              className="min-w-0 max-w-full rounded border border-rule bg-sheet px-2 py-1 text-sm text-ink">
+              {all.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
+            </select>
+          </label>
+          <Link href="/import" className="text-xs text-pencil hover:underline">Import template</Link>
+          {customIds.has(meta.id) && (
+            <button type="button" onClick={() => removeCustom(meta.id)} className="text-xs text-pencil hover:underline">
+              Remove template
+            </button>
+          )}
           <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             {customIds.has(meta.id) && (
               <button type="button" className="btn-ghost !px-2.5 !py-1 !text-xs" onClick={shareCurrent}>
@@ -275,13 +274,6 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             />
           </div>
         </div>
-        <TemplatePicker
-          templates={all}
-          customIds={customIds}
-          selectedId={meta.id}
-          onSelect={setTemplateId}
-          onDelete={removeCustom}
-        />
         {missingSelected && (
           <p className="mt-3 text-xs text-margin">
             The selected template is no longer available in this browser - showing{' '}
@@ -291,8 +283,8 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         {notice && <p className="mt-2 text-xs text-pencil">{notice}</p>}
       </section>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[1fr_minmax(280px,400px)]">
-        <section aria-label="Preview" className="min-w-0 lg:sticky lg:top-8">
+      <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-y-0">
+        <section aria-label="Preview" className="min-w-0 lg:contents">
           <ElementSelector
             key={meta.id}
             templateId={meta.id}
@@ -332,14 +324,16 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
           </ElementSelector>
         </section>
 
-        <section aria-label="Your details" className="ruled-card p-6 pl-14">
-          <h2 className="mb-4 text-base">Your details</h2>
-          <DynamicForm fields={meta.fields} values={values} onChange={setValues} />
+        <section aria-label="Your details" className="ruled-card p-6 pl-14 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:self-stretch lg:[contain:size]">
+          <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
+            <h2 className="mb-4 text-base">Your details</h2>
+            <DynamicForm fields={meta.fields} values={values} onChange={setValues} />
 
-          <CustomizePanel brand={baseMeta.brand} overrides={overrides} onChange={setOverrides} />
-          <BulkPanel meta={meta} formValues={values} buildRequestBase={buildRequestBase} />
+            <CustomizePanel brand={baseMeta.brand} overrides={overrides} onChange={setOverrides} />
+            <BulkPanel meta={meta} formValues={values} buildRequestBase={buildRequestBase} />
+          </div>
 
-          <div className="mt-8 border-t border-rule pt-6">
+          <div className="mt-8 shrink-0 border-t border-rule pt-6 lg:mt-4">
             <button
               type="button"
               onClick={download}

@@ -674,7 +674,8 @@ export function ElementSelector({
   }
 
   return (
-    <div className="relative">
+    <div className="relative lg:contents">
+      <div className="lg:col-start-1 lg:row-start-1">
       {/* ── Toolbar: undo / redo / reset ── */}
       <div className="mb-2 flex flex-wrap items-center gap-2">
       <div className="flex items-center overflow-hidden rounded border border-rule bg-sheet w-fit"
@@ -725,7 +726,8 @@ export function ElementSelector({
         {editorMode === 'text' ? 'Click text to edit it.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color.' :
           'Select a section to adjust its size. Drag movable elements or enter exact measurements.'}
       </p>
-      <div className="relative">
+      </div>
+      <div className="relative w-full lg:col-start-1 lg:row-start-2">
       <div
         ref={pageRef}
         data-editor-mode={editorMode}
