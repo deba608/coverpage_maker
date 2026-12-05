@@ -241,14 +241,25 @@ export function ElementSelector({
     return () => document.removeEventListener('keydown', onKey)
   }, [popover])
 
+  function hitElement(e: React.MouseEvent): HTMLElement {
+    const els = document.elementsFromPoint(e.clientX, e.clientY)
+    for (const el of els) {
+      if (el instanceof HTMLElement && pageRef.current?.contains(el) && el !== pageRef.current) {
+        return el
+      }
+    }
+    return e.target as HTMLElement
+  }
+
   function handlePreviewClick(e: React.MouseEvent) {
     if (draggedRef.current) {
       draggedRef.current = false
       return
     }
-    if ((e.target as HTMLElement).closest('[data-editing]')) return
+    const hit = hitElement(e)
+    if (hit.closest('[data-editing]')) return
 
-    const zoneEl = (e.target as HTMLElement).closest('[data-zone]') as HTMLElement | null
+    const zoneEl = hit.closest('[data-zone]') as HTMLElement | null
     const zoneId = zoneEl?.getAttribute('data-zone') ?? 'page'
 
     // Toggle: clicking the same zone closes the popover
@@ -261,14 +272,15 @@ export function ElementSelector({
   }
 
   function handlePreviewDoubleClick(e: React.MouseEvent) {
-    const fieldKey = (e.target as HTMLElement)
+    const hit = hitElement(e)
+    const fieldKey = hit
       .closest('[data-field-key]')
       ?.getAttribute('data-field-key')
     if (fieldKey && onRequestEdit) {
       onRequestEdit(fieldKey)
       return
     }
-    const brandKey = (e.target as HTMLElement)
+    const brandKey = hit
       .closest('[data-brand-key]')
       ?.getAttribute('data-brand-key')
     if (brandKey && onRequestBrandEdit) {
@@ -278,9 +290,9 @@ export function ElementSelector({
 
   function handlePointerDown(e: React.PointerEvent) {
     if (e.button !== 0) return
-    const target = e.target as HTMLElement
-    const onHandle = !!target.closest('[data-drag-handle="logo"]')
-    const zone = target.closest('[data-zone]')?.getAttribute('data-zone')
+    const hit = hitElement(e)
+    const onHandle = !!hit.closest('[data-drag-handle="logo"]')
+    const zone = hit.closest('[data-zone]')?.getAttribute('data-zone')
     const mode: DragSession['mode'] | null = onHandle
       ? 'resize'
       : zone === 'seal'
