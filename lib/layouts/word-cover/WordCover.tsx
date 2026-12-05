@@ -17,7 +17,7 @@ const COVER_FONT_STACKS: Record<'times' | 'palatino', string> = {
 }
 
 /** Matches `{fieldKey}` and `^{superscript text}` in measured cover copy. */
-const TOKEN_RE = /\{([A-Za-z0-9_]+)\}|\^\{([^}]*)\}/g
+const TOKEN_RE = /\{([A-Za-z0-9_-]+)\}|\^\{([^}]*)\}/g
 
 const BORDER_CLASS: Record<string, 'thin-thick-thin' | 'twisted' | 'double' | 'single' | 'none'> = {
   'word-triple': 'thin-thick-thin',
@@ -63,7 +63,7 @@ export function WordCover({
       ref: focusAndSelect,
       onBlur: (e: React.FocusEvent<HTMLSpanElement>) => {
         const el = e.currentTarget
-        if (el.dataset.cancelled) {
+        if (el.dataset.cancelled || el.textContent === el.dataset.originalText) {
           delete el.dataset.cancelled
           onCancelEdit?.()
           return
@@ -215,7 +215,7 @@ export function WordCover({
             } as React.CSSProperties
           }
         >
-          {line.highlight ? <span style={{ backgroundColor: line.highlight }}>{renderCopy(line.text)}</span> : renderCopy(line.text)}
+          {line.highlight ? <span data-highlight="" style={{ backgroundColor: line.highlight }}>{renderCopy(line.text)}</span> : renderCopy(line.text)}
         </div>
       ))}
 

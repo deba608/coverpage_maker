@@ -41,6 +41,7 @@ export function textElementProps(brand: BrandConfig, key: string, interactive?: 
 /** Focuses a contentEditable node and selects its contents, Word-style. */
 export function focusAndSelect(el: HTMLElement | null): void {
   if (!el || document.activeElement === el) return
+  el.dataset.originalText = el.textContent ?? ''
   el.focus()
   try {
     const sel = window.getSelection()

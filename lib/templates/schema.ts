@@ -45,7 +45,7 @@ const assetRef = z
 const textFormat = {
   typeface: z.enum(textFonts).optional(),
   color: z.string().regex(/^#[a-f0-9]{6}$/i).optional(),
-  highlight: z.string().regex(/^#[a-f0-9]{6}$/i).optional(),
+  highlight: z.union([z.literal('transparent'), z.string().regex(/^#[a-f0-9]{6}$/i)]).optional(),
   underline: z.boolean().optional(),
   bold: z.boolean().optional(),
   italic: z.boolean().optional(),
