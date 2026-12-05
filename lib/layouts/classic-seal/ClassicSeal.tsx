@@ -170,7 +170,18 @@ export function ClassicSeal({
         {/* data-zone tags drive click-to-edit in the preview (interactive
             mode only); the PDF renders without them. Subtitle shares the
             title tab - the panel controls are identical. */}
-        <div {...zoneProps('heading')}>
+        <div
+          {...zoneProps('heading')}
+          {...(interactive
+            ? {
+                'data-nudge': 'content-top',
+                tabIndex: 0,
+                role: 'group',
+                'aria-label':
+                  'Move the heading block up or down. Use the up and down arrow keys; hold Shift for larger steps.',
+              }
+            : {})}
+        >
           {brand.institution.map((line, i) => (
             <h1 className="cs-institution" key={i} {...brandProps(`institution.${i}`)}>
               {line}
@@ -186,11 +197,35 @@ export function ClassicSeal({
         <div className="cs-logo-band" {...zoneProps('seal')}>
           {/* The wrap shrink-wraps the image so the resize handle rides its
               corner without disturbing flex alignment or printed geometry. */}
-          <span className="cs-logo-wrap">
+          <span
+            className="cs-logo-wrap"
+            {...(interactive
+              ? {
+                  'data-nudge': 'logo-move',
+                  tabIndex: 0,
+                  role: 'group',
+                  'aria-label':
+                    'Move the logo. Use the arrow keys; hold Shift for larger steps.',
+                }
+              : {})}
+          >
             {brand.logo && (
               <img className="cs-logo" src={brand.logo} alt="" draggable={false} />
             )}
-            {interactive && <span className="cs-resize-handle" data-drag-handle="logo" />}
+            {interactive && (
+              <span
+                className="cs-resize-handle"
+                data-drag-handle="logo"
+                tabIndex={0}
+                role="slider"
+                aria-label="Logo width"
+                aria-valuemin={20}
+                aria-valuemax={120}
+                aria-valuenow={brand.logoWidthMm ?? 55}
+                aria-valuetext={`${brand.logoWidthMm ?? 55} millimetres`}
+                title="Drag to resize, or focus and use the arrow keys"
+              />
+            )}
           </span>
         </div>
 

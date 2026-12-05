@@ -9,6 +9,10 @@ type ZoneId = string
 
 const A4_WIDTH_PX = 794
 
+/** Millimetres moved per arrow-key press on a preview handle. */
+const KEY_NUDGE_MM = 0.5
+const KEY_NUDGE_SHIFT_MM = 5
+
 const FONT_OPTIONS: BrandConfig['font'][] = ['times', 'serif', 'garamond', 'sans']
 const FONT_LABELS: Record<BrandConfig['font'], string> = {
   times: 'Times New Roman', serif: 'Serif', garamond: 'Garamond', sans: 'Sans-serif',
@@ -123,9 +127,7 @@ function TextInput({
 
 /* ── floating popover ── */
 
-interface PopoverPos {
-  top: number
-  left: number
+interface PopoverState {
   zone: ZoneId
 }
 
@@ -139,7 +141,7 @@ export function ElementSelector({
   onRequestBrandEdit,
   scale,
 }: Props) {
-  const [popover, setPopover] = useState<PopoverPos | null>(null)
+  const [popover, setPopover] = useState<PopoverState | null>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
 
@@ -216,7 +218,7 @@ export function ElementSelector({
     }
   }, [popover])
 
-  // Click outside closes popover
+  // Click outside closes popover (but not clicks on the preview or popover itself)
   const dismissPopover = useCallback((e: MouseEvent) => {
     if (!popoverRef.current) return
     if (popoverRef.current.contains(e.target as Node)) return
@@ -231,6 +233,14 @@ export function ElementSelector({
     }
   }, [popover, dismissPopover])
 
+  // Escape closes popover
+  useEffect(() => {
+    if (!popover) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPopover(null) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [popover])
+
   function handlePreviewClick(e: React.MouseEvent) {
     if (draggedRef.current) {
       draggedRef.current = false
@@ -239,26 +249,15 @@ export function ElementSelector({
     if ((e.target as HTMLElement).closest('[data-editing]')) return
 
     const zoneEl = (e.target as HTMLElement).closest('[data-zone]') as HTMLElement | null
-    if (!zoneEl) {
-      // Clicked outside any zone — show page-level controls
-      const pageRect = pageRef.current?.getBoundingClientRect()
-      if (pageRect) {
-        setPopover({
-          top: e.clientY,
-          left: e.clientX,
-          zone: 'page',
-        })
-      }
+    const zoneId = zoneEl?.getAttribute('data-zone') ?? 'page'
+
+    // Toggle: clicking the same zone closes the popover
+    if (popover?.zone === zoneId) {
+      setPopover(null)
       return
     }
 
-    const zoneId = zoneEl.getAttribute('data-zone')!
-    const rect = zoneEl.getBoundingClientRect()
-    setPopover({
-      top: rect.bottom + 4,
-      left: rect.left + rect.width / 2,
-      zone: zoneId,
-    })
+    setPopover({ zone: zoneId })
   }
 
   function handlePreviewDoubleClick(e: React.MouseEvent) {
@@ -333,13 +332,63 @@ export function ElementSelector({
     drag.current = null
   }
 
+  /**
+   * Keyboard equivalent of the drag/resize gestures. The handles live in the
+   * layout components (they must stay outside the editor's render tree so the
+   * PDF path can render them without hooks), so this delegates from the page:
+   * each focusable element carries `data-drag-handle` or `data-nudge`.
+   */
+  function handleKeyDown(e: React.KeyboardEvent) {
+    const target = e.target as HTMLElement
+    const step = e.shiftKey ? KEY_NUDGE_SHIFT_MM : KEY_NUDGE_MM
+    const isVertical = e.key === 'ArrowUp' || e.key === 'ArrowDown'
+    const isHorizontal = e.key === 'ArrowLeft' || e.key === 'ArrowRight'
+    if (!isVertical && !isHorizontal) return
+
+    // Resize handle: right/up grows, left/down shrinks.
+    if (target.closest('[data-drag-handle="logo"]') === target) {
+      e.preventDefault()
+      const grow = e.key === 'ArrowRight' || e.key === 'ArrowUp'
+      patchOverrides({
+        logoWidthMm: clamp(
+          round05(eff.logoWidthMm + (grow ? step : -step)),
+          20,
+          120,
+        ),
+      })
+      return
+    }
+
+    // Move handles adjust a position rather than a size. Only act when the
+    // handle itself is focused: arrow keys inside a nested editor must keep
+    // moving the caret.
+    const nudgeEl = target.closest<HTMLElement>('[data-nudge]')
+    if (!nudgeEl || nudgeEl !== target) return
+    const mode = nudgeEl.getAttribute('data-nudge')
+    if (mode === 'content-top' && !isVertical) return
+
+    e.preventDefault()
+    const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0
+    const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0
+
+    if (mode === 'logo-move') {
+      patchOverrides({
+        logoOffsetXMm: clamp(round05(eff.logoOffsetXMm + dx), -80, 80),
+        logoOffsetYMm: clamp(round05(eff.logoOffsetYMm + dy), -40, 40),
+      })
+    } else if (mode === 'content-top') {
+      patchOverrides({
+        contentTopMm: clamp(round05(eff.contentTopMm + dy), 5, 80),
+      })
+    }
+  }
+
   const tabLabel = (zoneId: string) =>
     tabs.find((t) => t.id === zoneId)?.label ?? (zoneId === 'page' ? 'Page' : zoneId)
 
   function renderPopoverContent(zone: ZoneId) {
     if (zone === 'heading') return (
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold uppercase tracking-widest text-pencil">{tabLabel(zone)}</div>
         {eff.institution.map((line, i) => (
           <TextInput key={i} value={line} placeholder={`Line ${i + 1}`}
             onChange={(v) => {
@@ -385,7 +434,6 @@ export function ElementSelector({
 
     if (zone === 'seal') return (
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold uppercase tracking-widest text-pencil">{tabLabel(zone)}</div>
         <Row>
           <Field label="Width">
             <NumInput value={eff.logoWidthMm} min={20} max={120} unit="mm"
@@ -410,7 +458,6 @@ export function ElementSelector({
 
     if (zone === 'title') return (
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold uppercase tracking-widest text-pencil">{tabLabel(zone)}</div>
         <Row>
           <Field label="Doc type">
             <TextInput value={eff.docType} placeholder="e.g. A Term Paper"
@@ -439,7 +486,6 @@ export function ElementSelector({
 
     if (zone === 'details') return (
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold uppercase tracking-widest text-pencil">{tabLabel(zone)}</div>
         <TextInput value={eff.detailsHeading} placeholder="e.g. Submitted By :-"
           onChange={(v) => set('detailsHeading', v)} />
         <Row>
@@ -457,7 +503,6 @@ export function ElementSelector({
 
     if (zone === 'page') return (
       <div className="space-y-2">
-        <div className="text-[10px] font-semibold uppercase tracking-widest text-pencil">Page</div>
         <Row>
           <Field label="Border">
             <SelInput value={eff.border} options={BORDER_OPTIONS} labels={BORDER_LABELS} width="w-28"
@@ -483,11 +528,16 @@ export function ElementSelector({
 
   return (
     <div className="relative">
+      <p className="sr-only">
+        Preview editing. Tab to the logo move and resize handles, then use the
+        arrow keys to nudge; hold Shift for larger steps.
+      </p>
       <div
         ref={pageRef}
         className="relative w-full cursor-pointer"
         onClick={handlePreviewClick}
         onDoubleClick={handlePreviewDoubleClick}
+        onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -499,20 +549,21 @@ export function ElementSelector({
       {popover && (
         <div
           ref={popoverRef}
-          className="fixed z-50 max-w-sm rounded-lg border border-rule bg-sheet p-3 shadow-lg"
-          style={{
-            top: Math.min(popover.top, window.innerHeight - 200),
-            left: clamp(popover.left - 160, 8, window.innerWidth - 340),
-          }}
+          className="mt-2 w-full rounded-lg border border-rule bg-sheet p-3 shadow-lg"
         >
-          <button
-            type="button"
-            onClick={() => setPopover(null)}
-            className="absolute right-1.5 top-1 text-pencil hover:text-ink text-xs leading-none"
-            aria-label="Close"
-          >
-            x
-          </button>
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-pencil">
+              {tabLabel(popover.zone)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPopover(null)}
+              className="text-pencil hover:text-ink text-xs leading-none px-1"
+              aria-label="Close"
+            >
+              x
+            </button>
+          </div>
           {renderPopoverContent(popover.zone)}
         </div>
       )}

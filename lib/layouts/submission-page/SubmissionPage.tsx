@@ -157,9 +157,33 @@ export function SubmissionPage({
         {/* ── Seal in the middle ── */}
         {brand.logo && (
           <div className="sp-seal" {...zoneProps('seal')}>
-            <span className="sp-logo-wrap">
+            <span
+              className="sp-logo-wrap"
+              {...(interactive
+                ? {
+                    'data-nudge': 'logo-move',
+                    tabIndex: 0,
+                    role: 'group',
+                    'aria-label':
+                      'Move the logo. Use the arrow keys; hold Shift for larger steps.',
+                  }
+                : {})}
+            >
               <img className="sp-logo" src={brand.logo} alt="" draggable={false} />
-              {interactive && <span className="sp-resize-handle" data-drag-handle="logo" />}
+              {interactive && (
+                <span
+                  className="sp-resize-handle"
+                  data-drag-handle="logo"
+                  tabIndex={0}
+                  role="slider"
+                  aria-label="Logo width"
+                  aria-valuemin={20}
+                  aria-valuemax={120}
+                  aria-valuenow={brand.logoWidthMm ?? 40}
+                  aria-valuetext={`${brand.logoWidthMm ?? 40} millimetres`}
+                  title="Drag to resize, or focus and use the arrow keys"
+                />
+              )}
             </span>
           </div>
         )}
@@ -185,7 +209,19 @@ export function SubmissionPage({
         )}
 
         {/* ── Institution footer ── */}
-        <div className="sp-footer" {...zoneProps('heading')}>
+        <div
+          className="sp-footer"
+          {...zoneProps('heading')}
+          {...(interactive
+            ? {
+                'data-nudge': 'content-top',
+                tabIndex: 0,
+                role: 'group',
+                'aria-label':
+                  'Move the heading block up or down. Use the up and down arrow keys; hold Shift for larger steps.',
+              }
+            : {})}
+        >
           {brand.institution.map((line, i) => (
             <h1 className="sp-institution" key={i} {...brandProps(`institution.${i}`)}>{line}</h1>
           ))}
