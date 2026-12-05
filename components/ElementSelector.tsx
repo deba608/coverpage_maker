@@ -36,6 +36,8 @@ interface Props {
   tabs?: readonly LayoutTab[]
   /** Double-click on a tagged value starts an inline edit for that field. */
   onRequestEdit?: (key: string) => void
+  /** Double-click on a tagged brand text starts an inline edit for that brand key. */
+  onRequestBrandEdit?: (key: string) => void
   /**
    * Preview scale (container px / A4 px). Drag deltas are measured in screen
    * px, so converting them to mm needs the current zoom factor.
@@ -144,6 +146,7 @@ export function ElementSelector({
   children,
   tabs = [],
   onRequestEdit,
+  onRequestBrandEdit,
   scale,
 }: Props) {
   const [active, setActive] = useState<ZoneId>(tabs[0]?.id ?? PAGE_TAB)
@@ -212,18 +215,32 @@ export function ElementSelector({
   }
 
   function handlePreviewDoubleClick(e: React.MouseEvent) {
-    const key = (e.target as HTMLElement)
+    const fieldKey = (e.target as HTMLElement)
       .closest('[data-field-key]')
       ?.getAttribute('data-field-key')
-    if (!key || !onRequestEdit) return
-    onRequestEdit(key)
-    // Jump the panel to the region that owns the value, if it has one.
-    const zoneId = (e.target as HTMLElement)
-      .closest('[data-zone]')
-      ?.getAttribute('data-zone')
-    if (zoneId) {
-      setActive(zoneId)
-      setCollapsed(false)
+    if (fieldKey && onRequestEdit) {
+      onRequestEdit(fieldKey)
+      const zoneId = (e.target as HTMLElement)
+        .closest('[data-zone]')
+        ?.getAttribute('data-zone')
+      if (zoneId) {
+        setActive(zoneId)
+        setCollapsed(false)
+      }
+      return
+    }
+    const brandKey = (e.target as HTMLElement)
+      .closest('[data-brand-key]')
+      ?.getAttribute('data-brand-key')
+    if (brandKey && onRequestBrandEdit) {
+      onRequestBrandEdit(brandKey)
+      const zoneId = (e.target as HTMLElement)
+        .closest('[data-zone]')
+        ?.getAttribute('data-zone')
+      if (zoneId) {
+        setActive(zoneId)
+        setCollapsed(false)
+      }
     }
   }
 
