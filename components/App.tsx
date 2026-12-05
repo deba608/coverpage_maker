@@ -156,7 +156,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   }
 
   function exportBackup() {
-    const blob = buildBackup(overridesById, values)
+    const blob = buildBackup(overrides, values)
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -171,7 +171,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     try {
       const restored = restoreBackup(await file.text())
       setCustomTemplates(listCustomTemplates())
-      setOverridesById({ ...overridesById, ...restored.overrides })
+      setOverridesRaw({ ...overrides, ...restored.overrides })
       setValues({ ...values, ...restored.values })
       setNotice(
         `Backup restored: ${restored.templates.length} template${
