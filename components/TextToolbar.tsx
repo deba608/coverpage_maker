@@ -128,8 +128,8 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
   return <div className="relative mb-2 min-w-0">
     <div className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-md border border-rule bg-sheet p-1 text-xs">
       <fieldset disabled={!formats.length} aria-label="Text formatting"
-        className="flex flex-wrap items-center gap-0.5 disabled:opacity-55">
-      <select aria-label="Font family" title="Font family" className="h-6 w-[88px] shrink-0 rounded border border-rule/60 bg-paper/50 px-1 text-[11px] !outline-none focus:border-ink/80 disabled:opacity-55"
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5 disabled:opacity-55">
+      <select aria-label="Font family" title="Font family" className="h-6 min-w-[96px] flex-1 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] !outline-none focus:border-ink/80"
         value={common('typeface') ?? ''} onChange={e => onFormat({ typeface: e.target.value as TextFormat['typeface'] })}>
         <option value="" disabled>Font</option>
         {textFonts.map(font => <option key={font}>{font}</option>)}
