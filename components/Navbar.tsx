@@ -25,7 +25,7 @@ export function Navbar() {
             loading="eager"
             className="h-7 w-7 object-contain"
           />
-          <span className="hidden text-sm font-semibold text-ink sm:inline font-[family-name:var(--font-display)]">
+          <span className="hidden text-lg font-semibold text-ink sm:inline font-[family-name:var(--font-display)]">
             Coverpage Maker
           </span>
         </Link>
