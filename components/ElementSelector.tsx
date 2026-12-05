@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { BrandConfig } from '@/lib/templates/types'
 import type { LayoutTab } from '@/lib/layouts/registry'
-import type { BrandOverrides } from '@/lib/customize'
+import type { BrandOverrides, LineAdjustments } from '@/lib/customize'
 
 type ZoneId = string
 
@@ -27,10 +27,15 @@ const BORDER_LABELS: Record<BrandConfig['border'], string> = {
   none: 'No border',
 }
 
+export type EditorMode = 'text' | 'position' | 'page'
+
 interface Props {
+  templateId: string
+  editorMode: EditorMode
+  onModeChange: (mode: EditorMode) => void
   brand: BrandConfig
   overrides: BrandOverrides
-  onChange: (next: BrandOverrides) => void
+  onChange: (next: BrandOverrides, continueDrag?: boolean) => void
   children: React.ReactNode
   tabs?: readonly LayoutTab[]
   onRequestEdit?: (key: string) => void
@@ -131,14 +136,26 @@ function TextInput({
 
 /* ── floating popover ── */
 
+function LineText({ value, onChange }: { value: string; onChange: (text: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return <input className="field-input" maxLength={300} value={draft ?? value}
+    onChange={e => {
+      setDraft(e.target.value)
+      if (e.target.value.trim()) onChange(e.target.value)
+    }}
+    onBlur={() => setDraft(null)} />
+}
+
 interface PopoverState {
   zone: ZoneId
+  lineIndex?: number
   topPx: number
   leftPx: number
   placement: 'bottom' | 'top'
 }
 
 export function ElementSelector({
+  templateId, editorMode, onModeChange,
   brand,
   overrides,
   onChange,
@@ -157,7 +174,9 @@ export function ElementSelector({
   const popoverRef = useRef<HTMLDivElement>(null)
 
   interface DragSession {
-    mode: 'seal' | 'heading' | 'resize'
+    lineIndex?: number
+    mode: 'seal' | 'heading' | 'resize' | 'line'
+    recorded?: boolean
     startX: number
     startY: number
     baseWidthMm: number
@@ -172,7 +191,7 @@ export function ElementSelector({
     font:               (overrides.font               ?? brand.font)               as BrandConfig['font'],
     accentColor:         overrides.accentColor         ?? brand.accentColor         ?? '#000000',
     border:             (overrides.border              ?? brand.border)             as BrandConfig['border'],
-    logoWidthMm:         overrides.logoWidthMm         ?? brand.logoWidthMm         ?? 55,
+    logoWidthMm:         overrides.logoWidthMm         ?? brand.logoWidthMm ?? brand.coverImages?.find(image => image.src === '@logo')?.widthMm ?? 55,
     logoAlign:          (overrides.logoAlign           ?? brand.logoAlign           ?? 'center') as 'left'|'center'|'right',
     logoOffsetYMm:       overrides.logoOffsetYMm       ?? brand.logoOffsetYMm       ?? 0,
     logoOffsetXMm:       overrides.logoOffsetXMm       ?? brand.logoOffsetXMm       ?? 0,
@@ -189,10 +208,29 @@ export function ElementSelector({
   }
 
   const set = <K extends keyof BrandOverrides>(key: K, val: BrandOverrides[K]) =>
-    onChange({ ...overrides, [key]: val })
+    patchOverrides({ [key]: val })
 
   function patchOverrides(partial: Partial<BrandOverrides>) {
-    onChange({ ...overrides, ...partial })
+    const next = { ...overrides, ...partial }
+    if (drag.current) {
+      if (JSON.stringify(next) === JSON.stringify(overrides)) return
+      onChange(next, drag.current.recorded ?? false)
+      drag.current.recorded = true
+    } else {
+      onChange(next)
+    }
+  }
+
+  const lineOverrides = overrides.linesByTemplate?.[templateId] ?? {}
+  function getLine(index: number) {
+    return { ...brand.coverLines![index], ...lineOverrides[index] }
+  }
+
+  function changeLine(index: number, changes: LineAdjustments) {
+    set('linesByTemplate', {
+      ...overrides.linesByTemplate,
+      [templateId]: { ...lineOverrides, [index]: { ...lineOverrides[index], ...changes } },
+    })
   }
 
   function clamp(v: number, min: number, max: number): number {
@@ -214,7 +252,7 @@ export function ElementSelector({
     const applied: HTMLElement[] = []
     if (popover) {
       root
-        .querySelectorAll<HTMLElement>(`[data-zone="${CSS.escape(popover.zone)}"]`)
+        .querySelectorAll<HTMLElement>(popover.lineIndex === undefined ? `[data-zone="${popover.zone}"]` : `[data-line-index="${popover.lineIndex}"]`)
         .forEach((el) => {
           el.style.outline = '2px solid rgba(59,130,246,0.5)'
           el.style.outlineOffset = '2px'
@@ -268,7 +306,7 @@ export function ElementSelector({
   }, [onUndo, onRedo])
 
   function hitElement(e: React.MouseEvent): HTMLElement {
-    const els = document.elementsFromPoint(e.clientX, e.clientY)
+    const els = document.elementsFromPoint?.(e.clientX, e.clientY) ?? []
     for (const el of els) {
       if (el instanceof HTMLElement && pageRef.current?.contains(el) && el !== pageRef.current) {
         return el
@@ -289,23 +327,32 @@ export function ElementSelector({
     const brandKey = hit.closest('[data-brand-key]')?.getAttribute('data-brand-key')
 
     // Direct text edit on click (keeps editing intuitive; no extra double-click).
-    if (fieldKey && onRequestEdit) {
+    if (editorMode === 'text' && fieldKey && onRequestEdit) {
       onRequestEdit(fieldKey)
-    } else if (brandKey && onRequestBrandEdit) {
+    } else if (editorMode === 'text' && brandKey && onRequestBrandEdit) {
       onRequestBrandEdit(brandKey)
     }
 
     const zoneEl = hit.closest('[data-zone]') as HTMLElement | null
-    const zoneId = zoneEl?.getAttribute('data-zone') ?? 'page'
+    const zoneId = editorMode === 'page' ? 'page' : zoneEl?.getAttribute('data-zone')
+    const index = editorMode === 'page' ? undefined : zoneEl?.dataset.lineIndex
+    const lineIndex = index === undefined ? undefined : Number(index)
+    const hasInlineFields = lineIndex !== undefined && /\{[A-Za-z0-9_]+\}/.test(getLine(lineIndex).text)
+    if (!zoneId || (editorMode === 'text' && (zoneId === 'seal' || hasInlineFields))) {
+      setPopover(null)
+      return
+    }
 
     // Clicking the same zone toggles the style popover off, unless we just started editing.
-    if (popover?.zone === zoneId && !fieldKey && !brandKey) {
+    if (popover?.zone === zoneId && popover.lineIndex === lineIndex && !fieldKey && !brandKey) {
       setPopover(null)
       return
     }
 
     const containerRect = pageRef.current!.getBoundingClientRect()
-    const zoneRect = (zoneEl ?? pageRef.current)!.getBoundingClientRect()
+    const zoneRect = editorMode === 'page'
+      ? new DOMRect(e.clientX, e.clientY, 0, 0)
+      : (zoneEl ?? pageRef.current)!.getBoundingClientRect()
     const popoverWidth = 320
     const gap = 10
 
@@ -322,36 +369,36 @@ export function ElementSelector({
       spaceBelow < 170 && zoneRect.top - containerRect.top > 170 ? 'top' : 'bottom'
     const topPx = placement === 'bottom' ? placeBelowTop : zoneRect.top - containerRect.top - gap
 
-    setPopover({ zone: zoneId, topPx, leftPx, placement })
-  }
-
-  function handlePreviewDoubleClick(e: React.MouseEvent) {
-    // Click already starts inline editing; keep double-click as a safe fallback.
-    handlePreviewClick(e)
+    setPopover({ zone: zoneId, lineIndex, topPx, leftPx, placement })
   }
 
   function handlePointerDown(e: React.PointerEvent) {
-    if (e.button !== 0) return
+    draggedRef.current = false
+    if (editorMode !== 'position' || e.button !== 0) return
     const hit = hitElement(e)
     const onHandle = !!hit.closest('[data-drag-handle="logo"]')
     const zone = hit.closest('[data-zone]')?.getAttribute('data-zone')
+    const index = hit.closest<HTMLElement>('[data-line-index]')?.dataset.lineIndex
+    const lineIndex = index === undefined ? undefined : Number(index)
+    const line = lineIndex === undefined ? undefined : getLine(lineIndex)
     const mode: DragSession['mode'] | null = onHandle
       ? 'resize'
-      : zone === 'seal'
+      : line ? 'line' : zone === 'seal'
         ? 'seal'
         : zone === 'heading'
           ? 'heading'
           : null
     if (!mode) return
+    hit.closest<HTMLElement>('[data-nudge], [data-drag-handle]')?.focus({ preventScroll: true })
     e.preventDefault()
-    draggedRef.current = false
     drag.current = {
       mode,
       startX: e.clientX,
       startY: e.clientY,
       baseWidthMm: eff.logoWidthMm,
-      baseOffsetXMm: eff.logoOffsetXMm,
-      baseOffsetYMm: eff.logoOffsetYMm,
+      lineIndex,
+      baseOffsetXMm: line ? line.xMm ?? 25.4 : eff.logoOffsetXMm,
+      baseOffsetYMm: line?.yMm ?? eff.logoOffsetYMm,
       baseTopMm: eff.contentTopMm,
     }
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -365,8 +412,15 @@ export function ElementSelector({
     if (!draggedRef.current && Math.abs(dxPx) + Math.abs(dyPx) > 4) {
       draggedRef.current = true
     }
+    if (!draggedRef.current) return
+    setPopover(null)
     const mmPerPx = pxPerMm()
-    if (d.mode === 'seal') {
+    if (d.mode === 'line' && d.lineIndex !== undefined) {
+      changeLine(d.lineIndex, {
+        xMm: clamp(round05(d.baseOffsetXMm + dxPx / mmPerPx), 0, 210),
+        yMm: clamp(round05(d.baseOffsetYMm + dyPx / mmPerPx), 0, 297),
+      })
+    } else if (d.mode === 'seal') {
       patchOverrides({
         logoOffsetXMm: clamp(round05(d.baseOffsetXMm + dxPx / mmPerPx), -80, 80),
         logoOffsetYMm: clamp(round05(d.baseOffsetYMm + dyPx / mmPerPx), -40, 40),
@@ -393,6 +447,7 @@ export function ElementSelector({
    * each focusable element carries `data-drag-handle` or `data-nudge`.
    */
   function handleKeyDown(e: React.KeyboardEvent) {
+    if (editorMode !== 'position') return
     const target = e.target as HTMLElement
     const step = e.shiftKey ? KEY_NUDGE_SHIFT_MM : KEY_NUDGE_MM
     const isVertical = e.key === 'ArrowUp' || e.key === 'ArrowDown'
@@ -449,7 +504,24 @@ export function ElementSelector({
   }
 
   function resetZone(zone: ZoneId) {
-    const keys = ZONE_KEYS[zone]
+    if (popover?.lineIndex !== undefined && editorMode !== 'page') {
+      const index = popover.lineIndex
+      const changes = { ...lineOverrides[index] }
+      if (editorMode === 'text') delete changes.text
+      else {
+        delete changes.xMm
+        delete changes.yMm
+        delete changes.widthMm
+        delete changes.sizePt
+      }
+      set('linesByTemplate', { ...overrides.linesByTemplate, [templateId]: { ...lineOverrides, [index]: changes } })
+      return
+    }
+    const keys = ZONE_KEYS[zone]?.filter(key => {
+      if (zone === 'page' || zone === 'seal') return true
+      const geometry = key === 'contentTopMm' || key.endsWith('SizePt')
+      return editorMode === 'position' ? geometry : !geometry
+    })
     if (!keys) return
     const next = { ...overrides }
     for (const k of keys) delete next[k]
@@ -457,6 +529,27 @@ export function ElementSelector({
   }
 
   function renderPopoverContent(zone: ZoneId) {
+    if (popover?.lineIndex !== undefined && editorMode !== 'page') {
+      const index = popover.lineIndex
+      const line = getLine(index)
+      if (editorMode === 'text') {
+        return <Field label="Line text"><LineText value={line.text}
+          onChange={text => changeLine(index, { text })} /></Field>
+      }
+      return <Row>
+        <Field label="X"><NumInput value={line.xMm ?? 25.4} min={0} max={210} unit="mm" onChange={xMm => changeLine(index, { xMm })} /></Field>
+        <Field label="Y"><NumInput value={line.yMm} min={0} max={297} unit="mm" onChange={yMm => changeLine(index, { yMm })} /></Field>
+        <Field label="Width"><NumInput value={line.widthMm ?? 159.2} min={1} max={210} unit="mm" onChange={widthMm => changeLine(index, { widthMm })} /></Field>
+        <Field label="Size"><NumInput value={line.sizePt} min={4} max={72} unit="pt" onChange={sizePt => changeLine(index, { sizePt })} /></Field>
+      </Row>
+    }
+    if (editorMode === 'position' && zone !== 'seal') {
+      const key = zone === 'heading' ? 'institutionSizePt' : zone === 'title' ? 'titleSizePt' : 'detailsSizePt'
+      return <Row>
+        {zone === 'heading' && <Field label="Top"><NumInput value={eff.contentTopMm} min={5} max={80} unit="mm" onChange={v => set('contentTopMm', v)} /></Field>}
+        <Field label="Size"><NumInput value={eff[key]} min={8} max={zone === 'heading' ? 40 : zone === 'title' ? 48 : 36} unit="pt" onChange={v => set(key, v)} /></Field>
+      </Row>
+    }
     if (zone === 'heading') return (
       <div className="space-y-1">
         {eff.institution.map((line, i) => (
@@ -483,20 +576,12 @@ export function ElementSelector({
           onChange={(v) => set('address', v)} />
         <div className="border-t border-rule/50 pt-1" />
         <Row>
-          <Field label="Size">
-            <NumInput value={eff.institutionSizePt} min={8} max={40} unit="pt"
-              onChange={(v) => set('institutionSizePt', v)} />
-          </Field>
           <Field label="Font">
             <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
               onChange={(v) => set('font', v)} />
           </Field>
-          <Field label="">
+          <Field label="Color">
             <ColorInput value={eff.accentColor} onChange={(v) => set('accentColor', v)} />
-          </Field>
-          <Field label="Top">
-            <NumInput value={eff.contentTopMm} min={5} max={80} unit="mm"
-              onChange={(v) => set('contentTopMm', v)} />
           </Field>
         </Row>
       </div>
@@ -509,11 +594,11 @@ export function ElementSelector({
             <NumInput value={eff.logoWidthMm} min={20} max={120} unit="mm"
               onChange={(v) => set('logoWidthMm', v)} />
           </Field>
-          <Field label="Align">
+          {!brand.coverLines && <Field label="Align">
             <SelInput value={eff.logoAlign} options={['left','center','right']}
               labels={{ left: 'Left', center: 'Center', right: 'Right' }} width="w-20"
               onChange={(v) => set('logoAlign', v as BrandConfig['logoAlign'])} />
-          </Field>
+          </Field>}
           <Field label="Y">
             <NumInput value={eff.logoOffsetYMm} min={-40} max={40} unit="mm"
               onChange={(v) => set('logoOffsetYMm', v)} />
@@ -539,15 +624,11 @@ export function ElementSelector({
           </Field>
         </Row>
         <Row>
-          <Field label="Size">
-            <NumInput value={eff.titleSizePt} min={8} max={48} unit="pt"
-              onChange={(v) => set('titleSizePt', v)} />
-          </Field>
           <Field label="Font">
             <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
               onChange={(v) => set('font', v)} />
           </Field>
-          <Field label="">
+          <Field label="Color">
             <ColorInput value={eff.accentColor} onChange={(v) => set('accentColor', v)} />
           </Field>
         </Row>
@@ -559,10 +640,6 @@ export function ElementSelector({
         <TextInput value={eff.detailsHeading} placeholder="e.g. Submitted By :-"
           onChange={(v) => set('detailsHeading', v)} />
         <Row>
-          <Field label="Size">
-            <NumInput value={eff.detailsSizePt} min={8} max={36} unit="pt"
-              onChange={(v) => set('detailsSizePt', v)} />
-          </Field>
           <Field label="Font">
             <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
               onChange={(v) => set('font', v)} />
@@ -582,7 +659,7 @@ export function ElementSelector({
             <NumInput value={eff.borderInsetMm} min={2} max={40} unit="mm"
               onChange={(v) => set('borderInsetMm', v)} />
           </Field>
-          <Field label="">
+          <Field label="Color">
             <ColorInput value={eff.accentColor} onChange={(v) => set('accentColor', v)} />
           </Field>
           <Field label="Font">
@@ -599,7 +676,8 @@ export function ElementSelector({
   return (
     <div className="relative">
       {/* ── Toolbar: undo / redo / reset ── */}
-      <div className="mb-1.5 flex items-center overflow-hidden rounded border border-rule bg-sheet w-fit"
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+      <div className="flex items-center overflow-hidden rounded border border-rule bg-sheet w-fit"
         role="group" aria-label="Edit history">
         <button type="button" onClick={onUndo} disabled={!canUndo}
           className="flex h-6 items-center gap-1 px-2 text-[11px] font-medium text-pencil transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
@@ -630,15 +708,29 @@ export function ElementSelector({
         </button>
       </div>
 
-      <p className="sr-only">
-        Click a section to edit. Double-click text to edit inline.
-        Ctrl+Z to undo, Ctrl+Y to redo.
+      <div role="group" aria-label="Preview mode" className="ml-auto inline-flex items-center overflow-hidden rounded border border-rule bg-sheet">
+        {([['text', 'Edit text'], ['position', 'Position & size'], ['page', 'Page style']] as const).map(([mode, label]) => (
+          <button key={mode} type="button" aria-pressed={editorMode === mode}
+            className={`flex h-6 items-center px-2 text-[11px] font-medium transition-colors ${editorMode === mode ? 'bg-ink text-sheet' : 'text-pencil hover:bg-rule/25'}`}
+            onClick={() => {
+              drag.current = null
+              draggedRef.current = false
+              setPopover(null)
+              onModeChange(mode)
+            }}>{label}</button>
+        ))}
+      </div>
+      </div>
+      <p className="mb-2 text-xs text-pencil" aria-live="polite">
+        {editorMode === 'text' ? 'Click text to edit it.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color.' :
+          'Select a section to adjust its size. Drag movable elements or enter exact measurements.'}
       </p>
+      <div className="relative">
       <div
         ref={pageRef}
-        className="relative w-full cursor-pointer"
+        data-editor-mode={editorMode}
+        className="relative w-full"
         onClick={handlePreviewClick}
-        onDoubleClick={handlePreviewDoubleClick}
         onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -650,8 +742,9 @@ export function ElementSelector({
 
       {popover && (
         <div
+          key={`${popover.zone}-${popover.lineIndex}-${editorMode}`}
           ref={popoverRef}
-          className="absolute z-30 w-[min(320px,calc(100%-1rem))] rounded-md border border-rule bg-sheet/95 px-2.5 py-2 shadow-md backdrop-blur-sm text-[11px]"
+          className="absolute z-30 w-80 max-w-[calc(100%_-_1rem)] rounded-md border border-rule bg-sheet/95 px-2.5 py-2 shadow-md backdrop-blur-sm text-[11px]"
           style={{
             top: popover.topPx,
             left: popover.leftPx,
@@ -675,6 +768,7 @@ export function ElementSelector({
           {renderPopoverContent(popover.zone)}
         </div>
       )}
+      </div>
     </div>
   )
 }

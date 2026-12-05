@@ -230,3 +230,19 @@ select.field-input::-webkit-inner-spin-button {
   size: A4;
   margin: 0;
 }
+
+[data-editor-mode="position"] [data-line-index],
+[data-editor-mode="position"] [data-zone="seal"],
+[data-editor-mode="position"] [data-zone="heading"] {
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+[data-editor-mode="text"] [data-interactive] [data-zone] {
+  cursor: text;
+}
+[data-editor-mode="text"] [data-interactive] [data-zone="seal"],
+[data-editor-mode="page"] [data-interactive] [data-zone] {
+  cursor: default;
+  outline: none;
+}

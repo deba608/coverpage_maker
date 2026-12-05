@@ -33,6 +33,7 @@ export function ClassicSeal({
   fields,
   values,
   interactive,
+  positionHandles = interactive,
   editingKey,
   onCommitEdit,
   onCancelEdit,
@@ -172,7 +173,7 @@ export function ClassicSeal({
             title tab - the panel controls are identical. */}
         <div
           {...zoneProps('heading')}
-          {...(interactive
+          {...(positionHandles
             ? {
                 'data-nudge': 'content-top',
                 tabIndex: 0,
@@ -199,7 +200,7 @@ export function ClassicSeal({
               corner without disturbing flex alignment or printed geometry. */}
           <span
             className="cs-logo-wrap"
-            {...(interactive && brand.logo
+            {...(positionHandles && brand.logo
               ? {
                   'data-nudge': 'logo-move',
                   tabIndex: 0,
@@ -212,7 +213,7 @@ export function ClassicSeal({
             {brand.logo && (
               <img className="cs-logo" src={brand.logo} alt="" draggable={false} />
             )}
-            {interactive && brand.logo && (
+            {positionHandles && brand.logo && (
               <span
                 className="cs-resize-handle"
                 data-drag-handle="logo"
