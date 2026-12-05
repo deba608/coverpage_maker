@@ -445,7 +445,7 @@ export function ElementSelector({
 
   function renderPopoverContent(zone: ZoneId) {
     if (zone === 'heading') return (
-      <div className="space-y-2">
+      <div className="space-y-1">
         {eff.institution.map((line, i) => (
           <TextInput key={i} value={line} placeholder={`Line ${i + 1}`}
             onChange={(v) => {
@@ -468,7 +468,7 @@ export function ElementSelector({
         </div>
         <TextInput value={eff.address} placeholder="Address"
           onChange={(v) => set('address', v)} />
-        <div className="border-t border-rule/50 pt-2" />
+        <div className="border-t border-rule/50 pt-1" />
         <Row>
           <Field label="Size">
             <NumInput value={eff.institutionSizePt} min={8} max={40} unit="pt"
@@ -490,7 +490,7 @@ export function ElementSelector({
     )
 
     if (zone === 'seal') return (
-      <div className="space-y-2">
+      <div className="space-y-1">
         <Row>
           <Field label="Width">
             <NumInput value={eff.logoWidthMm} min={20} max={120} unit="mm"
@@ -514,7 +514,7 @@ export function ElementSelector({
     )
 
     if (zone === 'title') return (
-      <div className="space-y-2">
+      <div className="space-y-1">
         <Row>
           <Field label="Doc type">
             <TextInput value={eff.docType} placeholder="e.g. A Term Paper"
@@ -542,7 +542,7 @@ export function ElementSelector({
     )
 
     if (zone === 'details') return (
-      <div className="space-y-2">
+      <div className="space-y-1">
         <TextInput value={eff.detailsHeading} placeholder="e.g. Submitted By :-"
           onChange={(v) => set('detailsHeading', v)} />
         <Row>
@@ -559,7 +559,7 @@ export function ElementSelector({
     )
 
     if (zone === 'page') return (
-      <div className="space-y-2">
+      <div className="space-y-1">
         <Row>
           <Field label="Border">
             <SelInput value={eff.border} options={BORDER_OPTIONS} labels={BORDER_LABELS} width="w-28"
@@ -588,17 +588,19 @@ export function ElementSelector({
       {/* ── Toolbar: undo / redo / reset ── */}
       <div className="mb-1.5 flex items-center gap-1">
         <button type="button" onClick={onUndo} disabled={!canUndo}
-          className="rounded p-1 text-pencil enabled:hover:bg-rule/30 disabled:opacity-30"
+          className="flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] text-pencil enabled:hover:bg-rule/30 disabled:opacity-30"
           title="Undo (Ctrl+Z)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 0 1 3-6.36A9 9 0 0 1 21 13a9 9 0 0 1-9 9 9 9 0 0 1-6.36-2.64"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 0 1 3-6.36A9 9 0 0 1 21 13a9 9 0 0 1-9 9 9 9 0 0 1-6.36-2.64"/></svg>
+          Undo
         </button>
         <button type="button" onClick={onRedo} disabled={!canRedo}
-          className="rounded p-1 text-pencil enabled:hover:bg-rule/30 disabled:opacity-30"
+          className="flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] text-pencil enabled:hover:bg-rule/30 disabled:opacity-30"
           title="Redo (Ctrl+Y)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 7v6h-6"/><path d="M21 13a9 9 0 0 0-3-6.36A9 9 0 0 0 3 13a9 9 0 0 0 9 9 9 9 0 0 0 6.36-2.64"/></svg>
+          Redo
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 7v6h-6"/><path d="M21 13a9 9 0 0 0-3-6.36A9 9 0 0 0 3 13a9 9 0 0 0 9 9 9 9 0 0 0 6.36-2.64"/></svg>
         </button>
         <button type="button" onClick={() => onChange({})}
-          className="ml-auto rounded px-2 py-0.5 text-[10px] text-pencil hover:bg-rule/30"
+          className="ml-auto rounded px-1.5 py-0.5 text-[10px] text-pencil hover:bg-rule/30"
           title="Reset all to template defaults">
           Reset all
         </button>
@@ -625,20 +627,19 @@ export function ElementSelector({
       {popover && (
         <div
           ref={popoverRef}
-          className="absolute left-2 right-2 z-30 rounded-md border border-rule bg-sheet/95 px-3 py-2 shadow-md backdrop-blur-sm"
+          className="absolute left-2 right-2 z-30 rounded border border-rule bg-sheet/95 px-2 py-1.5 shadow-sm backdrop-blur-sm text-[11px]"
           style={{ top: popover.topPx }}
         >
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-pencil">
+          <div className="flex items-center gap-1.5 mb-1">
+            <span className="text-[9px] font-semibold uppercase tracking-widest text-pencil">
               {tabLabel(popover.zone)}
             </span>
             <button type="button" onClick={() => resetZone(popover.zone)}
-              className="text-[10px] text-pencil hover:text-ink"
-              title={`Reset ${tabLabel(popover.zone).toLowerCase()}`}>
+              className="text-[9px] text-pencil hover:text-ink">
               Reset
             </button>
             <button type="button" onClick={() => setPopover(null)}
-              className="ml-auto text-pencil hover:text-ink text-sm leading-none"
+              className="ml-auto text-pencil hover:text-ink text-xs leading-none"
               aria-label="Close">
               ×
             </button>
