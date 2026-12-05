@@ -31,6 +31,7 @@ function readFormat(node: HTMLElement): TextFormat {
   const css = getComputedStyle(node)
   const first = css.fontFamily.split(',')[0].replace(/['"]/g, '').trim()
   const pt = parseFloat(css.fontSize) * (css.fontSize.endsWith('pt') ? 1 : 0.75)
+  const lsEm = parseFloat(css.letterSpacing) / parseFloat(css.fontSize)
   return {
     typeface: first === 'Tinos' ? 'Times New Roman' : textFonts.find(font => font === first),
     sizePt: Number.isFinite(pt) ? Math.round(pt * 10) / 10 : undefined,
@@ -40,6 +41,9 @@ function readFormat(node: HTMLElement): TextFormat {
     align: (css.textAlign === 'start' ? 'left' : css.textAlign) as TextFormat['align'],
     color: hex(css.color),
     highlight: hex(getComputedStyle(node.querySelector(':scope > [data-highlight]') ?? node).backgroundColor),
+    textTransform: (css.textTransform === 'none' ? undefined : css.textTransform) as TextFormat['textTransform'],
+    letterSpacingEm: Number.isFinite(lsEm) ? Math.round(lsEm * 100) / 100 : undefined,
+    lineHeight: css.lineHeight === 'normal' ? undefined : Math.round((parseFloat(css.lineHeight) / parseFloat(css.fontSize)) * 100) / 100,
   }
 }
 
@@ -93,13 +97,39 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
     const trigger = paletteOpen === 'color' ? colorButton : highlightButton
         trigger.current?.focus()
   }
+  const [spacingOpen, setSpacingOpen] = useState(false)
+  const spacingButton = useRef<HTMLButtonElement>(null)
+  const spacingPanel = useRef<HTMLDivElement>(null)
+  const spacingId = useId()
+  useEffect(() => {
+    if (!spacingOpen) return
+    function dismiss(event: Event) {
+      const node = event.target as Node
+      if (!spacingPanel.current?.contains(node) && !spacingButton.current?.contains(node)) setSpacingOpen(false)
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') { setSpacingOpen(false); spacingButton.current?.focus() }
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [spacingOpen])
+  const textCase = common('textTransform')
+  const nextCase: TextFormat['textTransform'] = textCase === 'uppercase' ? 'lowercase' : textCase === 'lowercase' ? 'capitalize' : textCase === 'capitalize' ? 'none' : 'uppercase'
+  const caseLabel = textCase === 'uppercase' ? 'AA' : textCase === 'lowercase' ? 'aa' : textCase === 'capitalize' ? 'Aa' : 'Ab'
+
   const button = 'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded hover:bg-rule/35 focus-visible:outline-2 aria-pressed:bg-ink aria-pressed:text-sheet'
   const divider = <span aria-hidden className="h-4 w-px shrink-0 bg-rule" />
   return <div className="relative mb-2 min-w-0">
-    <div className="flex min-w-0 items-center gap-0 rounded-md border border-rule bg-sheet p-0.5 text-xs">
+    <div className="flex min-w-0 flex-wrap items-center gap-y-0.5 rounded-md border border-rule bg-sheet p-0.5 text-xs">
       <fieldset disabled={!formats.length} aria-label="Text formatting"
         className="flex min-w-0 flex-1 flex-nowrap items-center overflow-x-auto disabled:opacity-55">
-      <select aria-label="Font family" title="Font family" className="h-7 w-24 shrink-0 rounded border border-rule px-1"
+      <select aria-label="Font family" title="Font family" className="h-7 w-24 shrink-0 rounded border border-rule/60 bg-paper/50 px-1 !outline-none focus:border-ink/80"
         value={common('typeface') ?? ''} onChange={e => onFormat({ typeface: e.target.value as TextFormat['typeface'] })}>
         <option value="" disabled>Font</option>
         {textFonts.map(font => <option key={font}>{font}</option>)}
@@ -108,7 +138,7 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
         onClick={() => onFormat({ sizePt: Math.max(4, (size ?? 12) - 1) })}>−</button>
       <input key={JSON.stringify([selected, size])} type="number" aria-label="Selected text size" title="Font size in points"
         min={4} max={72} step="0.1" placeholder="pt" defaultValue={size ?? ''}
-        className="h-7 w-8 shrink-0 rounded border border-rule text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        className="h-7 w-8 shrink-0 rounded border border-rule/60 bg-paper/50 text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
         onBlur={e => {
           const n = e.target.valueAsNumber
@@ -122,6 +152,11 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
         <button type="button" key={key} aria-label={key} title={['Bold', 'Italic', 'Underline'][i]}
           aria-pressed={common(key) ?? 'mixed'} className={button + ' text-sm ' + ['font-bold', 'italic', 'underline'][i]}
           onClick={() => onFormat({ [key]: !common(key) })}>{['B', 'I', 'U'][i]}</button>)}
+      {divider}
+      <button type="button" aria-label={`Text case: ${caseLabel}`} title={`Text case (${textCase ?? 'none'} → ${nextCase})`}
+        className={button + ' text-[10px] font-semibold'} onClick={() => onFormat({ textTransform: nextCase })}>
+        {caseLabel}
+      </button>
       {divider}
       <button ref={colorButton} type="button" aria-label="Text color" title="Text color" className={button}
         aria-expanded={paletteOpen === 'color'} aria-controls={paletteId} onClick={() => setPaletteOpen(paletteOpen === 'color' ? null : 'color')}>
@@ -146,6 +181,17 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
           </svg>
         </button>
       })}
+      {divider}
+      <button ref={spacingButton} type="button" aria-label="Spacing" title="Letter &amp; line spacing"
+        aria-expanded={spacingOpen} aria-controls={spacingId}
+        className={button} onClick={() => setSpacingOpen(!spacingOpen)}>
+        <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <text x="12" y="10" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor" stroke="none">T</text>
+          <path d="M4 20h16" />
+          <path d="M7 17l-3 3 3 3" />
+          <path d="M17 17l3 3-3 3" />
+        </svg>
+      </button>
     </fieldset>
       {divider}
       <button type="button" aria-label="Rulers" title={rulers ? "Hide page rulers" : "Show page rulers"} aria-pressed={rulers} className={button}
@@ -156,6 +202,29 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
         </svg>
       </button>
     </div>
+    {spacingOpen && formats.length > 0 && <div id={spacingId} ref={spacingPanel}
+      className="absolute right-6 top-full z-40 mt-1 w-56 rounded-md border border-rule bg-sheet p-2 text-xs shadow-md">
+      <div className="mb-2 flex items-center justify-between">
+        <label className="flex items-center gap-2">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Letter</span>
+          <input type="range" min={-0.1} max={0.5} step={0.01}
+            value={common('letterSpacingEm') ?? 0}
+            onChange={e => onFormat({ letterSpacingEm: Number(e.target.value) })}
+            className="h-1 w-20 accent-ink" />
+          <span className="w-10 tabular-nums text-pencil">{(common('letterSpacingEm') ?? 0).toFixed(2)}em</span>
+        </label>
+      </div>
+      <div className="flex items-center justify-between">
+        <label className="flex items-center gap-2">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Line</span>
+          <input type="range" min={0.8} max={3} step={0.05}
+            value={common('lineHeight') ?? 1.25}
+            onChange={e => onFormat({ lineHeight: Number(e.target.value) })}
+            className="h-1 w-20 accent-ink" />
+          <span className="w-10 tabular-nums text-pencil">{(common('lineHeight') ?? 1.25).toFixed(2)}</span>
+        </label>
+      </div>
+    </div>}
     {paletteOpen && formats.length > 0 && <div id={paletteId} role="group" aria-label={paletteOpen === 'color' ? 'Text color options' : 'Highlight options'} ref={palette}
       className="absolute right-0 top-full z-40 mt-1 w-52 max-w-full rounded-md border border-rule bg-sheet p-1 text-xs shadow-md">
       {paletteOpen === 'highlight' && <button type="button" className="flex w-full items-center gap-1.5 rounded px-1 py-0.5 hover:bg-rule/30" onClick={() => highlight('transparent')}>

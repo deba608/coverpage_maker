@@ -47,6 +47,9 @@ export interface TextFormat {
   italic?: boolean
   underline?: boolean
   align?: 'left' | 'center' | 'right' | 'justify'
+  textTransform?: 'uppercase' | 'lowercase' | 'capitalize' | 'none'
+  letterSpacingEm?: number
+  lineHeight?: number
 }
 
 export interface CoverLine extends TextFormat {
