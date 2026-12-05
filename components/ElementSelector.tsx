@@ -567,20 +567,31 @@ export function ElementSelector({
       {popover && (
         <div
           ref={popoverRef}
-          className="mt-2 w-full rounded-lg border border-rule bg-sheet p-3 shadow-lg"
+          className="absolute left-0 right-0 z-30 rounded-lg border border-rule bg-sheet p-3 shadow-lg"
+          style={{ top: popover.topPx }}
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-pencil">
               {tabLabel(popover.zone)}
             </span>
-            <button
-              type="button"
-              onClick={() => setPopover(null)}
-              className="text-pencil hover:text-ink text-xs leading-none px-1"
-              aria-label="Close"
-            >
-              x
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onChange({})}
+                className="text-[10px] text-pencil hover:text-ink"
+                title="Reset all customizations to template defaults"
+              >
+                Reset all
+              </button>
+              <button
+                type="button"
+                onClick={() => setPopover(null)}
+                className="text-pencil hover:text-ink text-xs leading-none px-1"
+                aria-label="Close"
+              >
+                x
+              </button>
+            </div>
           </div>
           {renderPopoverContent(popover.zone)}
         </div>
