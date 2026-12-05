@@ -138,6 +138,14 @@ export async function buildHtml(
       })),
     )
   }
+  if (brand.attachments?.length) {
+    brand.attachments = await Promise.all(
+      brand.attachments.map(async (attachment) => ({
+        ...attachment,
+        src: (await inlineLogo(attachment.src)) ?? attachment.src,
+      })),
+    )
+  }
   // Several value sets → several .cs-page roots in one document. Each root is
   // exactly 297mm tall, so Chromium paginates them 1:1 onto A4 pages - the
   // "whole class in one PDF" path costs one render, not N.

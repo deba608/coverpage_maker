@@ -1,5 +1,16 @@
-import { useLayoutEffect, useState, type RefObject } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { textFonts, type TextFormat } from '@/lib/templates/types'
+
+const swatches = [
+  '000000 434343 666666 999999 b7b7b7 cccccc d9d9d9 efefef f3f3f3 ffffff',
+  '980000 ff0000 ff9900 ffff00 00ff00 00ffff 4a86e8 0000ff 9900ff ff00ff',
+  'e6b8af f4cccc fce5cd fff2cc d9ead3 d0e0e3 c9daf8 cfe2f3 d9d2e9 ead1dc',
+  'dd7e6b ea9999 f9cb9c ffe599 b6d7a8 a2c4c9 a4c2f4 9fc5e8 b4a7d6 d5a6bd',
+  'cc4125 e06666 f6b26b ffd966 93c47d 76a5af 6d9eeb 6fa8dc 8e7cc3 c27ba0',
+  'a61c00 cc0000 e69138 f1c232 6aa84f 45818e 3c78d8 3d85c6 674ea7 a64d79',
+  '85200c 990000 b45f06 bf9000 38761d 134f5c 1155cc 0b5394 351c75 741b47',
+  '5b0f00 660000 783f04 7f6000 274e13 0c343d 1c4587 073763 20124d 4c1130',
+].flatMap(row => row.split(' ').map(hex => '#' + hex))
 
 type Props = {
   page: RefObject<HTMLDivElement | null>
@@ -43,46 +54,120 @@ export function TextToolbar({ page, selected, revision, onFormat }: Props) {
   const common = <K extends keyof TextFormat>(key: K) =>
     formats.every(f => f[key] === formats[0]?.[key]) ? formats[0]?.[key] : undefined
   const size = common('sizePt')
-  const button = 'h-7 min-w-7 rounded px-1.5 hover:bg-rule/30 aria-pressed:bg-ink aria-pressed:text-sheet'
-  return <fieldset disabled={!formats.length} aria-label="Text formatting"
-    className="mb-2 flex min-w-0 flex-wrap items-center gap-1 rounded-md border border-rule bg-sheet p-1 text-xs disabled:opacity-55">
-    <select aria-label="Font family" className="h-7 max-w-32 rounded border border-rule px-1"
-      value={common('typeface') ?? ''} onChange={e => onFormat({ typeface: e.target.value as TextFormat['typeface'] })}>
-      <option value="" disabled>Font</option>
-      {textFonts.map(font => <option key={font}>{font}</option>)}
-    </select>
-    <button type="button" className={button} aria-label="Decrease font size" disabled={size === undefined || size <= 4}
-      onClick={() => onFormat({ sizePt: Math.max(4, (size ?? 12) - 1) })}>−</button>
-    <input key={JSON.stringify([selected, size])} type="number" aria-label="Selected text size" title="Font size in points"
-      min={4} max={72} step="0.1" placeholder="pt" defaultValue={size ?? ''}
-      className="h-7 w-14 rounded border border-rule px-1 text-center"
-      onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
-      onBlur={e => {
-        const n = e.target.valueAsNumber
-        if (n >= 4 && n <= 72 && n !== size) onFormat({ sizePt: n })
-        else e.target.value = size?.toString() ?? ''
-      }} />
-    <button type="button" className={button} aria-label="Increase font size" disabled={size === undefined || size >= 72}
-      onClick={() => onFormat({ sizePt: Math.min(72, (size ?? 12) + 1) })}>+</button>
-    {(['bold', 'italic', 'underline'] as const).map((key, i) =>
-      <button type="button" key={key} aria-label={key} title={key}
-        aria-pressed={common(key) ?? 'mixed'} className={button + ' ' + ['font-bold', 'italic', 'underline'][i]}
-        onClick={() => onFormat({ [key]: !common(key) })}>{['B', 'I', 'U'][i]}</button>)}
-    {(['color', 'highlight'] as const).map(key => {
-      const label = key === 'color' ? 'Text color' : 'Highlight color'
-      const value = common(key) ?? (key === 'color' ? '#000000' : '#fff176')
-      return <div key={key} className="flex items-center rounded border border-rule">
-        <button type="button" className={button} aria-label={'Apply ' + label.toLowerCase()} title={'Apply ' + label.toLowerCase()}
-          onClick={() => onFormat({ [key]: value })}><span style={key === 'color' ? { borderBottom: '3px solid ' + value } : { background: value, color: '#171717' }}>{key === 'color' ? 'A' : 'ab'}</span></button>
-        <input type="color" aria-label={label} title={label} value={value} className="mr-1 h-5 w-5 cursor-pointer"
-          onChange={e => onFormat({ [key]: e.target.value })} />
+  const [paletteOpen, setPaletteOpen] = useState<'highlight' | 'color' | null>(null)
+  const colorButton = useRef<HTMLButtonElement>(null)
+  const highlightButton = useRef<HTMLButtonElement>(null)
+  const palette = useRef<HTMLDivElement>(null)
+  const paletteId = useId()
+  useEffect(() => {
+    if (!paletteOpen) return
+    palette.current?.querySelector('button')?.focus({ preventScroll: true })
+    function dismiss(event: Event) {
+      const node = event.target as Node
+      if (!palette.current?.contains(node) && !colorButton.current?.contains(node) && !highlightButton.current?.contains(node)) setPaletteOpen(null)
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setPaletteOpen(null)
+        const trigger = paletteOpen === 'color' ? colorButton : highlightButton
+        trigger.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [paletteOpen])
+  const picker = typeof window === 'undefined' ? undefined :
+    (window as Window & { EyeDropper?: new () => { open(): Promise<{ sRGBHex: string }> } }).EyeDropper
+  function highlight(value: string) {
+    if (!paletteOpen) return
+    onFormat({ [paletteOpen]: value })
+    setPaletteOpen(null)
+    const trigger = paletteOpen === 'color' ? colorButton : highlightButton
+        trigger.current?.focus()
+  }
+  const button = 'inline-flex size-7 shrink-0 items-center justify-center rounded hover:bg-rule/35 focus-visible:outline-2 aria-pressed:bg-ink aria-pressed:text-sheet'
+  const divider = <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-rule" />
+  return <div className="relative mb-2 min-w-0">
+    <fieldset disabled={!formats.length} aria-label="Text formatting"
+      className="flex min-w-0 flex-nowrap items-center gap-0.5 overflow-x-auto rounded-md border border-rule bg-sheet p-1 text-xs disabled:opacity-55">
+      <select aria-label="Font family" title="Font family" className="h-7 w-28 shrink-0 rounded border border-rule px-1"
+        value={common('typeface') ?? ''} onChange={e => onFormat({ typeface: e.target.value as TextFormat['typeface'] })}>
+        <option value="" disabled>Font</option>
+        {textFonts.map(font => <option key={font}>{font}</option>)}
+      </select>
+      <button type="button" className={button} title="Decrease font size" aria-label="Decrease font size" disabled={size === undefined || size <= 4}
+        onClick={() => onFormat({ sizePt: Math.max(4, (size ?? 12) - 1) })}>−</button>
+      <input key={JSON.stringify([selected, size])} type="number" aria-label="Selected text size" title="Font size in points"
+        min={4} max={72} step="0.1" placeholder="pt" defaultValue={size ?? ''}
+        className="h-7 w-10 shrink-0 rounded border border-rule text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
+        onBlur={e => {
+          const n = e.target.valueAsNumber
+          if (n >= 4 && n <= 72 && n !== size) onFormat({ sizePt: n })
+          else e.target.value = size?.toString() ?? ''
+        }} />
+      <button type="button" className={button} title="Increase font size" aria-label="Increase font size" disabled={size === undefined || size >= 72}
+        onClick={() => onFormat({ sizePt: Math.min(72, (size ?? 12) + 1) })}>+</button>
+      {divider}
+      {(['bold', 'italic', 'underline'] as const).map((key, i) =>
+        <button type="button" key={key} aria-label={key} title={['Bold', 'Italic', 'Underline'][i]}
+          aria-pressed={common(key) ?? 'mixed'} className={button + ' text-sm ' + ['font-bold', 'italic', 'underline'][i]}
+          onClick={() => onFormat({ [key]: !common(key) })}>{['B', 'I', 'U'][i]}</button>)}
+      {divider}
+      <button ref={colorButton} type="button" aria-label="Text color" title="Text color" className={button}
+        aria-expanded={paletteOpen === 'color'} aria-controls={paletteId} onClick={() => setPaletteOpen(paletteOpen === 'color' ? null : 'color')}>
+        <span aria-hidden className="border-b-[3px] font-semibold leading-tight" style={{ borderColor: common('color') ?? '#000000' }}>A</span>
+      </button>
+      <button ref={highlightButton} type="button" aria-label="Highlight" title="Highlight color" aria-expanded={paletteOpen === 'highlight'}
+        aria-controls={paletteId} className={button} onClick={() => setPaletteOpen(paletteOpen === 'highlight' ? null : 'highlight')}>
+        <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round">
+          <path d="m14 3 6 5-7 8-5-4zM8 12l-2 4 3 2 4-2M6 16l-3 3h5l1-1" />
+          <path d="M3 22h17" stroke={common('highlight') ?? '#9ca3af'} strokeWidth="3" />
+        </svg>
+      </button>
+      {divider}
+      {(['left', 'center', 'right', 'justify'] as const).map(align => {
+        const label = align === 'justify' ? 'Justify' : 'Align ' + align
+        const start = align === 'center' ? 6 : align === 'right' ? 9 : 3
+        const end = align === 'justify' ? 21 : start + 12
+        return <button key={align} type="button" aria-label={label} title={label}
+          aria-pressed={common('align') === align} className={button} onClick={() => onFormat({ align })}>
+          <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d={`M3 4h18 M${start} 9H${end} M3 14h18 M${start} 19H${end}`} />
+          </svg>
+        </button>
+      })}
+    </fieldset>
+    {paletteOpen && formats.length > 0 && <div id={paletteId} role="group" aria-label={paletteOpen === 'color' ? 'Text color options' : 'Highlight options'} ref={palette}
+      className="absolute right-0 top-full z-40 mt-1 w-72 max-w-full rounded-md border border-rule bg-sheet p-2 text-xs shadow-md">
+      {paletteOpen === 'highlight' && <button type="button" className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-rule/30" onClick={() => highlight('transparent')}>
+        <span aria-hidden>⊘</span> None
+      </button>}
+      <div className="my-1 grid grid-cols-10 gap-0.5 border-b border-rule pb-2">
+        {swatches.map(color =>
+          <button key={color} type="button" title={color.toUpperCase()} aria-label={color.toUpperCase()} aria-pressed={common(paletteOpen) === color}
+            className="aspect-square rounded-full border border-black/15 hover:ring-2 focus-visible:ring-2 aria-pressed:ring-2 ring-inset ring-ink"
+            style={{ backgroundColor: color }} onClick={() => highlight(color)} />)}
       </div>
-    })}
-    <button type="button" className={button} onClick={() => onFormat({ highlight: 'transparent' })}>Clear highlight</button>
-    <select className="h-7 rounded border border-rule px-1" aria-label="Text alignment" value={common('align') || ''}
-      onChange={e => onFormat({ align: e.target.value as TextFormat['align'] })}>
-      <option value="" disabled>Alignment</option>
-      {(['left', 'center', 'right', 'justify'] as const).map(a => <option value={a} key={a}>{a === 'justify' ? 'Justify' : 'Align ' + a}</option>)}
-    </select>
-  </fieldset>
+      <label className="flex cursor-pointer items-center justify-between px-2 py-1">Custom color
+        <input type="color" aria-label={paletteOpen === 'color' ? 'Custom text color' : 'Highlight color'} value={common(paletteOpen) ?? (paletteOpen === 'color' ? '#000000' : '#fff176')}
+          className="h-6 w-8" onChange={e => onFormat({ [paletteOpen]: e.target.value })} />
+      </label>
+      {picker && <button type="button" title="Pick a color from the screen" aria-label="Eyedropper"
+        className={button} onClick={async () => {
+          try { highlight((await new picker().open()).sRGBHex) }
+          catch { /* Cancelling the eyedropper keeps the current color. */ }
+        }}>
+        <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="m14 6 4 4m-3-3 4-4a2 2 0 0 1 3 3l-4 4M14 8 4 18l-1 3 3-1L16 10" />
+        </svg>
+      </button>}
+    </div>}
+  </div>
 }

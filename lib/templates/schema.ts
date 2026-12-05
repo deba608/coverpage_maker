@@ -88,6 +88,10 @@ export const coverRuleSchema = z.object({
   heightMm: z.number().positive().max(20),
 })
 
+export const pageAttachmentSchema = coverImageSchema.extend({
+  id: z.string().min(1).max(60),
+})
+
 export const brandConfigSchema = z.object({
   textElements: z.record(z.string(), z.object({
     ...textFormat,
@@ -124,6 +128,7 @@ export const brandConfigSchema = z.object({
   coverLines: z.array(coverLineSchema).min(1).max(80).optional(),
   coverImages: z.array(coverImageSchema).max(12).optional(),
   coverRules: z.array(coverRuleSchema).max(12).optional(),
+  attachments: z.array(pageAttachmentSchema).max(20).optional(),
 })
 
 export const layoutIdSchema = z.enum([
