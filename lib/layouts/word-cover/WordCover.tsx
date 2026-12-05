@@ -20,12 +20,19 @@ const COVER_FONT_STACKS: Record<'times' | 'palatino', string> = {
 /** Matches `{fieldKey}` and `^{superscript text}` in measured cover copy. */
 const TOKEN_RE = /\{([A-Za-z0-9_-]+)\}|\^\{([^}]*)\}/g
 
-const BORDER_CLASS: Record<string, 'thin-thick-thin' | 'twisted' | 'double' | 'single' | 'none'> = {
+const BORDER_CLASS: Record<
+  string,
+  'thin-thick-thin' | 'twisted' | 'double' | 'single' | 'dashed' | 'dotted' | 'thick-thin' | 'corner-accent' | 'none'
+> = {
   'word-triple': 'thin-thick-thin',
   twisted: 'twisted',
   triple: 'thin-thick-thin',
   double: 'double',
   single: 'single',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  'thick-thin': 'thick-thin',
+  'corner-accent': 'corner-accent',
   none: 'none',
 }
 
@@ -169,6 +176,8 @@ export function WordCover({
           '--wc-accent': brand.accentColor ?? '#000',
           '--wc-border': brand.borderColor ?? brand.accentColor ?? '#000',
           '--wc-inset': `${brand.borderInsetMm ?? 8.47}mm`,
+          '--wc-border-width': brand.borderWidthMm ? `${brand.borderWidthMm}mm` : undefined,
+          '--wc-border-radius': brand.borderRadiusMm !== undefined ? `${brand.borderRadiusMm}mm` : undefined,
         } as React.CSSProperties
       }
     >

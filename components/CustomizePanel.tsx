@@ -19,6 +19,10 @@ const BORDER_LABELS: Record<BrandConfig['border'], string> = {
   triple: 'Triple line',
   'word-triple': 'Word triple line',
   twisted: 'Word twisted line',
+  'thick-thin': 'Thick & thin',
+  'corner-accent': 'Corner brackets',
+  dashed: 'Dashed',
+  dotted: 'Dotted',
   none: 'No border',
 }
 

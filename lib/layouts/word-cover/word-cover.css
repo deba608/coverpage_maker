@@ -44,60 +44,103 @@
   position: absolute;
   display: none;
   border: 0 solid var(--wc-border, #000);
+  border-radius: var(--wc-border-radius, 0mm);
 }
 
 /* thinThickThinSmallGap - 3 visible lines */
 .wc-page[data-border='thin-thick-thin'] .wc-b-1 {
   display: block;
   inset: var(--wc-inset, 8.47mm);
-  border-width: 0.25mm;
+  border-width: calc(var(--wc-border-width, 1.06mm) * 0.24);
 }
 .wc-page[data-border='thin-thick-thin'] .wc-b-2 {
   display: block;
   inset: calc(var(--wc-inset, 8.47mm) + 0.5mm);
-  border-width: 1.06mm;
+  border-width: var(--wc-border-width, 1.06mm);
 }
 .wc-page[data-border='thin-thick-thin'] .wc-b-3 {
   display: block;
   inset: calc(var(--wc-inset, 8.47mm) + 1.82mm);
-  border-width: 0.25mm;
+  border-width: calc(var(--wc-border-width, 1.06mm) * 0.24);
 }
 
 /* twistedLines1 - two hairlines around a wide navy band */
 .wc-page[data-border='twisted'] .wc-b-1 {
   display: block;
   inset: var(--wc-inset, 8.47mm);
-  border-width: 0.24mm;
+  border-width: calc(var(--wc-border-width, 1.62mm) * 0.15);
   border-color: #000;
 }
 .wc-page[data-border='twisted'] .wc-b-2 {
   display: block;
   inset: calc(var(--wc-inset, 8.47mm) + 1.11mm);
-  border-width: 1.62mm;
+  border-width: var(--wc-border-width, 1.62mm);
   border-color: var(--wc-border, #000080);
 }
 .wc-page[data-border='twisted'] .wc-b-3 {
   display: block;
   inset: calc(var(--wc-inset, 8.47mm) + 3.87mm);
-  border-width: 0.24mm;
+  border-width: calc(var(--wc-border-width, 1.62mm) * 0.15);
   border-color: #000;
 }
 
-/* Classic double / single, offered by the customisation panel. */
+/* Classic double / single / dashed / dotted / thick-thin / corner-accent */
 .wc-page[data-border='double'] .wc-b-1 {
   display: block;
   inset: var(--wc-inset, 8.47mm);
-  border-width: 0.7mm;
+  border-width: var(--wc-border-width, 0.7mm);
 }
 .wc-page[data-border='double'] .wc-b-2 {
   display: block;
   inset: calc(var(--wc-inset, 8.47mm) + 2.2mm);
-  border-width: 0.25mm;
+  border-width: calc(var(--wc-border-width, 0.7mm) * 0.36);
 }
 .wc-page[data-border='single'] .wc-b-1 {
   display: block;
   inset: var(--wc-inset, 8.47mm);
-  border-width: 0.5mm;
+  border-width: var(--wc-border-width, 0.5mm);
+}
+.wc-page[data-border='dashed'] .wc-b-1 {
+  display: block;
+  inset: var(--wc-inset, 8.47mm);
+  border-width: var(--wc-border-width, 0.8mm);
+  border-style: dashed;
+}
+.wc-page[data-border='dotted'] .wc-b-1 {
+  display: block;
+  inset: var(--wc-inset, 8.47mm);
+  border-width: var(--wc-border-width, 0.8mm);
+  border-style: dotted;
+}
+.wc-page[data-border='thick-thin'] .wc-b-1 {
+  display: block;
+  inset: var(--wc-inset, 8.47mm);
+  border-width: var(--wc-border-width, 1.6mm);
+}
+.wc-page[data-border='thick-thin'] .wc-b-2 {
+  display: block;
+  inset: calc(var(--wc-inset, 8.47mm) + 1.2mm);
+  border-width: calc(var(--wc-border-width, 1.6mm) * 0.25);
+}
+.wc-page[data-border='corner-accent'] .wc-b-1 {
+  display: block;
+  inset: var(--wc-inset, 8.47mm);
+  border-width: calc(var(--wc-border-width, 1.2mm) * 0.35);
+}
+.wc-page[data-border='corner-accent'] .wc-b-2 {
+  display: block;
+  inset: calc(var(--wc-inset, 8.47mm) - 1.2mm);
+  --c: var(--wc-border, #000);
+  --t: var(--wc-border-width, 1.2mm);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) 10mm no-repeat;
 }
 
 /* ── Measured text lines ── */

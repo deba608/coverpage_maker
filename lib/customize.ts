@@ -33,6 +33,9 @@ export interface BrandOverrides {
   /** Photos inserted by the user, keyed by template. */
   attachmentsByTemplate?: Record<string, PageAttachment[]>
   border?: BrandConfig['border']
+  borderColor?: string
+  borderWidthMm?: number
+  borderRadiusMm?: number
   font?: BrandConfig['font']
   accentColor?: string
   logoWidthMm?: number
@@ -65,6 +68,9 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
   if (!hasOverrides(o)) return meta
   const brand: BrandConfig = { ...meta.brand }
   if (o!.border) brand.border = o!.border
+  if (o!.borderColor) brand.borderColor = o!.borderColor
+  if (o!.borderWidthMm !== undefined) brand.borderWidthMm = o!.borderWidthMm
+  if (o!.borderRadiusMm !== undefined) brand.borderRadiusMm = o!.borderRadiusMm
   if (o!.font) {
     brand.font = o!.font
     brand.coverLines = brand.coverLines?.map(line => ({ ...line, font: undefined }))
