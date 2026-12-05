@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import { Agentation } from "agentation";
 import { Navbar } from "@/components/Navbar";
 import "./globals.css";
 
@@ -27,6 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <Navbar />
         <main className="flex-1">{children}</main>
+        {(process.env.NODE_ENV === "development" ||
+          process.env.NEXT_PUBLIC_AGENTATION === "true") && <Agentation />}
       </body>
     </html>
   );
