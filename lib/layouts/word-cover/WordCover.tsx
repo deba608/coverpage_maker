@@ -223,10 +223,36 @@ export function WordCover({
             key={`img-${i}`}
             className="wc-img"
             style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
-            {...(isLogo ? zoneProps('seal') : {})}
+            {...(isLogo
+              ? {
+                  ...zoneProps('seal'),
+                  ...(interactive
+                    ? {
+                        'data-nudge': 'logo-move',
+                        tabIndex: 0,
+                        role: 'group',
+                        'aria-label':
+                          'Move the logo. Use the arrow keys; hold Shift for larger steps.',
+                      }
+                    : {}),
+                }
+              : {})}
           >
             <img src={src} alt="" draggable={false} />
-            {interactive && isLogo && <span className="wc-resize" data-drag-handle="logo" />}
+            {interactive && isLogo && (
+              <span
+                className="wc-resize"
+                data-drag-handle="logo"
+                tabIndex={0}
+                role="slider"
+                aria-label="Logo width"
+                aria-valuemin={20}
+                aria-valuemax={120}
+                aria-valuenow={brand.logoWidthMm ?? 55}
+                aria-valuetext={`${brand.logoWidthMm ?? 55} millimetres`}
+                title="Drag to resize, or focus and use the arrow keys"
+              />
+            )}
           </div>
         )
       })}

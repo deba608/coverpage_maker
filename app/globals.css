@@ -12,7 +12,7 @@
  *   sheet   #FFFFFF  cards and the A4 page itself
  *   rule    #C9D6E8  ruled lines, borders - faded ballpoint blue
  *   margin  #D6453D  the red margin line; accent, required marks
- *   pencil  #4A5165  body text - graphite
+ *   pencil  #3F4556  body text - graphite (dark enough for AA at 80% opacity)
  */
 :root {
   --ink: #1c2b6b;
