@@ -260,6 +260,65 @@ export function ElementSelector({
 
   const [boxMode, setBoxMode] = useState(false)
   const [rulers, setRulers] = useState(false)
+  type Guide = { id: number; axis: 'x' | 'y'; mm: number }
+  const [guides, setGuides] = useState<Guide[]>([])
+  const [cursorMm, setCursorMm] = useState<{ x: number; y: number } | null>(null)
+  const [draggingGuideId, setDraggingGuideId] = useState<number | null>(null)
+  const guideIdRef = useRef(1)
+
+  function clientToPageMm(clientX: number, clientY: number) {
+    const rect = pageRef.current?.getBoundingClientRect()
+    if (!rect || rect.width === 0 || rect.height === 0) return null
+    return {
+      x: ((clientX - rect.left) / rect.width) * A4_MM.width,
+      y: ((clientY - rect.top) / rect.height) * A4_MM.height,
+    }
+  }
+
+  function startGuideCreate(axis: 'x' | 'y', clientX: number, clientY: number) {
+    const pt = clientToPageMm(clientX, clientY)
+    const id = guideIdRef.current++
+    const initial = axis === 'x' ? Math.max(0, Math.min(A4_MM.width, pt?.x ?? 0)) : Math.max(0, Math.min(A4_MM.height, pt?.y ?? 0))
+    setGuides((prev) => [...prev, { id, axis, mm: Number(initial.toFixed(1)) }])
+    setDraggingGuideId(id)
+  }
+
+  useEffect(() => {
+    if (draggingGuideId === null) return
+    function onMove(e: PointerEvent) {
+      const pt = clientToPageMm(e.clientX, e.clientY)
+      if (!pt) return
+      setCursorMm({
+        x: Math.max(0, Math.min(A4_MM.width, pt.x)),
+        y: Math.max(0, Math.min(A4_MM.height, pt.y)),
+      })
+      setGuides((prev) =>
+        prev.map((g) => {
+          if (g.id !== draggingGuideId) return g
+          const raw = g.axis === 'x' ? pt.x : pt.y
+          return { ...g, mm: Number(raw.toFixed(1)) }
+        }),
+      )
+    }
+    function onUp() {
+      setGuides((prev) =>
+        prev.filter((g) => {
+          if (g.id !== draggingGuideId) return true
+          const limit = g.axis === 'x' ? A4_MM.width : A4_MM.height
+          return g.mm >= 1 && g.mm <= limit - 1
+        }),
+      )
+      setDraggingGuideId(null)
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+  }, [draggingGuideId])
   const [selection, setSelection] = useState<string[]>([])
   const [textTargets, setTextTargets] = useState<string[]>([])
   const formatTargets = editorMode === 'text' ? textTargets : selection
@@ -1439,7 +1498,20 @@ export function ElementSelector({
       </p>
       </div>
       <div className="relative w-full lg:col-start-1 lg:row-start-2">
-      <div className={`relative ${rulers && editorMode !== 'page' ? 'pl-5 pt-5' : ''}`}>
+      <div
+        className={`relative ${rulers && editorMode !== 'page' ? 'pl-5 pt-5' : ''}`}
+        onPointerMove={(e) => {
+          if (!rulers || editorMode === 'page') return
+          const pt = clientToPageMm(e.clientX, e.clientY)
+          if (!pt) return
+          if (pt.x >= 0 && pt.x <= A4_MM.width && pt.y >= 0 && pt.y <= A4_MM.height) {
+            setCursorMm({ x: pt.x, y: pt.y })
+          } else {
+            setCursorMm(null)
+          }
+        }}
+        onPointerLeave={() => { if (draggingGuideId === null) setCursorMm(null) }}
+      >
       <div
         ref={pageRef}
         data-editor-mode={editorMode}
@@ -1461,7 +1533,17 @@ export function ElementSelector({
             width: Math.abs(box.start.x - box.end.x), height: Math.abs(box.start.y - box.end.y),
           }} />}
       </div>
-      {rulers && editorMode !== 'page' && <PageRulers />}
+      {rulers && editorMode !== 'page' && (
+        <PageRulers
+          cursorMm={cursorMm}
+          guides={guides}
+          draggingGuideId={draggingGuideId}
+          onStartGuideCreate={startGuideCreate}
+          onStartGuideDrag={setDraggingGuideId}
+          onRemoveGuide={(id) => setGuides((prev) => prev.filter((g) => g.id !== id))}
+          onClearGuides={() => setGuides([])}
+        />
+      )}
       </div>
 
       {popover && (
@@ -1500,27 +1582,127 @@ export function ElementSelector({
 const A4_MM = { width: 210, height: 297 }
 const RULER_STEP_MM = 5
 
-/** Canva-style rulers in the workspace gutter, marked in centimetres. */
-function PageRulers() {
+/** Canva-style rulers in the workspace gutter with live cursor markers and draggable guides. */
+function PageRulers({
+  cursorMm,
+  guides,
+  draggingGuideId,
+  onStartGuideCreate,
+  onStartGuideDrag,
+  onRemoveGuide,
+  onClearGuides,
+}: {
+  cursorMm: { x: number; y: number } | null
+  guides: { id: number; axis: 'x' | 'y'; mm: number }[]
+  draggingGuideId: number | null
+  onStartGuideCreate: (axis: 'x' | 'y', clientX: number, clientY: number) => void
+  onStartGuideDrag: (id: number) => void
+  onRemoveGuide: (id: number) => void
+  onClearGuides: () => void
+}) {
   const ticks = (total: number) => Array.from({ length: Math.floor(total / RULER_STEP_MM) + 1 }, (_, i) => i * RULER_STEP_MM)
   const labels = (total: number) => ticks(total).filter(mm => mm > 0 && mm < total && mm % 10 === 0)
   return <>
-    <div aria-hidden data-rulers className="absolute left-5 right-0 top-0 z-20 h-5 border-b border-rule bg-sheet text-[8px] leading-none text-pencil">
+    {/* Top horizontal ruler — drag down to create a horizontal guide */}
+    <div
+      aria-hidden
+      data-rulers
+      title="Drag down to add a horizontal guide"
+      onPointerDown={(e) => { e.preventDefault(); onStartGuideCreate('y', e.clientX, e.clientY) }}
+      className="absolute left-5 right-0 top-0 z-20 h-5 cursor-ns-resize select-none border-b border-rule bg-sheet text-[8px] leading-none text-pencil"
+    >
       {ticks(A4_MM.width).map(mm =>
         <span key={mm} className={`absolute bottom-0 w-px ${mm % 10 === 0 ? 'h-2 bg-pencil/60' : 'h-1 bg-pencil/30'}`}
           style={{ left: `${(mm / A4_MM.width) * 100}%` }} />)}
       {labels(A4_MM.width).map(mm =>
         <span key={`label-${mm}`} className="absolute top-1 -translate-x-1/2 tabular-nums"
           style={{ left: `${(mm / A4_MM.width) * 100}%` }}>{mm / 10}</span>)}
+      {cursorMm && (
+        <span
+          className="pointer-events-none absolute bottom-0 top-0 w-[1.5px] bg-margin"
+          style={{ left: `${(cursorMm.x / A4_MM.width) * 100}%` }}
+        />
+      )}
     </div>
-    <div aria-hidden className="absolute bottom-0 left-0 top-5 z-20 w-5 border-r border-rule bg-sheet text-[8px] leading-none text-pencil">
+
+    {/* Left vertical ruler — drag right to create a vertical guide */}
+    <div
+      aria-hidden
+      title="Drag right to add a vertical guide"
+      onPointerDown={(e) => { e.preventDefault(); onStartGuideCreate('x', e.clientX, e.clientY) }}
+      className="absolute bottom-0 left-0 top-5 z-20 w-5 cursor-ew-resize select-none border-r border-rule bg-sheet text-[8px] leading-none text-pencil"
+    >
       {ticks(A4_MM.height).map(mm =>
         <span key={mm} className={`absolute right-0 h-px ${mm % 10 === 0 ? 'w-2 bg-pencil/60' : 'w-1 bg-pencil/30'}`}
           style={{ top: `${(mm / A4_MM.height) * 100}%` }} />)}
       {labels(A4_MM.height).map(mm =>
         <span key={`label-${mm}`} className="absolute tabular-nums"
           style={{ top: `${(mm / A4_MM.height) * 100}%`, left: '50%', transform: 'translate(-50%, -50%) rotate(-90deg)' }}>{mm / 10}</span>)}
+      {cursorMm && (
+        <span
+          className="pointer-events-none absolute left-0 right-0 h-[1.5px] bg-margin"
+          style={{ top: `${(cursorMm.y / A4_MM.height) * 100}%` }}
+        />
+      )}
     </div>
-    <div aria-hidden className="absolute left-0 top-0 z-30 size-5 border-b border-r border-rule bg-sheet" />
+
+    {/* Top-left corner cap — click to clear guides when any exist */}
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={guides.length > 0 ? 'Clear all guides' : undefined}
+      title={guides.length > 0 ? `Clear ${guides.length} guide${guides.length === 1 ? '' : 's'}` : undefined}
+      onClick={() => { if (guides.length > 0) onClearGuides() }}
+      className={`absolute left-0 top-0 z-30 flex size-5 items-center justify-center border-b border-r border-rule bg-sheet text-[8px] font-semibold text-pencil ${
+        guides.length > 0 ? 'cursor-pointer hover:text-margin' : 'cursor-default'
+      }`}
+    >
+      {guides.length > 0 ? '×' : ''}
+    </button>
+
+    {/* Draggable guide lines overlay */}
+    <div aria-hidden className="pointer-events-none absolute bottom-0 left-5 right-0 top-5 z-20 overflow-hidden">
+      {guides.map((g) => {
+        const active = draggingGuideId === g.id
+        if (g.axis === 'x') {
+          const pct = `${(g.mm / A4_MM.width) * 100}%`
+          return (
+            <div
+              key={g.id}
+              title="Drag to move · Double-click or drag off page to remove"
+              onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); onStartGuideDrag(g.id) }}
+              onDoubleClick={(e) => { e.stopPropagation(); onRemoveGuide(g.id) }}
+              style={{ left: pct }}
+              className="pointer-events-auto absolute bottom-0 top-0 w-2 -translate-x-1/2 cursor-ew-resize"
+            >
+              <span className={`absolute bottom-0 left-1/2 top-0 w-px -translate-x-1/2 ${active ? 'bg-blue-600' : 'bg-sky-500/80'}`} />
+              {active && (
+                <span className="pointer-events-none absolute left-2 top-2 whitespace-nowrap rounded bg-ink px-1 py-0.5 text-[9px] font-medium tabular-nums text-sheet shadow-sm">
+                  {g.mm.toFixed(1)} mm
+                </span>
+              )}
+            </div>
+          )
+        }
+        const pct = `${(g.mm / A4_MM.height) * 100}%`
+        return (
+          <div
+            key={g.id}
+            title="Drag to move · Double-click or drag off page to remove"
+            onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); onStartGuideDrag(g.id) }}
+            onDoubleClick={(e) => { e.stopPropagation(); onRemoveGuide(g.id) }}
+            style={{ top: pct }}
+            className="pointer-events-auto absolute left-0 right-0 h-2 -translate-y-1/2 cursor-ns-resize"
+          >
+            <span className={`absolute left-0 right-0 top-1/2 h-px -translate-y-1/2 ${active ? 'bg-blue-600' : 'bg-sky-500/80'}`} />
+            {active && (
+              <span className="pointer-events-none absolute left-2 top-2 whitespace-nowrap rounded bg-ink px-1 py-0.5 text-[9px] font-medium tabular-nums text-sheet shadow-sm">
+                {g.mm.toFixed(1)} mm
+              </span>
+            )}
+          </div>
+        )
+      })}
+    </div>
   </>
 }
