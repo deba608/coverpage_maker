@@ -23,6 +23,11 @@ export interface BrandOverrides {
   titleSizePt?: number
   detailsSizePt?: number
   contentTopMm?: number
+  institution?: string[]
+  address?: string
+  detailsHeading?: string
+  docType?: string
+  docConnector?: string
 }
 
 /** localStorage record: templateId → that template's overrides. */
@@ -49,6 +54,11 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
   if (o!.titleSizePt !== undefined) brand.titleSizePt = o!.titleSizePt
   if (o!.detailsSizePt !== undefined) brand.detailsSizePt = o!.detailsSizePt
   if (o!.contentTopMm !== undefined) brand.contentTopMm = o!.contentTopMm
+  if (o!.institution) brand.institution = o!.institution
+  if (o!.address !== undefined) brand.address = o!.address
+  if (o!.detailsHeading !== undefined) brand.detailsHeading = o!.detailsHeading
+  if (o!.docType !== undefined) brand.docType = o!.docType
+  if (o!.docConnector !== undefined) brand.docConnector = o!.docConnector
   return { ...meta, brand }
 }
 

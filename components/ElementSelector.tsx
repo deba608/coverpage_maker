@@ -118,6 +118,23 @@ function ColorInput({ value, onChange }: { value: string; onChange: (v: string) 
   )
 }
 
+function TextInput({
+  value, placeholder, onChange,
+}: {
+  value: string; placeholder?: string
+  onChange: (v: string) => void
+}) {
+  return (
+    <input
+      type="text"
+      value={value}
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full rounded border border-rule bg-sheet px-2 py-1 text-sm text-ink"
+    />
+  )
+}
+
 /* ── main component ── */
 
 export function ElementSelector({
@@ -311,23 +328,51 @@ export function ElementSelector({
 
   function renderContent() {
     if (active === 'heading') return (
-      <Row>
-        <Field label="Font size">
-          <NumInput value={eff.institutionSizePt} min={8} max={40} unit="pt"
-            onChange={(v) => set('institutionSizePt', v)} />
+      <div className="space-y-3">
+        {eff.institution.map((line, i) => (
+          <Field key={i} label={`Line ${i + 1}`}>
+            <TextInput value={line} placeholder={`Institution line ${i + 1}`}
+              onChange={(v) => {
+                const next = [...eff.institution]
+                next[i] = v
+                set('institution', next)
+              }} />
+          </Field>
+        ))}
+        <div className="flex gap-2">
+          <button type="button" className="text-xs text-pencil hover:text-ink"
+            onClick={() => set('institution', [...eff.institution, ''])}>
+            + Add line
+          </button>
+          {eff.institution.length > 1 && (
+            <button type="button" className="text-xs text-pencil hover:text-ink"
+              onClick={() => set('institution', eff.institution.slice(0, -1))}>
+              - Remove last
+            </button>
+          )}
+        </div>
+        <Field label="Address">
+          <TextInput value={eff.address} placeholder="Address"
+            onChange={(v) => set('address', v)} />
         </Field>
-        <Field label="Typeface">
-          <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
-            onChange={(v) => set('font', v)} />
-        </Field>
-        <Field label="Colour">
-          <ColorInput value={eff.accentColor} onChange={(v) => set('accentColor', v)} />
-        </Field>
-        <Field label="Top offset">
-          <NumInput value={eff.contentTopMm} min={5} max={80} unit="mm"
-            onChange={(v) => set('contentTopMm', v)} />
-        </Field>
-      </Row>
+        <Row>
+          <Field label="Font size">
+            <NumInput value={eff.institutionSizePt} min={8} max={40} unit="pt"
+              onChange={(v) => set('institutionSizePt', v)} />
+          </Field>
+          <Field label="Typeface">
+            <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
+              onChange={(v) => set('font', v)} />
+          </Field>
+          <Field label="Colour">
+            <ColorInput value={eff.accentColor} onChange={(v) => set('accentColor', v)} />
+          </Field>
+          <Field label="Top offset">
+            <NumInput value={eff.contentTopMm} min={5} max={80} unit="mm"
+              onChange={(v) => set('contentTopMm', v)} />
+          </Field>
+        </Row>
+      </div>
     )
 
     if (active === 'seal') return (
