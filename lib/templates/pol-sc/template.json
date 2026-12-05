@@ -35,7 +35,7 @@
     { "key": "paperNo", "slot": "subtitle", "label": "Paper No.", "type": "text", "maxLength": 40, "placeholder": "Paper No. HI-C-4.1.5" },
     { "key": "batch", "slot": "subtitle", "label": "Batch", "type": "text", "maxLength": 30, "placeholder": "(Batch 2023-2025)" },
     { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Himanshu Sekhar Mishra" },
-    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "GAYTRI URMAL" },
+    { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Debashish Pradhan" },
     { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "POLI25-016" }
   ]
 }

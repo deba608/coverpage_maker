@@ -36,6 +36,9 @@ export function ClassicSeal({
   editingKey,
   onCommitEdit,
   onCancelEdit,
+  editingBrandKey,
+  onCommitBrandEdit,
+  onCancelBrandEdit,
 }: LayoutProps) {
   const title = fieldsInSlot(fields, 'title')[0]
   const subtitle = fieldsInSlot(fields, 'subtitle')[0]
@@ -81,6 +84,40 @@ export function ClassicSeal({
         if (e.key === 'Escape') {
           // Flag read by onBlur so the typed junk is discarded, not committed
           // by the blur that removing the editor triggers.
+          e.currentTarget.dataset.cancelled = 'true'
+          e.currentTarget.blur()
+        }
+      },
+    }
+  }
+
+  const brandProps = (key: string) => {
+    if (!interactive) return {}
+    const editing = editingBrandKey === key
+    const base: Record<string, unknown> = { 'data-brand-key': key }
+    if (!editing) return base
+
+    return {
+      ...base,
+      'data-editing': 'true',
+      contentEditable: true,
+      suppressContentEditableWarning: true,
+      ref: focusAndSelect,
+      onBlur: (e: React.FocusEvent<HTMLElement>) => {
+        const el = e.currentTarget
+        if (el.dataset.cancelled) {
+          delete el.dataset.cancelled
+          onCancelBrandEdit?.()
+          return
+        }
+        onCommitBrandEdit?.(key, (el.textContent ?? '').trim())
+      },
+      onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          e.currentTarget.blur()
+        }
+        if (e.key === 'Escape') {
           e.currentTarget.dataset.cancelled = 'true'
           e.currentTarget.blur()
         }
@@ -135,12 +172,15 @@ export function ClassicSeal({
             title tab - the panel controls are identical. */}
         <div {...zoneProps('heading')}>
           {brand.institution.map((line, i) => (
-            // Index key: two identical lines are legal and would collide on key={line}.
-            <h1 className="cs-institution" key={i}>
+            <h1 className="cs-institution" key={i} {...brandProps(`institution.${i}`)}>
               {line}
             </h1>
           ))}
-          {brand.address && <p className="cs-address">{brand.address}</p>}
+          {(brand.address || interactive) && (
+            <p className="cs-address" {...brandProps('address')}>
+              {brand.address || (interactive ? '[Address]' : '')}
+            </p>
+          )}
         </div>
 
         <div className="cs-logo-band" {...zoneProps('seal')}>

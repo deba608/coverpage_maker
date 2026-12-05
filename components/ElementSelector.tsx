@@ -318,6 +318,11 @@ export function ElementSelector({
     titleSizePt:         overrides.titleSizePt         ?? brand.titleSizePt         ?? 24,
     detailsSizePt:       overrides.detailsSizePt       ?? brand.detailsSizePt       ?? 20,
     contentTopMm:        overrides.contentTopMm        ?? brand.contentTopMm        ?? 28,
+    institution:         overrides.institution          ?? brand.institution,
+    address:             overrides.address              ?? brand.address             ?? '',
+    detailsHeading:      overrides.detailsHeading      ?? brand.detailsHeading      ?? 'Submitted By :-',
+    docType:             overrides.docType              ?? brand.docType             ?? '',
+    docConnector:        overrides.docConnector         ?? brand.docConnector        ?? '',
   }
 
   function handleZoneClick(zoneId: ZoneId) {
@@ -398,32 +403,50 @@ export function ElementSelector({
     )
 
     if (active === 'title') return (
-      <Row>
-        <Field label="Font size">
-          <NumInput value={eff.titleSizePt} min={8} max={48} unit="pt"
-            onChange={(v) => set('titleSizePt', v)} />
-        </Field>
-        <Field label="Typeface">
-          <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
-            onChange={(v) => set('font', v)} />
-        </Field>
-        <Field label="Colour">
-          <ColorInput value={eff.accentColor} onChange={(v) => set('accentColor', v)} />
-        </Field>
-      </Row>
+      <div className="space-y-3">
+        <Row>
+          <Field label="Doc type">
+            <TextInput value={eff.docType} placeholder="e.g. A Term Paper"
+              onChange={(v) => set('docType', v)} />
+          </Field>
+          <Field label="Connector">
+            <TextInput value={eff.docConnector} placeholder="e.g. on"
+              onChange={(v) => set('docConnector', v)} />
+          </Field>
+        </Row>
+        <Row>
+          <Field label="Font size">
+            <NumInput value={eff.titleSizePt} min={8} max={48} unit="pt"
+              onChange={(v) => set('titleSizePt', v)} />
+          </Field>
+          <Field label="Typeface">
+            <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
+              onChange={(v) => set('font', v)} />
+          </Field>
+          <Field label="Colour">
+            <ColorInput value={eff.accentColor} onChange={(v) => set('accentColor', v)} />
+          </Field>
+        </Row>
+      </div>
     )
 
     if (active === 'details') return (
-      <Row>
-        <Field label="Font size">
-          <NumInput value={eff.detailsSizePt} min={8} max={36} unit="pt"
-            onChange={(v) => set('detailsSizePt', v)} />
+      <div className="space-y-3">
+        <Field label="Section heading">
+          <TextInput value={eff.detailsHeading} placeholder="e.g. Submitted By :-"
+            onChange={(v) => set('detailsHeading', v)} />
         </Field>
-        <Field label="Typeface">
-          <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
-            onChange={(v) => set('font', v)} />
-        </Field>
-      </Row>
+        <Row>
+          <Field label="Font size">
+            <NumInput value={eff.detailsSizePt} min={8} max={36} unit="pt"
+              onChange={(v) => set('detailsSizePt', v)} />
+          </Field>
+          <Field label="Typeface">
+            <SelInput value={eff.font} options={FONT_OPTIONS} labels={FONT_LABELS}
+              onChange={(v) => set('font', v)} />
+          </Field>
+        </Row>
+      </div>
     )
 
     if (active === 'page') return (

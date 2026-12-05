@@ -56,7 +56,7 @@
       "type": "text",
       "required": true,
       "maxLength": 40,
-      "placeholder": "Sushanta Muna"
+      "placeholder": "Debashish Pradhan"
     },
     {
       "key": "semester",
