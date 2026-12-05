@@ -231,6 +231,7 @@ select.field-input::-webkit-inner-spin-button {
   margin: 0;
 }
 
+[data-editor-mode="position"] [data-element],
 [data-editor-mode="position"] [data-line-index],
 [data-editor-mode="position"] [data-zone="seal"],
 [data-editor-mode="position"] [data-zone="heading"] {
@@ -247,3 +248,8 @@ select.field-input::-webkit-inner-spin-button {
   outline: none;
 }
 
+
+[data-editor-mode="position"] [data-selected] {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}

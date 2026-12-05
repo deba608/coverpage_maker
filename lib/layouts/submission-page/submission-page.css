@@ -227,3 +227,27 @@
 .sp-page[data-interactive] [data-zone='seal'] {
   cursor: move;
 }
+
+.sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border {
+  border: 0.25mm solid currentColor;
+}
+.sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border::before, .sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+}
+.sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border::before {
+  inset: 0.5mm;
+  border: 1.06mm solid currentColor;
+}
+.sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border::after {
+  inset: 2mm;
+  border: 0.25mm solid currentColor;
+}
+.sp-page[data-border="twisted"] .sp-border::before {
+  inset: 1.1mm;
+  border-width: 1.62mm;
+}
+.sp-page[data-border="twisted"] .sp-border::after {
+  inset: 3.87mm;
+}
