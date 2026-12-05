@@ -8,6 +8,7 @@ import type {
   FieldType,
   PageAttachment,
   TemplateMeta,
+  TextBox,
   TextFormat,
 } from '@/lib/templates/types'
 import type { LayoutTab } from '@/lib/layouts/registry'
@@ -258,6 +259,8 @@ export function ElementSelector({
   const [placement, setPlacement] = useState<FieldDef['position']>()
   const [photoError, setPhotoError] = useState<string | null>(null)
 
+  const [addingTextBox, setAddingTextBox] = useState(false)
+  const [editingTextBoxIndex, setEditingTextBoxIndex] = useState<number | null>(null)
   const [boxMode, setBoxMode] = useState(false)
   const [rulers, setRulers] = useState(false)
   type Guide = { id: number; axis: 'x' | 'y'; mm: number }
@@ -351,6 +354,8 @@ export function ElementSelector({
       | 'line'
       | 'attachment'
       | 'attachment-resize'
+      | 'textbox'
+      | 'textbox-resize'
     recorded?: boolean
     startX: number
     startY: number
@@ -416,6 +421,7 @@ export function ElementSelector({
   const hiddenFields = overrides.hiddenFieldsByTemplate?.[templateId] ?? []
   const fieldSlots = meta ? (EXTRA_FIELD_SLOTS[meta.layout] ?? []) : []
   const attachments = overrides.attachmentsByTemplate?.[templateId] ?? []
+  const textBoxes: TextBox[] = overrides.textBoxesByTemplate?.[templateId] ?? []
   const allFields = [...baseFields, ...customFields]
 
   function writeCustomFields(next: FieldDef[]) {
@@ -505,6 +511,54 @@ export function ElementSelector({
     const current = overrides.attachmentsByTemplate?.[templateId] ?? []
     if (!current[index]) return
     writeAttachments(current.filter((_, i) => i !== index))
+  }
+
+  function writeTextBoxes(next: TextBox[]) {
+    const textBoxesByTemplate = { ...overrides.textBoxesByTemplate }
+    if (next.length > 0) textBoxesByTemplate[templateId] = next
+    else delete textBoxesByTemplate[templateId]
+    if (Object.keys(textBoxesByTemplate).length === 0) {
+      const rest = { ...overrides }
+      delete rest.textBoxesByTemplate
+      onChange(rest)
+    } else {
+      onChange({ ...overrides, textBoxesByTemplate })
+    }
+  }
+
+  function insertTextBox(xMm: number, yMm: number) {
+    const box: TextBox = {
+      id: `tb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      text: 'Text',
+      xMm: Math.round(clamp(xMm - 25, 5, 160) * 10) / 10,
+      yMm: Math.round(clamp(yMm - 5, 5, 260) * 10) / 10,
+      widthMm: 50,
+      heightMm: 12,
+      sizePt: 12,
+    }
+    writeTextBoxes([...textBoxes, box])
+    setAddingTextBox(false)
+    setEditingTextBoxIndex(textBoxes.length)
+    setTool(null)
+    onModeChange('position')
+  }
+
+  function updateTextBox(index: number, changes: Partial<TextBox>) {
+    const current = overrides.textBoxesByTemplate?.[templateId] ?? []
+    if (!current[index]) return
+    patchOverrides({
+      textBoxesByTemplate: {
+        ...overrides.textBoxesByTemplate,
+        [templateId]: current.map((item, i) => (i === index ? { ...item, ...changes } : item)),
+      },
+    })
+  }
+
+  function removeTextBox(index: number) {
+    const current = overrides.textBoxesByTemplate?.[templateId] ?? []
+    if (!current[index]) return
+    writeTextBoxes(current.filter((_, i) => i !== index))
+    if (editingTextBoxIndex === index) setEditingTextBoxIndex(null)
   }
 
   async function insertPhoto(file: File | undefined) {
@@ -821,6 +875,30 @@ export function ElementSelector({
     if (hit.closest('[data-editing]')) return
     if (hit.closest('[data-attachment-delete]')) return
 
+    const textboxResize = hit.closest<HTMLElement>('[data-textbox-resize]')
+    const textboxMove = hit.closest<HTMLElement>('[data-nudge="textbox-move"]')
+    if (textboxResize || textboxMove) {
+      const handle = textboxResize ?? textboxMove!
+      const index = Number(handle.dataset.textboxIndex ?? -1)
+      const item = textBoxes[index]
+      if (!item) return
+      handle.focus({ preventScroll: true })
+      e.preventDefault()
+      drag.current = {
+        mode: textboxResize ? 'textbox-resize' : 'textbox',
+        attachmentIndex: index,
+        startX: e.clientX,
+        startY: e.clientY,
+        baseWidthMm: item.widthMm,
+        baseOffsetXMm: item.xMm,
+        baseOffsetYMm: item.yMm,
+        baseTopMm: eff.contentTopMm,
+        aspectRatio: undefined,
+      }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+
     const attachmentResize = hit.closest<HTMLElement>('[data-attachment-resize]')
     const attachmentMove = hit.closest<HTMLElement>('[data-nudge="attachment-move"]')
     if (attachmentResize || attachmentMove) {
@@ -912,7 +990,15 @@ export function ElementSelector({
     if (!draggedRef.current) return
     setPopover(null)
     const mmPerPx = pxPerMm()
-    if (d.mode === 'attachment' && d.attachmentIndex !== undefined) {
+    if (d.mode === 'textbox' && d.attachmentIndex !== undefined) {
+      updateTextBox(d.attachmentIndex, {
+        xMm: clamp(round05(d.baseOffsetXMm + dxPx / mmPerPx), -50, 260),
+        yMm: clamp(round05(d.baseOffsetYMm + dyPx / mmPerPx), -50, 297),
+      })
+    } else if (d.mode === 'textbox-resize' && d.attachmentIndex !== undefined) {
+      const width = clamp(round05(d.baseWidthMm + dxPx / mmPerPx), 10, 200)
+      updateTextBox(d.attachmentIndex, { widthMm: width })
+    } else if (d.mode === 'attachment' && d.attachmentIndex !== undefined) {
       updateAttachment(d.attachmentIndex, {
         xMm: clamp(round05(d.baseOffsetXMm + dxPx / mmPerPx), -50, 260),
         yMm: clamp(round05(d.baseOffsetYMm + dyPx / mmPerPx), -50, 297),
@@ -1051,6 +1137,14 @@ export function ElementSelector({
       const item = attachments[index]
       if (!item) return
       updateAttachment(index, {
+        xMm: clamp(round05(item.xMm + dx), -50, 260),
+        yMm: clamp(round05(item.yMm + dy), -50, 297),
+      })
+    } else if (mode === 'textbox-move') {
+      const index = Number(nudgeEl.dataset.textboxIndex ?? -1)
+      const item = textBoxes[index]
+      if (!item) return
+      updateTextBox(index, {
         xMm: clamp(round05(item.xMm + dx), -50, 260),
         yMm: clamp(round05(item.yMm + dy), -50, 297),
       })

@@ -94,6 +94,25 @@ export interface PageAttachment {
   heightMm: number
 }
 
+/** A user-inserted free-form text box at an exact page position. */
+export interface TextBox {
+  id: string
+  text: string
+  xMm: number
+  yMm: number
+  widthMm: number
+  heightMm: number
+  sizePt?: number
+  bold?: boolean
+  italic?: boolean
+  align?: 'left' | 'center' | 'right'
+  color?: string
+  fontFamily?: string
+  borderColor?: string
+  borderWidthPx?: number
+  backgroundColor?: string
+}
+
 /** A rule (hairline or filled bar) under a heading. */
 export interface CoverRule {
   xMm: number
@@ -177,6 +196,8 @@ export interface BrandConfig {
   coverRules?: CoverRule[]
   /** Photos inserted by the user, rendered above the template content. */
   attachments?: PageAttachment[]
+  /** Free-form text boxes inserted by the user. */
+  textBoxes?: TextBox[]
 }
 
 /**

@@ -3,6 +3,7 @@
 import type { CoverImage, CoverLine, FieldDef, LayoutProps } from '@/lib/templates/types'
 import { textElementProps, focusAndSelect, highlightText, textFormatStyle } from '@/lib/inlineEdit'
 import { PageAttachments } from '@/lib/layouts/PageAttachments'
+import { PageTextBoxes } from '@/lib/layouts/PageTextBoxes'
 import './word-cover.css'
 
 const FONT_STACKS: Record<string, string> = {
@@ -280,6 +281,7 @@ export function WordCover({
         </div>
       ))}
       <PageAttachments brand={brand} interactive={interactive} positionHandles={positionHandles} />
+      <PageTextBoxes brand={brand} interactive={interactive} positionHandles={positionHandles} />
     </div>
   )
 }

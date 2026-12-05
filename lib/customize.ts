@@ -6,6 +6,7 @@ import type {
   PageAttachment,
   SlotId,
   TemplateMeta,
+  TextBox,
   TextFormat,
 } from '@/lib/templates/types'
 
@@ -32,6 +33,8 @@ export interface BrandOverrides {
   hiddenFieldsByTemplate?: Record<string, string[]>
   /** Photos inserted by the user, keyed by template. */
   attachmentsByTemplate?: Record<string, PageAttachment[]>
+  /** Free-form text boxes inserted by the user, keyed by template. */
+  textBoxesByTemplate?: Record<string, TextBox[]>
   border?: BrandConfig['border']
   borderColor?: string
   borderWidthMm?: number
@@ -99,6 +102,8 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
   }
   const attachments = o!.attachmentsByTemplate?.[meta.id]
   if (attachments) brand.attachments = attachments
+  const textBoxes = o!.textBoxesByTemplate?.[meta.id]
+  if (textBoxes) brand.textBoxes = textBoxes
 
   const hidden = new Set(o!.hiddenFieldsByTemplate?.[meta.id] ?? [])
   const extraFields = (o!.fieldsByTemplate?.[meta.id] ?? []).filter(

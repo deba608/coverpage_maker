@@ -4,6 +4,7 @@ import type { FieldDef, LayoutProps } from '@/lib/templates/types'
 import { fieldsInSlot } from '@/lib/templates/types'
 import { focusAndSelect, highlightText, textElementProps } from '@/lib/inlineEdit'
 import { PageAttachments } from '@/lib/layouts/PageAttachments'
+import { PageTextBoxes } from '@/lib/layouts/PageTextBoxes'
 import './submission-page.css'
 
 const FONT_STACKS: Record<string, string> = {
@@ -255,6 +256,7 @@ export function SubmissionPage({
         </div>
       ))}
       <PageAttachments brand={brand} interactive={interactive} positionHandles={positionHandles} />
+      <PageTextBoxes brand={brand} interactive={interactive} positionHandles={positionHandles} />
     </div>
   )
 }
