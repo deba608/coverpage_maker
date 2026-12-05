@@ -44,12 +44,7 @@ describe('FieldsPanel', () => {
   })
 
   it('offers the right-hand column for a submission-page template', () => {
-    const submission = templateMetaSchema.parse({
-      ...baseMeta,
-      id: 'demo-submission',
-      layout: 'submission-page',
-      fields: baseMeta.fields.filter((field) => ['name', 'rollNo'].includes(field.key)),
-    }) as TemplateMeta
+    const submission = templateMetaSchema.parse(bedMed) as TemplateMeta
     render(<FieldsPanel meta={submission} overrides={{}} onChange={() => {}} />)
     fireEvent.click(screen.getByRole('button', { name: /extra fields/i }))
     fireEvent.change(screen.getByLabelText('New field'), {
