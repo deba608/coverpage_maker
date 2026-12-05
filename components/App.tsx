@@ -239,7 +239,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <section aria-label="Templates" className="mb-6">
-        <div className="mb-2 flex items-center gap-3">
+        <div className="mb-2 flex flex-wrap items-center gap-3">
           <h2 className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-pencil">
             Templates
           </h2>
@@ -254,6 +254,26 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
               </option>
             ))}
           </select>
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+            {customIds.has(meta.id) && (
+              <button type="button" className="btn-ghost !px-2.5 !py-1 !text-xs" onClick={shareCurrent}>
+                Share this template (copy link)
+              </button>
+            )}
+            <button type="button" className="btn-ghost !px-2.5 !py-1 !text-xs" onClick={exportBackup}>
+              Export backup
+            </button>
+            <button type="button" className="btn-ghost !px-2.5 !py-1 !text-xs" onClick={() => restoreRef.current?.click()}>
+              Restore backup
+            </button>
+            <input
+              ref={restoreRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={(e) => importBackup(e.target.files?.[0])}
+            />
+          </div>
         </div>
         <TemplatePicker
           templates={all}
@@ -268,27 +288,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             {resolved.meta.name} instead.
           </p>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {customIds.has(meta.id) && (
-            <button type="button" className="btn-ghost" onClick={shareCurrent}>
-              Share this template (copy link)
-            </button>
-          )}
-          <button type="button" className="btn-ghost" onClick={exportBackup}>
-            Export backup
-          </button>
-          <button type="button" className="btn-ghost" onClick={() => restoreRef.current?.click()}>
-            Restore backup
-          </button>
-          <input
-            ref={restoreRef}
-            type="file"
-            accept=".json,application/json"
-            className="hidden"
-            onChange={(e) => importBackup(e.target.files?.[0])}
-          />
-          {notice && <p className="w-full text-xs text-pencil">{notice}</p>}
-        </div>
+        {notice && <p className="mt-2 text-xs text-pencil">{notice}</p>}
       </section>
 
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_minmax(280px,400px)]">
