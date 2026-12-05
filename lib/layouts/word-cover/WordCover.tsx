@@ -45,6 +45,9 @@ export function WordCover({
   editingKey,
   onCommitEdit,
   onCancelEdit,
+  editingBrandKey: _editingBrandKey,
+  onCommitBrandEdit: _onCommitBrandEdit,
+  onCancelBrandEdit: _onCancelBrandEdit,
 }: LayoutProps) {
   const zoneProps = (id: string) => (interactive ? { 'data-zone': id } : {})
 

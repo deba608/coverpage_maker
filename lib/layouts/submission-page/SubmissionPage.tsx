@@ -168,7 +168,7 @@ export function SubmissionPage({
         {maxRows > 0 && (
           <div className="sp-submitted" {...zoneProps('details')}>
             <div className="sp-submitted-row sp-submitted-heading">
-              <span className="sp-submitted-left">{leftHeading}</span>
+              <span className="sp-submitted-left" {...brandProps('detailsHeading')}>{leftHeading}</span>
               <span className="sp-submitted-right">{rightHeading}</span>
             </div>
             {Array.from({ length: maxRows }, (_, i) => (
@@ -187,9 +187,13 @@ export function SubmissionPage({
         {/* ── Institution footer ── */}
         <div className="sp-footer" {...zoneProps('heading')}>
           {brand.institution.map((line, i) => (
-            <h1 className="sp-institution" key={i}>{line}</h1>
+            <h1 className="sp-institution" key={i} {...brandProps(`institution.${i}`)}>{line}</h1>
           ))}
-          {brand.address && <p className="sp-address">{brand.address}</p>}
+          {(brand.address || interactive) && (
+            <p className="sp-address" {...brandProps('address')}>
+              {brand.address || (interactive ? '[Address]' : '')}
+            </p>
+          )}
         </div>
       </div>
     </div>
