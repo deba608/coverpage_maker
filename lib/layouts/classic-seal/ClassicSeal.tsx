@@ -199,7 +199,7 @@ export function ClassicSeal({
               corner without disturbing flex alignment or printed geometry. */}
           <span
             className="cs-logo-wrap"
-            {...(interactive
+            {...(interactive && brand.logo
               ? {
                   'data-nudge': 'logo-move',
                   tabIndex: 0,
@@ -212,7 +212,7 @@ export function ClassicSeal({
             {brand.logo && (
               <img className="cs-logo" src={brand.logo} alt="" draggable={false} />
             )}
-            {interactive && (
+            {interactive && brand.logo && (
               <span
                 className="cs-resize-handle"
                 data-drag-handle="logo"
