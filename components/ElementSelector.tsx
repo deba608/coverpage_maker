@@ -586,21 +586,32 @@ export function ElementSelector({
   return (
     <div className="relative">
       {/* ── Toolbar: undo / redo / reset ── */}
-      <div className="mb-1.5 flex items-center gap-1">
+      <div className="mb-1.5 flex items-center overflow-hidden rounded border border-rule bg-sheet w-fit"
+        role="group" aria-label="Edit history">
         <button type="button" onClick={onUndo} disabled={!canUndo}
-          className="flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] text-pencil enabled:hover:bg-rule/30 disabled:opacity-30"
+          className="flex h-6 items-center gap-1 px-2 text-[11px] font-medium text-pencil transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
           title="Undo (Ctrl+Z)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 0 1 3-6.36A9 9 0 0 1 21 13a9 9 0 0 1-9 9 9 9 0 0 1-6.36-2.64"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+          </svg>
           Undo
         </button>
+        <span className="h-4 w-px bg-rule" aria-hidden="true" />
         <button type="button" onClick={onRedo} disabled={!canRedo}
-          className="flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] text-pencil enabled:hover:bg-rule/30 disabled:opacity-30"
+          className="flex h-6 items-center gap-1 px-2 text-[11px] font-medium text-pencil transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
           title="Redo (Ctrl+Y)">
           Redo
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 7v6h-6"/><path d="M21 13a9 9 0 0 0-3-6.36A9 9 0 0 0 3 13a9 9 0 0 0 9 9 9 9 0 0 0 6.36-2.64"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m15 14 5-5-5-5" />
+            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+          </svg>
         </button>
+        <span className="h-4 w-px bg-rule" aria-hidden="true" />
         <button type="button" onClick={() => onChange({})}
-          className="ml-auto rounded px-1.5 py-0.5 text-[10px] text-pencil hover:bg-rule/30"
+          className="flex h-6 items-center px-2 text-[11px] font-medium text-pencil transition-colors hover:bg-rule/25 hover:text-ink"
           title="Reset all to template defaults">
           Reset all
         </button>
