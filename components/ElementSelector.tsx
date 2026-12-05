@@ -129,6 +129,7 @@ function TextInput({
 
 interface PopoverState {
   zone: ZoneId
+  topPx: number
 }
 
 export function ElementSelector({
@@ -262,13 +263,18 @@ export function ElementSelector({
     const zoneEl = hit.closest('[data-zone]') as HTMLElement | null
     const zoneId = zoneEl?.getAttribute('data-zone') ?? 'page'
 
-    // Toggle: clicking the same zone closes the popover
     if (popover?.zone === zoneId) {
       setPopover(null)
       return
     }
 
-    setPopover({ zone: zoneId })
+    const containerRect = pageRef.current!.getBoundingClientRect()
+    const zoneRect = zoneEl?.getBoundingClientRect()
+    const topPx = zoneRect
+      ? zoneRect.bottom - containerRect.top + 8
+      : e.clientY - containerRect.top + 12
+
+    setPopover({ zone: zoneId, topPx })
   }
 
   function handlePreviewDoubleClick(e: React.MouseEvent) {
