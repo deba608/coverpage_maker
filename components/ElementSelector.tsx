@@ -2,9 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TextToolbar } from './TextToolbar'
-import type { BrandConfig, TextFormat } from '@/lib/templates/types'
+import type {
+  BrandConfig,
+  FieldDef,
+  FieldType,
+  PageAttachment,
+  SlotId,
+  TemplateMeta,
+  TextFormat,
+} from '@/lib/templates/types'
 import type { LayoutTab } from '@/lib/layouts/registry'
 import type { BrandOverrides, LineAdjustments } from '@/lib/customize'
+import { customFieldKey, EXTRA_FIELD_SLOTS, fileToImageDataUri } from '@/lib/customize'
 
 type ZoneId = string
 
@@ -46,6 +55,16 @@ interface Props {
   onRedo?: () => void
   canUndo?: boolean
   canRedo?: boolean
+  /** Template definition (not overrides) - powers the toolbar's field tools. */
+  meta?: TemplateMeta
+}
+
+type ExtraFieldType = Extract<FieldType, 'text' | 'number' | 'date'>
+
+const FIELD_TYPE_LABELS: Record<ExtraFieldType, string> = {
+  text: 'Text',
+  number: 'Number',
+  date: 'Date',
 }
 
 /* ── tiny reusable controls ── */
@@ -137,6 +156,36 @@ function TextInput({
 
 /* ── floating popover ── */
 
+function ToolButton({
+  label, pressed, disabled, onClick, children,
+}: {
+  label: string
+  pressed?: boolean
+  disabled?: boolean
+  onClick?: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      onClick={onClick}
+      className={`flex h-7 w-7 items-center justify-center transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 ${
+        pressed ? 'bg-ink text-sheet' : 'text-pencil'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
+function ToolDivider() {
+  return <span className="h-4 w-px bg-rule" aria-hidden="true" />
+}
+
 function LineText({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   const [draft, setDraft] = useState<string | null>(null)
   return <input className="field-input" maxLength={300} value={draft ?? value}
@@ -172,10 +221,18 @@ export function ElementSelector({
   onRedo,
   canUndo = false,
   canRedo = false,
+  meta,
 }: Props) {
   const [popover, setPopover] = useState<PopoverState | null>(null)
   const pageRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
+
+  const [tool, setTool] = useState<'add-field' | 'remove-field' | null>(null)
+  const [newFieldLabel, setNewFieldLabel] = useState('')
+  const [newFieldType, setNewFieldType] = useState<ExtraFieldType>('text')
+  const [newFieldSlot, setNewFieldSlot] = useState<SlotId>('details')
+  const [photoError, setPhotoError] = useState<string | null>(null)
 
   const [boxMode, setBoxMode] = useState(false)
   const [selection, setSelection] = useState<string[]>([])
@@ -199,8 +256,17 @@ export function ElementSelector({
   interface DragSession {
     lineIndex?: number
     elementKey?: string
+    attachmentIndex?: number
     groupBase?: BrandOverrides
-    mode: 'group' | 'element' | 'seal' | 'heading' | 'resize' | 'line'
+    mode:
+      | 'group'
+      | 'element'
+      | 'seal'
+      | 'heading'
+      | 'resize'
+      | 'line'
+      | 'attachment'
+      | 'attachment-resize'
     recorded?: boolean
     startX: number
     startY: number
@@ -208,6 +274,7 @@ export function ElementSelector({
     baseOffsetXMm: number
     baseOffsetYMm: number
     baseTopMm: number
+    aspectRatio?: number
   }
   const drag = useRef<DragSession | null>(null)
   const draggedRef = useRef(false)
@@ -255,6 +322,116 @@ export function ElementSelector({
     })
   }
 
+  /* ── Content tools: extra fields + inserted photos ── */
+
+  const baseFields: FieldDef[] = meta?.fields ?? []
+  const customFields: FieldDef[] = overrides.fieldsByTemplate?.[templateId] ?? []
+  const hiddenFields = overrides.hiddenFieldsByTemplate?.[templateId] ?? []
+  const fieldSlots = meta ? (EXTRA_FIELD_SLOTS[meta.layout] ?? []) : []
+  const activeFieldSlot = fieldSlots.some((slot) => slot.id === newFieldSlot)
+    ? newFieldSlot
+    : fieldSlots[0]?.id ?? 'details'
+  const attachments = overrides.attachmentsByTemplate?.[templateId] ?? []
+  const allFields = [...baseFields, ...customFields]
+
+  function writeCustomFields(next: FieldDef[]) {
+    const fieldsByTemplate = { ...overrides.fieldsByTemplate }
+    if (next.length > 0) fieldsByTemplate[templateId] = next
+    else delete fieldsByTemplate[templateId]
+    onChange({ ...overrides, fieldsByTemplate })
+  }
+
+  function addField() {
+    const label = newFieldLabel.trim()
+    if (!label || !meta || fieldSlots.length === 0) return
+    const field: FieldDef = {
+      key: customFieldKey(label, allFields.map((f) => f.key)),
+      label,
+      type: newFieldType,
+      slot: activeFieldSlot,
+      ...(newFieldType === 'text' ? { maxLength: 60 } : {}),
+    }
+    writeCustomFields([...customFields, field])
+    setNewFieldLabel('')
+  }
+
+  function removeField(key: string) {
+    if (customFields.some((field) => field.key === key)) {
+      writeCustomFields(customFields.filter((field) => field.key !== key))
+      return
+    }
+    const next = { ...overrides.hiddenFieldsByTemplate }
+    next[templateId] = [...hiddenFields, key]
+    onChange({ ...overrides, hiddenFieldsByTemplate: next })
+  }
+
+  function restoreField(key: string) {
+    const remaining = hiddenFields.filter((hidden) => hidden !== key)
+    const hiddenFieldsByTemplate = { ...overrides.hiddenFieldsByTemplate }
+    if (remaining.length > 0) hiddenFieldsByTemplate[templateId] = remaining
+    else delete hiddenFieldsByTemplate[templateId]
+    onChange({ ...overrides, hiddenFieldsByTemplate })
+  }
+
+  function writeAttachments(next: PageAttachment[]) {
+    const attachmentsByTemplate = { ...overrides.attachmentsByTemplate }
+    if (next.length > 0) attachmentsByTemplate[templateId] = next
+    else delete attachmentsByTemplate[templateId]
+    onChange({ ...overrides, attachmentsByTemplate })
+  }
+
+  function updateAttachment(index: number, changes: Partial<PageAttachment>) {
+    const current = overrides.attachmentsByTemplate?.[templateId] ?? []
+    if (!current[index]) return
+    patchOverrides({
+      attachmentsByTemplate: {
+        ...overrides.attachmentsByTemplate,
+        [templateId]: current.map((item, i) => (i === index ? { ...item, ...changes } : item)),
+      },
+    })
+  }
+
+  function removeAttachment(index: number) {
+    const current = overrides.attachmentsByTemplate?.[templateId] ?? []
+    if (!current[index]) return
+    writeAttachments(current.filter((_, i) => i !== index))
+  }
+
+  async function insertPhoto(file: File | undefined) {
+    if (!file) return
+    setPhotoError(null)
+    try {
+      const image = await fileToImageDataUri(file, 900)
+      const ratio = image.height / image.width
+      const widthMm = Math.min(80, 210 - 20)
+      const heightMm = Math.min(120, widthMm * ratio)
+      const attachment: PageAttachment = {
+        id: `photo-${Date.now().toString(36)}`,
+        src: image.src,
+        xMm: Math.round(((210 - widthMm) / 2) * 10) / 10,
+        yMm: Math.round(Math.max(15, 297 - heightMm - 20) * 10) / 10,
+        widthMm: Math.round(widthMm * 10) / 10,
+        heightMm: Math.round(heightMm * 10) / 10,
+      }
+      writeAttachments([...attachments, attachment])
+      setTool(null)
+      onModeChange('position')
+    } catch (e) {
+      setPhotoError(e instanceof Error ? e.message : 'Could not read that image')
+    } finally {
+      if (photoInputRef.current) photoInputRef.current.value = ''
+    }
+  }
+
+  /** Styling resets leave user content (fields, hidden fields, photos) intact. */
+  function resetStyling() {
+    const content: BrandOverrides = {}
+    if (overrides.fieldsByTemplate) content.fieldsByTemplate = overrides.fieldsByTemplate
+    if (overrides.hiddenFieldsByTemplate) content.hiddenFieldsByTemplate = overrides.hiddenFieldsByTemplate
+    if (overrides.attachmentsByTemplate) content.attachmentsByTemplate = overrides.attachmentsByTemplate
+    onChange(content)
+  }
+
   function formatSelection(patch: TextFormat) {
     const lines = { ...lineOverrides }
     const items = { ...elements }
@@ -284,29 +461,30 @@ export function ElementSelector({
     })
   }
 
-  function adjustSelection(base: BrandOverrides, dx: number, dy: number, sizePt?: number) {
+  function adjustSelection(base: BrandOverrides, dx: number, dy: number) {
     const next = { ...base }
     const lines = { ...base.linesByTemplate?.[templateId] }
     const items = { ...base.elementsByTemplate?.[templateId] }
     for (const id of selection) {
       if (id === 'logo') {
-        if (sizePt !== undefined) continue
         next.logoOffsetXMm = clamp((base.logoOffsetXMm ?? brand.logoOffsetXMm ?? 0) + dx, -80, 80)
         next.logoOffsetYMm = clamp((base.logoOffsetYMm ?? brand.logoOffsetYMm ?? 0) + dy, -40, 40)
       } else if (id.startsWith('line/')) {
         const index = Number(id.slice(5))
         const line = { ...brand.coverLines![index], ...lines[index] }
-        lines[index] = { ...lines[index], ...(sizePt !== undefined ? { sizePt } : {
+        lines[index] = {
+          ...lines[index],
           xMm: clamp((line.xMm ?? 25.4) + dx, 0, 210),
           yMm: clamp(line.yMm + dy, 0, 297),
-        }) }
+        }
         next.linesByTemplate = { ...base.linesByTemplate, [templateId]: lines }
       } else {
         const item = { ...brand.textElements?.[id], ...items[id] }
-        items[id] = { ...item, ...(sizePt !== undefined ? { sizePt } : {
+        items[id] = {
+          ...item,
           xMm: clamp((item.xMm ?? 0) + dx, -210, 210),
           yMm: clamp((item.yMm ?? 0) + dy, -297, 297),
-        }) }
+        }
         next.elementsByTemplate = { ...base.elementsByTemplate, [templateId]: items }
       }
     }
@@ -408,6 +586,14 @@ export function ElementSelector({
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
 
+    const deleteAttachment = hit.closest<HTMLElement>('[data-attachment-delete]')
+    if (deleteAttachment) {
+      e.stopPropagation()
+      removeAttachment(Number(deleteAttachment.dataset.attachmentDelete))
+      setPopover(null)
+      return
+    }
+
     const fieldKey = hit.closest('[data-field-key]')?.getAttribute('data-field-key')
     const brandKey = hit.closest('[data-brand-key]')?.getAttribute('data-brand-key')
 
@@ -467,6 +653,7 @@ export function ElementSelector({
     if (editorMode === 'text' || selection.length || boxMode) return
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
+    if (hit.closest('[data-attachment], [data-attachment-delete]')) return
     const element = textElement(hit) ?? hit
     const field = element.closest<HTMLElement>('[data-field-key]')?.dataset.fieldKey
     const brandKey = element.closest<HTMLElement>('[data-brand-key]')?.dataset.brandKey
@@ -492,6 +679,36 @@ export function ElementSelector({
     if (editorMode !== 'position' || e.button !== 0) return
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
+    if (hit.closest('[data-attachment-delete]')) return
+
+    const attachmentResize = hit.closest<HTMLElement>('[data-attachment-resize]')
+    const attachmentMove = hit.closest<HTMLElement>('[data-nudge="attachment-move"]')
+    if (attachmentResize || attachmentMove) {
+      const handle = attachmentResize ?? attachmentMove!
+      const index = Number(
+        handle.dataset.attachmentIndex ??
+          handle.getAttribute('data-attachment-resize') ??
+          -1,
+      )
+      const item = attachments[index]
+      if (!item) return
+      handle.focus({ preventScroll: true })
+      e.preventDefault()
+      drag.current = {
+        mode: attachmentResize ? 'attachment-resize' : 'attachment',
+        attachmentIndex: index,
+        startX: e.clientX,
+        startY: e.clientY,
+        baseWidthMm: item.widthMm,
+        baseOffsetXMm: item.xMm,
+        baseOffsetYMm: item.yMm,
+        baseTopMm: eff.contentTopMm,
+        aspectRatio: item.widthMm / item.heightMm,
+      }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+
     const target = hit.closest<HTMLElement>(selectionSelector) ?? textElement(hit)
     const id = target ? itemId(target) : undefined
     const additive = e.shiftKey || e.ctrlKey || e.metaKey
@@ -555,7 +772,23 @@ export function ElementSelector({
     if (!draggedRef.current) return
     setPopover(null)
     const mmPerPx = pxPerMm()
-    if (d.mode === 'group' && d.groupBase) {
+    if (d.mode === 'attachment' && d.attachmentIndex !== undefined) {
+      updateAttachment(d.attachmentIndex, {
+        xMm: clamp(round05(d.baseOffsetXMm + dxPx / mmPerPx), -50, 260),
+        yMm: clamp(round05(d.baseOffsetYMm + dyPx / mmPerPx), -50, 297),
+      })
+    } else if (d.mode === 'attachment-resize' && d.attachmentIndex !== undefined) {
+      const ratio = d.aspectRatio || 1
+      const width = clamp(
+        round05(d.baseWidthMm + dxPx / mmPerPx),
+        10,
+        Math.min(200, 280 / ratio),
+      )
+      updateAttachment(d.attachmentIndex, {
+        widthMm: width,
+        heightMm: Math.round((width / ratio) * 10) / 10,
+      })
+    } else if (d.mode === 'group' && d.groupBase) {
       adjustSelection(d.groupBase, round05(dxPx / mmPerPx), round05(dyPx / mmPerPx))
     } else if (d.mode === 'element' && d.elementKey) {
       changeElement(d.elementKey, {
@@ -621,6 +854,27 @@ export function ElementSelector({
     const isHorizontal = e.key === 'ArrowLeft' || e.key === 'ArrowRight'
     if (!isVertical && !isHorizontal) return
 
+    // Photo resize handle: right/up grows, left/down shrinks.
+    const attachmentResize = target.closest<HTMLElement>('[data-attachment-resize]')
+    if (attachmentResize === target) {
+      const index = Number(attachmentResize.dataset.attachmentIndex ?? -1)
+      const item = attachments[index]
+      if (!item) return
+      e.preventDefault()
+      const grow = e.key === 'ArrowRight' || e.key === 'ArrowUp'
+      const ratio = item.widthMm / item.heightMm || 1
+      const width = clamp(
+        round05(item.widthMm + (grow ? step : -step)),
+        10,
+        Math.min(200, 280 / ratio),
+      )
+      updateAttachment(index, {
+        widthMm: width,
+        heightMm: Math.round((width / ratio) * 10) / 10,
+      })
+      return
+    }
+
     // Resize handle: right/up grows, left/down shrinks.
     if (target.closest('[data-drag-handle="logo"]') === target) {
       e.preventDefault()
@@ -651,6 +905,14 @@ export function ElementSelector({
       patchOverrides({
         logoOffsetXMm: clamp(round05(eff.logoOffsetXMm + dx), -80, 80),
         logoOffsetYMm: clamp(round05(eff.logoOffsetYMm + dy), -40, 40),
+      })
+    } else if (mode === 'attachment-move') {
+      const index = Number(nudgeEl.dataset.attachmentIndex ?? -1)
+      const item = attachments[index]
+      if (!item) return
+      updateAttachment(index, {
+        xMm: clamp(round05(item.xMm + dx), -50, 260),
+        yMm: clamp(round05(item.yMm + dy), -50, 297),
       })
     } else if (mode === 'content-top') {
       patchOverrides({

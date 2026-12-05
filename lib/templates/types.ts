@@ -79,6 +79,17 @@ export interface CoverImage {
   heightMm: number
 }
 
+/** A user-inserted photo at an exact page position. */
+export interface PageAttachment {
+  id: string
+  /** /public path or an image data URI. */
+  src: string
+  xMm: number
+  yMm: number
+  widthMm: number
+  heightMm: number
+}
+
 /** A rule (hairline or filled bar) under a heading. */
 export interface CoverRule {
   xMm: number
@@ -145,6 +156,8 @@ export interface BrandConfig {
   coverLines?: CoverLine[]
   coverImages?: CoverImage[]
   coverRules?: CoverRule[]
+  /** Photos inserted by the user, rendered above the template content. */
+  attachments?: PageAttachment[]
 }
 
 /**

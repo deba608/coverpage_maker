@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { applyOverrides, type BrandOverrides } from '@/lib/customize'
 import { getTemplate, listTemplates } from '@/lib/templates/registry'
+import { getLayout } from '@/lib/layouts/registry'
 import { templateMetaSchema } from '@/lib/templates/schema'
 import { ElementSelector, type EditorMode } from './ElementSelector'
 
@@ -98,4 +99,47 @@ it('box-selects text and a logo, moves them together, and resizes only selected 
   expect(first.style.fontSize).toBe('28pt')
   expect(second.style.fontSize).toBe('28pt')
   expect(logo.style.width).toBe(meta.brand.coverImages![0].widthMm + 'mm')
+})
+
+it.each(['classic-seal', 'submission-page', 'word-cover'])('formats a selected block in the %s preview and printable layout', layout => {
+  const meta = listTemplates().find(item => item.layout === layout)
+  // Imported templates can use layouts absent from the bundled gallery.
+  const fixture = meta ?? { ...listTemplates()[0], layout: layout as 'classic-seal' | 'submission-page' }
+  const Component = getLayout(fixture.layout)!.Component
+  function Editor() {
+    const [overrides, setOverrides] = useState<BrandOverrides>({})
+    const updated = templateMetaSchema.parse(applyOverrides(fixture, overrides))
+    const props = { brand: updated.brand, fields: updated.fields, values: {} }
+    return <>
+      <ElementSelector editorMode="text" onModeChange={vi.fn()} templateId={fixture.id}
+        brand={fixture.brand} overrides={overrides} onChange={setOverrides} scale={1}>
+        <Component {...props} interactive />
+      </ElementSelector>
+      <section aria-label="Printed page"><Component {...props} /></section>
+    </>
+  }
+  const { container } = render(<Editor />)
+  const selector = layout === 'word-cover' ? '[data-line-index="0"]' : '[data-element="institution.0"]'
+  const block = container.querySelector<HTMLElement>(selector)!
+  fireEvent.click(block)
+  fireEvent.change(screen.getByLabelText('Font family'), { target: { value: 'Arial' } })
+  fireEvent.click(screen.getByLabelText('Text color'))
+  fireEvent.change(screen.getByLabelText('Custom text color'), { target: { value: '#316899' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Highlight' }))
+  fireEvent.change(screen.getByLabelText('Highlight color'), { target: { value: '#ffee11' } })
+  fireEvent.keyDown(screen.getByLabelText('Highlight color'), { key: 'Escape' })
+  fireEvent.click(screen.getByRole('button', { name: 'underline' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Align right' }))
+  const printed = screen.getByLabelText('Printed page').querySelector<HTMLElement>('.wc-line, .cs-institution, .sp-institution')!
+  for (const el of [block, printed]) {
+    expect(el.style.fontFamily).toContain('Arial')
+    expect(el.style.color).toBe('rgb(49, 104, 153)')
+    expect(el.style.textAlign).toBe('right')
+    expect(el.style.textDecoration).toBe('underline')
+    expect((el.querySelector<HTMLElement>('[data-highlight]') ?? el).style.backgroundColor).toBe('rgb(255, 238, 17)')
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Highlight' }))
+  fireEvent.click(screen.getByRole('button', { name: 'None' }))
+  expect(block.querySelector('[data-highlight]')).toBeNull()
+  expect(printed.querySelector('[data-highlight]')).toBeNull()
 })

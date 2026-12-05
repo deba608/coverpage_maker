@@ -2,7 +2,8 @@
  * layouts must render via renderToStaticMarkup in the PDF route. */
 import type { FieldDef, LayoutProps } from '@/lib/templates/types'
 import { fieldsInSlot } from '@/lib/templates/types'
-import { focusAndSelect, textElementProps } from '@/lib/inlineEdit'
+import { focusAndSelect, highlightText, textElementProps } from '@/lib/inlineEdit'
+import { PageAttachments } from '@/lib/layouts/PageAttachments'
 import './classic-seal.css'
 
 // Tinos leads the serif stacks: it is metric-compatible with Times New Roman
@@ -128,15 +129,17 @@ export function ClassicSeal({
     }
   }
 
+  const marked = (key: string, text: string) => highlightText(text, brand.textElements?.[key]?.highlight)
+
   const show = (field: FieldDef) => {
     const v = values[field.key]?.trim()
-    if (v) return <span {...valueProps(field)}>{v}</span>
+    if (v) return <span {...valueProps(field)}>{marked('field:' + field.key, v)}</span>
     // The bracketed label is an editor hint only. Print and PDF keep the field
     // blank so a coverpage never ships with "[Name]" printed on it.
     if (!interactive) return <span {...valueProps(field)} />
     return (
       <span className="cs-placeholder" {...valueProps(field)}>
-        [{field.label}]
+        {marked('field:' + field.key, `[${field.label}]`)}
       </span>
     )
   }
@@ -189,12 +192,12 @@ export function ClassicSeal({
         >
           {brand.institution.map((line, i) => (
             <h1 className="cs-institution" key={i} {...brandProps(`institution.${i}`)}>
-              {line}
+              {marked(`institution.${i}`, line)}
             </h1>
           ))}
           {(brand.address || interactive) && (
             <p className="cs-address" {...brandProps('address')}>
-              {brand.address || (interactive ? '[Address]' : '')}
+              {marked('address', brand.address || (interactive ? '[Address]' : ''))}
             </p>
           )}
         </div>
@@ -249,15 +252,15 @@ export function ClassicSeal({
           <div className="cs-details" {...zoneProps('details')}>
             {(brand.detailsHeading ?? 'Submitted By :-') !== '' && (
               <p className="cs-details-heading" {...brandProps('detailsHeading')}>
-                {brand.detailsHeading ?? 'Submitted By :-'}
+                {marked('detailsHeading', brand.detailsHeading ?? 'Submitted By :-')}
               </p>
             )}
             <table className="cs-details-table">
               <tbody>
                 {details.map((f) => (
                   <tr key={f.key}>
-                    <td className="cs-details-label"><span {...brandProps(`label:${f.key}`)}>{brand.textElements?.[`label:${f.key}`]?.text ?? f.label}</span></td>
-                    <td className="cs-details-colon"><span {...brandProps(`separator:${f.key}`)}>{brand.textElements?.[`separator:${f.key}`]?.text ?? ':'}</span></td>
+                    <td className="cs-details-label"><span {...brandProps(`label:${f.key}`)}>{marked(`label:${f.key}`, brand.textElements?.[`label:${f.key}`]?.text ?? f.label)}</span></td>
+                    <td className="cs-details-colon"><span {...brandProps(`separator:${f.key}`)}>{marked(`separator:${f.key}`, brand.textElements?.[`separator:${f.key}`]?.text ?? ':')}</span></td>
                     <td className={`cs-details-value${fit(f.key, 18, 26)}`}>{show(f)}</td>
                   </tr>
                 ))}
@@ -266,6 +269,7 @@ export function ClassicSeal({
           </div>
         )}
       </div>
+      <PageAttachments brand={brand} interactive={interactive} positionHandles={positionHandles} />
     </div>
   )
 }

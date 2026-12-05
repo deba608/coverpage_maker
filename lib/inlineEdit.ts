@@ -4,7 +4,7 @@
  * them from ref/handler props.
  */
 
-import type { CSSProperties } from 'react'
+import { createElement, type CSSProperties, type ReactNode } from 'react'
 import type { BrandConfig, TextFormat } from './templates/types'
 
 export function textFormatStyle(format: TextFormat): CSSProperties {
@@ -22,6 +22,12 @@ export function textFormatStyle(format: TextFormat): CSSProperties {
   }
 }
 
+export function highlightText(content: ReactNode, color?: string) {
+  return color && color !== 'transparent'
+    ? createElement('span', { 'data-highlight': '', style: { backgroundColor: color } }, content)
+    : content
+}
+
 /** Relative offsets preserve each flow layout's original alignment and spacing. */
 export function textElementProps(brand: BrandConfig, key: string, interactive?: boolean) {
   const element = brand.textElements?.[key]
@@ -33,7 +39,6 @@ export function textElementProps(brand: BrandConfig, key: string, interactive?: 
       top: element.yMm === undefined ? undefined : `${element.yMm}mm`,
       ...textFormatStyle(element),
       display: element.align ? 'block' : undefined,
-      backgroundColor: element.highlight,
     } : undefined,
   }
 }

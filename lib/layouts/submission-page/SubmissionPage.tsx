@@ -2,7 +2,8 @@
  * layouts must render via renderToStaticMarkup in the PDF route. */
 import type { FieldDef, LayoutProps } from '@/lib/templates/types'
 import { fieldsInSlot } from '@/lib/templates/types'
-import { focusAndSelect, textElementProps } from '@/lib/inlineEdit'
+import { focusAndSelect, highlightText, textElementProps } from '@/lib/inlineEdit'
+import { PageAttachments } from '@/lib/layouts/PageAttachments'
 import './submission-page.css'
 
 const FONT_STACKS: Record<string, string> = {
@@ -102,15 +103,17 @@ export function SubmissionPage({
     }
   }
 
+  const marked = (key: string, text: string) => highlightText(text, brand.textElements?.[key]?.highlight)
+
   const show = (field: FieldDef) => {
     const v = values[field.key]?.trim()
-    if (v) return <span {...valueProps(field)}>{v}</span>
+    if (v) return <span {...valueProps(field)}>{marked('field:' + field.key, v)}</span>
     // Placeholder text is for the on-screen editor. The printed/exported page
     // keeps an empty value empty.
     if (!interactive) return <span {...valueProps(field)} />
     return (
       <span className="sp-placeholder" {...valueProps(field)}>
-        [{field.label}]
+        {marked('field:' + field.key, `[${field.label}]`)}
       </span>
     )
   }
@@ -143,12 +146,12 @@ export function SubmissionPage({
         <div className="sp-header" {...zoneProps('title')}>
           {(brand.docType || interactive) && (
             <p className="sp-doc-type" {...brandProps('docType')}>
-              {brand.docType || (interactive ? '[Doc Type]' : '')}
+              {marked('docType', brand.docType || (interactive ? '[Doc Type]' : ''))}
             </p>
           )}
           {(brand.docConnector || interactive) && (
             <p className="sp-connector" {...brandProps('docConnector')}>
-              {brand.docConnector || (interactive ? '[on]' : '')}
+              {marked('docConnector', brand.docConnector || (interactive ? '[on]' : ''))}
             </p>
           )}
           {title && (
@@ -200,8 +203,8 @@ export function SubmissionPage({
         {maxRows > 0 && (
           <div className="sp-submitted" {...zoneProps('details')}>
             <div className="sp-submitted-row sp-submitted-heading">
-              <span className="sp-submitted-left" {...brandProps('detailsHeading')}>{leftHeading}</span>
-              <span className="sp-submitted-right" {...brandProps('rightHeading')}>{rightHeading}</span>
+              <span className="sp-submitted-left" {...brandProps('detailsHeading')}>{marked('detailsHeading', leftHeading)}</span>
+              <span className="sp-submitted-right" {...brandProps('rightHeading')}>{marked('rightHeading', rightHeading)}</span>
             </div>
             {Array.from({ length: maxRows }, (_, i) => (
               <div className="sp-submitted-row" key={i}>
@@ -231,15 +234,16 @@ export function SubmissionPage({
             : {})}
         >
           {brand.institution.map((line, i) => (
-            <h1 className="sp-institution" key={i} {...brandProps(`institution.${i}`)}>{line}</h1>
+            <h1 className="sp-institution" key={i} {...brandProps(`institution.${i}`)}>{marked(`institution.${i}`, line)}</h1>
           ))}
           {(brand.address || interactive) && (
             <p className="sp-address" {...brandProps('address')}>
-              {brand.address || (interactive ? '[Address]' : '')}
+              {marked('address', brand.address || (interactive ? '[Address]' : ''))}
             </p>
           )}
         </div>
       </div>
+      <PageAttachments brand={brand} interactive={interactive} positionHandles={positionHandles} />
     </div>
   )
 }

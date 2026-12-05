@@ -3,6 +3,7 @@ import type {
   CoverLine,
   FieldDef,
   LayoutId,
+  PageAttachment,
   SlotId,
   TemplateMeta,
   TextFormat,
@@ -27,6 +28,10 @@ export interface BrandOverrides {
    * simply prints blank.
    */
   fieldsByTemplate?: Record<string, FieldDef[]>
+  /** Template fields the user chose to hide. */
+  hiddenFieldsByTemplate?: Record<string, string[]>
+  /** Photos inserted by the user, keyed by template. */
+  attachmentsByTemplate?: Record<string, PageAttachment[]>
   border?: BrandConfig['border']
   font?: BrandConfig['font']
   accentColor?: string
@@ -86,12 +91,19 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
   if (lines && brand.coverLines) {
     brand.coverLines = brand.coverLines.map((line, i) => ({ ...line, ...lines[i] }))
   }
-  const extraFields = o!.fieldsByTemplate?.[meta.id]
-  return {
-    ...meta,
-    brand,
-    fields: extraFields?.length ? [...meta.fields, ...extraFields] : meta.fields,
-  }
+  const attachments = o!.attachmentsByTemplate?.[meta.id]
+  if (attachments) brand.attachments = attachments
+
+  const hidden = new Set(o!.hiddenFieldsByTemplate?.[meta.id] ?? [])
+  const extraFields = (o!.fieldsByTemplate?.[meta.id] ?? []).filter(
+    (field) => !hidden.has(field.key),
+  )
+  const fields =
+    hidden.size === 0 && extraFields.length === 0
+      ? meta.fields
+      : [...meta.fields.filter((field) => !hidden.has(field.key)), ...extraFields]
+
+  return { ...meta, brand, fields }
 }
 
 /**
@@ -126,12 +138,20 @@ export function customFieldKey(label: string, existing: Iterable<string>): strin
   return `${base}-${n}`
 }
 
+export interface DecodedImage {
+  /** PNG data URI, at most 1MB so the render route accepts it. */
+  src: string
+  /** Natural pixel size after downscaling - used to keep the aspect ratio. */
+  width: number
+  height: number
+}
+
 /**
  * Reads an uploaded image, downscales it to fit maxPx, and returns a PNG data
  * URI small enough for the render route's 1MB asset cap. Rejects on anything
  * that isn't a decodable image.
  */
-export function fileToLogoDataUri(file: File, maxPx = 800): Promise<string> {
+export function fileToImageDataUri(file: File, maxPx = 800): Promise<DecodedImage> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file)
     const img = new Image()
@@ -146,9 +166,11 @@ export function fileToLogoDataUri(file: File, maxPx = 800): Promise<string> {
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
       const uri = canvas.toDataURL('image/png')
       if (uri.length > 1_000_000) {
-        return reject(new Error('Logo is too detailed even after resizing - try a simpler image'))
+        return reject(
+          new Error('That image is too detailed even after resizing - try a simpler image'),
+        )
       }
-      resolve(uri)
+      resolve({ src: uri, width: canvas.width, height: canvas.height })
     }
     img.onerror = () => {
       URL.revokeObjectURL(url)
@@ -156,4 +178,8 @@ export function fileToLogoDataUri(file: File, maxPx = 800): Promise<string> {
     }
     img.src = url
   })
+}
+
+export async function fileToLogoDataUri(file: File, maxPx = 800): Promise<string> {
+  return (await fileToImageDataUri(file, maxPx)).src
 }
