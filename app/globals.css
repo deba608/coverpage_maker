@@ -255,7 +255,7 @@ select.field-input::-webkit-inner-spin-button {
 }
 
 
-.editor-command-row [role="group"] > button[aria-label] {
+.editor-command-row [role="group"] > button[aria-label]:not([data-show-label]) {
   width: 1.75rem;
   flex-shrink: 0;
 }
