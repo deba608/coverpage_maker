@@ -1200,7 +1200,7 @@ export function ElementSelector({
     <div className="relative lg:contents">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
       {/* ── Toolbar: history, content tools, preview modes ── */}
-      <div className="editor-command-row mb-1 flex min-w-0 flex-nowrap items-center gap-1 overflow-x-auto">
+      <div className="editor-command-row mb-1.5 flex min-w-0 flex-wrap items-center gap-1.5">
         <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
           role="group" aria-label="Edit history">
           <ToolButton label="Undo (Ctrl+Z)" onClick={onUndo} disabled={!canUndo}>
