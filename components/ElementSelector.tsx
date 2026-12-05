@@ -36,6 +36,10 @@ interface Props {
   onRequestEdit?: (key: string) => void
   onRequestBrandEdit?: (key: string) => void
   scale: number
+  onUndo?: () => void
+  onRedo?: () => void
+  canUndo?: boolean
+  canRedo?: boolean
 }
 
 /* ── tiny reusable controls ── */
@@ -141,6 +145,10 @@ export function ElementSelector({
   onRequestEdit,
   onRequestBrandEdit,
   scale,
+  onUndo,
+  onRedo,
+  canUndo = false,
+  canRedo = false,
 }: Props) {
   const [popover, setPopover] = useState<PopoverState | null>(null)
   const pageRef = useRef<HTMLDivElement>(null)
@@ -234,13 +242,28 @@ export function ElementSelector({
     }
   }, [popover, dismissPopover])
 
-  // Escape closes popover
   useEffect(() => {
     if (!popover) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPopover(null) }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [popover])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).closest('input, textarea, [contenteditable]')) return
+      if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+        e.preventDefault()
+        onUndo?.()
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+        e.preventDefault()
+        onRedo?.()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onUndo, onRedo])
 
   function hitElement(e: React.MouseEvent): HTMLElement {
     const els = document.elementsFromPoint(e.clientX, e.clientY)
@@ -562,9 +585,28 @@ export function ElementSelector({
 
   return (
     <div className="relative">
+      {/* ── Toolbar: undo / redo / reset ── */}
+      <div className="mb-1.5 flex items-center gap-1">
+        <button type="button" onClick={onUndo} disabled={!canUndo}
+          className="rounded p-1 text-pencil enabled:hover:bg-rule/30 disabled:opacity-30"
+          title="Undo (Ctrl+Z)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 0 1 3-6.36A9 9 0 0 1 21 13a9 9 0 0 1-9 9 9 9 0 0 1-6.36-2.64"/></svg>
+        </button>
+        <button type="button" onClick={onRedo} disabled={!canRedo}
+          className="rounded p-1 text-pencil enabled:hover:bg-rule/30 disabled:opacity-30"
+          title="Redo (Ctrl+Y)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 7v6h-6"/><path d="M21 13a9 9 0 0 0-3-6.36A9 9 0 0 0 3 13a9 9 0 0 0 9 9 9 9 0 0 0 6.36-2.64"/></svg>
+        </button>
+        <button type="button" onClick={() => onChange({})}
+          className="ml-auto rounded px-2 py-0.5 text-[10px] text-pencil hover:bg-rule/30"
+          title="Reset all to template defaults">
+          Reset all
+        </button>
+      </div>
+
       <p className="sr-only">
-        Preview editing. Tab to the logo move and resize handles, then use the
-        arrow keys to nudge; hold Shift for larger steps.
+        Click a section to edit. Double-click text to edit inline.
+        Ctrl+Z to undo, Ctrl+Y to redo.
       </p>
       <div
         ref={pageRef}
@@ -583,40 +625,23 @@ export function ElementSelector({
       {popover && (
         <div
           ref={popoverRef}
-          className="absolute left-0 right-0 z-30 rounded-lg border border-rule bg-sheet p-3 shadow-lg"
+          className="absolute left-2 right-2 z-30 rounded-md border border-rule bg-sheet/95 px-3 py-2 shadow-md backdrop-blur-sm"
           style={{ top: popover.topPx }}
         >
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-2 mb-1.5">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-pencil">
               {tabLabel(popover.zone)}
             </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => resetZone(popover.zone)}
-                className="text-[10px] text-pencil hover:text-ink"
-                title={`Reset ${tabLabel(popover.zone).toLowerCase()} to defaults`}
-              >
-                Reset
-              </button>
-              <span className="text-rule">|</span>
-              <button
-                type="button"
-                onClick={() => onChange({})}
-                className="text-[10px] text-pencil hover:text-ink"
-                title="Reset all customizations to template defaults"
-              >
-                Reset all
-              </button>
-              <button
-                type="button"
-                onClick={() => setPopover(null)}
-                className="text-pencil hover:text-ink text-xs leading-none px-1"
-                aria-label="Close"
-              >
-                x
-              </button>
-            </div>
+            <button type="button" onClick={() => resetZone(popover.zone)}
+              className="text-[10px] text-pencil hover:text-ink"
+              title={`Reset ${tabLabel(popover.zone).toLowerCase()}`}>
+              Reset
+            </button>
+            <button type="button" onClick={() => setPopover(null)}
+              className="ml-auto text-pencil hover:text-ink text-sm leading-none"
+              aria-label="Close">
+              ×
+            </button>
           </div>
           {renderPopoverContent(popover.zone)}
         </div>
