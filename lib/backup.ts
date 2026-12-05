@@ -58,10 +58,17 @@ export function restoreBackup(text: string): RestoredBackup {
       failedSaves++
     }
   }
+  const rawOverrides = parsed.data.overrides ?? {}
+  // v1 backups stored per-template overrides; v2 stores under __shared__.
+  // Merge all entries into one shared set (last wins on conflict).
+  let merged: BrandOverrides = {}
+  for (const val of Object.values(rawOverrides)) {
+    merged = { ...merged, ...(val as BrandOverrides) }
+  }
   return {
     templates,
     failedSaves,
-    overrides: (parsed.data.overrides ?? {}) as OverridesByTemplate,
+    overrides: merged,
     values: parsed.data.values ?? {},
   }
 }
