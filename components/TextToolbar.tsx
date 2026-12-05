@@ -123,13 +123,13 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
   const nextCase: TextFormat['textTransform'] = textCase === 'uppercase' ? 'lowercase' : textCase === 'lowercase' ? 'capitalize' : textCase === 'capitalize' ? 'none' : 'uppercase'
   const caseLabel = textCase === 'uppercase' ? 'AA' : textCase === 'lowercase' ? 'aa' : textCase === 'capitalize' ? 'Aa' : 'Ab'
 
-  const button = 'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded hover:bg-rule/35 focus-visible:outline-2 aria-pressed:bg-ink aria-pressed:text-sheet'
-  const divider = <span aria-hidden className="h-4 w-px shrink-0 bg-rule" />
+  const button = 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors hover:bg-rule/35 focus-visible:outline-2 aria-pressed:bg-ink aria-pressed:text-sheet'
+  const divider = <span aria-hidden className="mx-px h-3.5 w-px shrink-0 bg-rule" />
   return <div className="relative mb-2 min-w-0">
-    <div className="flex min-w-0 flex-wrap items-center gap-y-0.5 rounded-md border border-rule bg-sheet p-0.5 text-xs">
+    <div className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-md border border-rule bg-sheet p-1 text-xs">
       <fieldset disabled={!formats.length} aria-label="Text formatting"
-        className="flex min-w-0 flex-1 flex-nowrap items-center overflow-x-auto disabled:opacity-55">
-      <select aria-label="Font family" title="Font family" className="h-7 w-24 shrink-0 rounded border border-rule/60 bg-paper/50 px-1 !outline-none focus:border-ink/80"
+        className="flex flex-wrap items-center gap-0.5 disabled:opacity-55">
+      <select aria-label="Font family" title="Font family" className="h-6 w-[88px] shrink-0 rounded border border-rule/60 bg-paper/50 px-1 text-[11px] !outline-none focus:border-ink/80 disabled:opacity-55"
         value={common('typeface') ?? ''} onChange={e => onFormat({ typeface: e.target.value as TextFormat['typeface'] })}>
         <option value="" disabled>Font</option>
         {textFonts.map(font => <option key={font}>{font}</option>)}
@@ -138,7 +138,7 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
         onClick={() => onFormat({ sizePt: Math.max(4, (size ?? 12) - 1) })}>−</button>
       <input key={JSON.stringify([selected, size])} type="number" aria-label="Selected text size" title="Font size in points"
         min={4} max={72} step="0.1" placeholder="pt" defaultValue={size ?? ''}
-        className="h-7 w-8 shrink-0 rounded border border-rule/60 bg-paper/50 text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        className="h-6 w-7 shrink-0 rounded border border-rule/60 bg-paper/50 text-center text-[11px] tabular-nums !outline-none focus:border-ink/80 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
         onBlur={e => {
           const n = e.target.valueAsNumber
@@ -196,7 +196,7 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
       {divider}
       <button type="button" aria-label="Rulers" title={rulers ? "Hide page rulers" : "Show page rulers"} aria-pressed={rulers} className={button}
         onClick={() => onRulersChange(!rulers)}>
-        <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <rect x="2" y="8" width="20" height="8" rx="1" />
           <path d="M6 8v3M10 8v4M14 8v3M18 8v4" />
         </svg>
