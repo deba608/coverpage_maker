@@ -31,12 +31,36 @@ describe('ClassicSeal', () => {
     for (const line of meta.brand.institution) expect(html).toContain(line)
   })
 
-  it('renders placeholders, not blanks, with empty values', () => {
-    const html = renderToStaticMarkup(
+  it('shows placeholders only in the interactive preview, keeping print blank', () => {
+    const pdf = renderToStaticMarkup(
       <ClassicSeal brand={meta.brand} fields={meta.fields} values={{}} />,
     )
-    expect(html).toContain('[Lab Name]')
-    expect(html).toContain('[Name]')
+    expect(pdf).not.toContain('[Lab Name]')
+    expect(pdf).not.toContain('[Name]')
+
+    const preview = renderToStaticMarkup(
+      <ClassicSeal brand={meta.brand} fields={meta.fields} values={{}} interactive />,
+    )
+    expect(preview).toContain('[Lab Name]')
+    expect(preview).toContain('[Name]')
+  })
+
+  it('prints user-added fields and leaves an unfilled one blank', () => {
+    const fields: FieldDef[] = [
+      ...meta.fields,
+      { key: 'subjectCode', label: 'Subject code', type: 'text', slot: 'details' },
+      { key: 'date', label: 'Date', type: 'text', slot: 'details' },
+    ]
+    const html = renderToStaticMarkup(
+      <ClassicSeal
+        brand={meta.brand}
+        fields={fields}
+        values={{ ...full, subjectCode: 'CS-401' }}
+      />,
+    )
+    expect(html).toContain('Subject code')
+    expect(html).toContain('CS-401')
+    expect(html).not.toContain('[Date]')
   })
 
   it('is generic: renders a different brand with no logo and one heading line', () => {

@@ -1,4 +1,11 @@
-import type { BrandConfig, CoverLine, TemplateMeta } from '@/lib/templates/types'
+import type {
+  BrandConfig,
+  CoverLine,
+  FieldDef,
+  LayoutId,
+  SlotId,
+  TemplateMeta,
+} from '@/lib/templates/types'
 
 /**
  * User tweaks layered over a template's brand config. Every key is optional -
@@ -13,6 +20,12 @@ export type LineAdjustments = Partial<Pick<CoverLine, 'xMm' | 'yMm' | 'widthMm' 
 export interface BrandOverrides {
   elementsByTemplate?: Record<string, NonNullable<BrandConfig["textElements"]>>
   linesByTemplate?: Record<string, Record<number, LineAdjustments>>
+  /**
+   * Extra fields the user added to a template. They are appended to the
+   * template's declared fields and never required, so a blank extra field
+   * simply prints blank.
+   */
+  fieldsByTemplate?: Record<string, FieldDef[]>
   border?: BrandConfig['border']
   font?: BrandConfig['font']
   accentColor?: string
@@ -72,7 +85,44 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
   if (lines && brand.coverLines) {
     brand.coverLines = brand.coverLines.map((line, i) => ({ ...line, ...lines[i] }))
   }
-  return { ...meta, brand }
+  const extraFields = o!.fieldsByTemplate?.[meta.id]
+  return {
+    ...meta,
+    brand,
+    fields: extraFields?.length ? [...meta.fields, ...extraFields] : meta.fields,
+  }
+}
+
+/**
+ * Where an extra field can be placed for each layout. Only positions a layout
+ * actually renders are offered - adding a second title field would be accepted
+ * by the schema but silently ignored by the page.
+ */
+export const EXTRA_FIELD_SLOTS: Partial<
+  Record<LayoutId, readonly { id: SlotId; label: string }[]>
+> = {
+  'classic-seal': [{ id: 'details', label: 'Details list' }],
+  'submission-page': [
+    { id: 'left', label: 'Left column' },
+    { id: 'right', label: 'Right column' },
+  ],
+  // Word-cover fields print where a `{fieldKey}` token appears in a line.
+  'word-cover': [{ id: 'details', label: 'Cover line' }],
+}
+
+/** Turns a human label into a stable, unique field key. */
+export function customFieldKey(label: string, existing: Iterable<string>): string {
+  const base =
+    label
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'field'
+  const taken = new Set(existing)
+  if (!taken.has(base)) return base
+  let n = 2
+  while (taken.has(`${base}-${n}`)) n += 1
+  return `${base}-${n}`
 }
 
 /**

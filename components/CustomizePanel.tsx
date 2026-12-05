@@ -61,6 +61,10 @@ export function CustomizePanel({
     }
   }
 
+  // Extra fields are content, not styling - "Reset to template" keeps them.
+  const styleOverrides = { ...overrides }
+  delete styleOverrides.fieldsByTemplate
+
   const effective = {
     border: overrides.border ?? brand.border,
     font: overrides.font ?? brand.font,
@@ -297,8 +301,8 @@ export function CustomizePanel({
             />
           </label>
 
-          {hasOverrides(overrides) && (
-            <button type="button" className="btn-ghost" onClick={() => onChange({})}>
+          {hasOverrides(styleOverrides) && (
+            <button type="button" className="btn-ghost" onClick={() => onChange(overrides.fieldsByTemplate ? { fieldsByTemplate: overrides.fieldsByTemplate } : {})}>
               Reset to template
             </button>
           )}

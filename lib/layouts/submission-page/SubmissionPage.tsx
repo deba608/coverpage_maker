@@ -104,9 +104,11 @@ export function SubmissionPage({
 
   const show = (field: FieldDef) => {
     const v = values[field.key]?.trim()
-    return v ? (
-      <span {...valueProps(field)}>{v}</span>
-    ) : (
+    if (v) return <span {...valueProps(field)}>{v}</span>
+    // Placeholder text is for the on-screen editor. The printed/exported page
+    // keeps an empty value empty.
+    if (!interactive) return <span {...valueProps(field)} />
+    return (
       <span className="sp-placeholder" {...valueProps(field)}>
         [{field.label}]
       </span>

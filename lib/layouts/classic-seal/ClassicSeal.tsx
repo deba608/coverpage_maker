@@ -130,9 +130,11 @@ export function ClassicSeal({
 
   const show = (field: FieldDef) => {
     const v = values[field.key]?.trim()
-    return v ? (
-      <span {...valueProps(field)}>{v}</span>
-    ) : (
+    if (v) return <span {...valueProps(field)}>{v}</span>
+    // The bracketed label is an editor hint only. Print and PDF keep the field
+    // blank so a coverpage never ships with "[Name]" printed on it.
+    if (!interactive) return <span {...valueProps(field)} />
+    return (
       <span className="cs-placeholder" {...valueProps(field)}>
         [{field.label}]
       </span>
