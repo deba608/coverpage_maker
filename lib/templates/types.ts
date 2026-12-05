@@ -163,6 +163,7 @@ export interface LayoutProps {
    * document.
    */
   interactive?: boolean
+  positionHandles?: boolean
   /** Field key with a live inline editor (interactive mode only). */
   editingKey?: string | null
   /** Blur/Enter ends the edit; the trimmed text becomes the field value. */

@@ -1,4 +1,4 @@
-import type { BrandConfig, TemplateMeta } from '@/lib/templates/types'
+import type { BrandConfig, CoverLine, TemplateMeta } from '@/lib/templates/types'
 
 /**
  * User tweaks layered over a template's brand config. Every key is optional -
@@ -8,7 +8,10 @@ import type { BrandConfig, TemplateMeta } from '@/lib/templates/types'
  * `logo` may be a data URI (uploaded in the browser); the render route already
  * accepts those on the inline-meta path.
  */
+export type LineAdjustments = Partial<Pick<CoverLine, 'xMm' | 'yMm' | 'widthMm' | 'sizePt' | 'text'>>
+
 export interface BrandOverrides {
+  linesByTemplate?: Record<string, Record<number, LineAdjustments>>
   border?: BrandConfig['border']
   font?: BrandConfig['font']
   accentColor?: string
@@ -59,6 +62,10 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
   if (o!.detailsHeading !== undefined) brand.detailsHeading = o!.detailsHeading
   if (o!.docType !== undefined) brand.docType = o!.docType
   if (o!.docConnector !== undefined) brand.docConnector = o!.docConnector
+  const lines = o!.linesByTemplate?.[meta.id]
+  if (lines && brand.coverLines) {
+    brand.coverLines = brand.coverLines.map((line, i) => ({ ...line, ...lines[i] }))
+  }
   return { ...meta, brand }
 }
 

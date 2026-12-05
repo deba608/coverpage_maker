@@ -17,6 +17,7 @@ export function SubmissionPage({
   fields,
   values,
   interactive,
+  positionHandles = interactive,
   editingKey,
   onCommitEdit,
   onCancelEdit,
@@ -159,7 +160,7 @@ export function SubmissionPage({
           <div className="sp-seal" {...zoneProps('seal')}>
             <span
               className="sp-logo-wrap"
-              {...(interactive
+              {...(positionHandles
                 ? {
                     'data-nudge': 'logo-move',
                     tabIndex: 0,
@@ -170,7 +171,7 @@ export function SubmissionPage({
                 : {})}
             >
               <img className="sp-logo" src={brand.logo} alt="" draggable={false} />
-              {interactive && (
+              {positionHandles && (
                 <span
                   className="sp-resize-handle"
                   data-drag-handle="logo"
@@ -212,7 +213,7 @@ export function SubmissionPage({
         <div
           className="sp-footer"
           {...zoneProps('heading')}
-          {...(interactive
+          {...(positionHandles
             ? {
                 'data-nudge': 'content-top',
                 tabIndex: 0,

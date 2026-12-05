@@ -7,7 +7,7 @@ import { Preview } from './Preview'
 import { TemplatePicker } from './TemplatePicker'
 import { CustomizePanel } from './CustomizePanel'
 import { BulkPanel } from './BulkPanel'
-import { ElementSelector } from './ElementSelector'
+import { ElementSelector, type EditorMode } from './ElementSelector'
 import { useLocalStorage } from '@/lib/useLocalStorage'
 import { applyOverrides, hasOverrides, type BrandOverrides } from '@/lib/customize'
 import { getTemplate } from '@/lib/templates/registry'
@@ -32,6 +32,8 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     'coverpage:overrides-shared',
     {},
   )
+  const [undoStack, setUndoStack] = useState<BrandOverrides[]>([])
+  const [redoStack, setRedoStack] = useState<BrandOverrides[]>([])
   const [downloading, setDownloading] = useState(false)
   // Preview zoom, fed back by <Preview> - drag math converts screen px to mm
   // with it. Starts at the same default Preview uses pre-measurement.
@@ -39,6 +41,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   const onScale = useCallback((s: number) => setPreviewScale(s), [])
   // Inline editing session: which field's value is being typed on the page.
   // Lives with the other hooks - it must not sit below the early returns.
+  const [editorMode, setEditorMode] = useState<EditorMode>('text')
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [editingBrandKey, setEditingBrandKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -89,12 +92,6 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
 
   const complete = isComplete(meta.fields, values)
 
-  const undoStack = useRef<string[]>([])
-  const redoStack = useRef<string[]>([])
-  const lastSnapshot = useRef(JSON.stringify(overrides))
-  const canUndo = undoStack.current.length > 0
-  const canRedo = redoStack.current.length > 0
-
   function commitEdit(key: string, raw: string) {
     setValues({ ...values, [key]: raw.trim() })
     setEditingKey(null)
@@ -119,31 +116,29 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     setEditingBrandKey(null)
   }
 
-  function setOverrides(next: BrandOverrides) {
-    const snap = JSON.stringify(next)
-    if (snap !== lastSnapshot.current) {
-      undoStack.current.push(lastSnapshot.current)
-      if (undoStack.current.length > 50) undoStack.current.shift()
-      redoStack.current = []
-      lastSnapshot.current = snap
+  function setOverrides(next: BrandOverrides, continueDrag = false) {
+    if (JSON.stringify(next) === JSON.stringify(overrides)) return
+    if (!continueDrag) {
+      setUndoStack(stack => [...stack.slice(-49), overrides])
+      setRedoStack([])
     }
     setOverridesRaw(next)
   }
 
   function undo() {
-    const prev = undoStack.current.pop()
-    if (prev === undefined) return
-    redoStack.current.push(lastSnapshot.current)
-    lastSnapshot.current = prev
-    setOverridesRaw(JSON.parse(prev))
+    const previous = undoStack.at(-1)
+    if (!previous) return
+    setUndoStack(stack => stack.slice(0, -1))
+    setRedoStack(stack => [...stack, overrides])
+    setOverridesRaw(previous)
   }
 
   function redo() {
-    const next = redoStack.current.pop()
-    if (next === undefined) return
-    undoStack.current.push(lastSnapshot.current)
-    lastSnapshot.current = next
-    setOverridesRaw(JSON.parse(next))
+    const next = redoStack.at(-1)
+    if (!next) return
+    setRedoStack(stack => stack.slice(0, -1))
+    setUndoStack(stack => [...stack, overrides])
+    setOverridesRaw(next)
   }
 
   // Overridden templates must travel inline: the registry copy on the server
@@ -171,7 +166,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     try {
       const restored = restoreBackup(await file.text())
       setCustomTemplates(listCustomTemplates())
-      setOverridesRaw({ ...overrides, ...restored.overrides })
+      setOverrides({ ...overrides, ...restored.overrides })
       setValues({ ...values, ...restored.values })
       setNotice(
         `Backup restored: ${restored.templates.length} template${
@@ -299,6 +294,14 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_minmax(280px,400px)]">
         <section aria-label="Preview" className="min-w-0 lg:sticky lg:top-8">
           <ElementSelector
+            key={meta.id}
+            templateId={meta.id}
+            editorMode={editorMode}
+            onModeChange={mode => {
+              setEditingKey(null)
+              setEditingBrandKey(null)
+              setEditorMode(mode)
+            }}
             brand={baseMeta.brand}
             overrides={overrides}
             onChange={setOverrides}
@@ -308,14 +311,15 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             scale={previewScale}
             onUndo={undo}
             onRedo={redo}
-            canUndo={canUndo}
-            canRedo={canRedo}
+            canUndo={undoStack.length > 0}
+            canRedo={redoStack.length > 0}
           >
             <Preview onScale={onScale}>
               <Component
                 brand={meta.brand}
                 fields={meta.fields}
                 values={values}
+                positionHandles={editorMode === 'position'}
                 interactive
                 editingKey={editingKey}
                 onCommitEdit={commitEdit}

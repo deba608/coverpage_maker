@@ -42,6 +42,7 @@ export function WordCover({
   fields,
   values,
   interactive,
+  positionHandles = interactive,
   editingKey,
   onCommitEdit,
   onCancelEdit,
@@ -192,7 +193,8 @@ export function WordCover({
         <div
           key={`line-${i}`}
           className="wc-line"
-          data-zone={zoneFor(line)}
+          data-zone={interactive ? zoneFor(line) : undefined}
+          data-line-index={interactive ? i : undefined}
           style={
             {
               left: `${line.xMm ?? 25.4}mm`,
@@ -226,7 +228,7 @@ export function WordCover({
             {...(isLogo
               ? {
                   ...zoneProps('seal'),
-                  ...(interactive
+                  ...(positionHandles
                     ? {
                         'data-nudge': 'logo-move',
                         tabIndex: 0,
@@ -239,7 +241,7 @@ export function WordCover({
               : {})}
           >
             <img src={src} alt="" draggable={false} />
-            {interactive && isLogo && (
+            {positionHandles && isLogo && (
               <span
                 className="wc-resize"
                 data-drag-handle="logo"
