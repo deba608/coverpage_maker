@@ -40,6 +40,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   // Inline editing session: which field's value is being typed on the page.
   // Lives with the other hooks - it must not sit below the early returns.
   const [editingKey, setEditingKey] = useState<string | null>(null)
+  const [editingBrandKey, setEditingBrandKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const restoreRef = useRef<HTMLInputElement>(null)
@@ -94,6 +95,25 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   function commitEdit(key: string, raw: string) {
     setValues({ ...values, [key]: raw.trim() })
     setEditingKey(null)
+  }
+
+  function commitBrandEdit(key: string, raw: string) {
+    const trimmed = raw.trim()
+    if (key.startsWith('institution.')) {
+      const idx = Number(key.split('.')[1])
+      const inst = [...(overrides.institution ?? baseMeta.brand.institution)]
+      inst[idx] = trimmed
+      setOverrides({ ...overrides, institution: inst })
+    } else if (key === 'address') {
+      setOverrides({ ...overrides, address: trimmed })
+    } else if (key === 'detailsHeading') {
+      setOverrides({ ...overrides, detailsHeading: trimmed })
+    } else if (key === 'docType') {
+      setOverrides({ ...overrides, docType: trimmed })
+    } else if (key === 'docConnector') {
+      setOverrides({ ...overrides, docConnector: trimmed })
+    }
+    setEditingBrandKey(null)
   }
 
   function setOverrides(next: (typeof overridesById)[string]) {
@@ -293,6 +313,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             onChange={setOverrides}
             tabs={getLayout(baseMeta.layout)?.tabs}
             onRequestEdit={setEditingKey}
+            onRequestBrandEdit={setEditingBrandKey}
             scale={previewScale}
           >
             <Preview onScale={onScale}>
@@ -304,6 +325,9 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
                 editingKey={editingKey}
                 onCommitEdit={commitEdit}
                 onCancelEdit={() => setEditingKey(null)}
+                editingBrandKey={editingBrandKey}
+                onCommitBrandEdit={commitBrandEdit}
+                onCancelBrandEdit={() => setEditingBrandKey(null)}
               />
             </Preview>
           </ElementSelector>
