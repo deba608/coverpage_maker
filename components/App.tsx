@@ -9,7 +9,7 @@ import { CustomizePanel } from './CustomizePanel'
 import { BulkPanel } from './BulkPanel'
 import { ElementSelector } from './ElementSelector'
 import { useLocalStorage } from '@/lib/useLocalStorage'
-import { applyOverrides, hasOverrides, type OverridesByTemplate } from '@/lib/customize'
+import { applyOverrides, hasOverrides, type BrandOverrides } from '@/lib/customize'
 import { getTemplate } from '@/lib/templates/registry'
 import { getLayout } from '@/lib/layouts/registry'
 import { deleteCustomTemplate, listCustomTemplates, saveCustomTemplate } from '@/lib/import/storage'
@@ -28,8 +28,8 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   const [customTemplates, setCustomTemplates] = useState<TemplateMeta[]>([])
   const [templateId, setTemplateId] = useLocalStorage('coverpage:template', templates[0]?.id ?? '')
   const [values, setValues] = useLocalStorage<TemplateValues>('coverpage:values', {})
-  const [overridesById, setOverridesById] = useLocalStorage<OverridesByTemplate>(
-    'coverpage:overrides',
+  const [overrides, setOverridesRaw] = useLocalStorage<BrandOverrides>(
+    'coverpage:overrides-shared',
     {},
   )
   const [downloading, setDownloading] = useState(false)
@@ -85,7 +85,6 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   if (!resolved) return null
   const { meta: baseMeta, Component } = resolved
 
-  const overrides = overridesById[baseMeta.id] ?? {}
   const meta = applyOverrides(baseMeta, overrides)
 
   const complete = isComplete(meta.fields, values)
@@ -120,7 +119,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     setEditingBrandKey(null)
   }
 
-  function setOverrides(next: (typeof overridesById)[string]) {
+  function setOverrides(next: BrandOverrides) {
     const snap = JSON.stringify(next)
     if (snap !== lastSnapshot.current) {
       undoStack.current.push(lastSnapshot.current)
@@ -128,7 +127,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
       redoStack.current = []
       lastSnapshot.current = snap
     }
-    setOverridesById({ ...overridesById, [baseMeta.id]: next })
+    setOverridesRaw(next)
   }
 
   function undo() {
@@ -136,7 +135,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     if (prev === undefined) return
     redoStack.current.push(lastSnapshot.current)
     lastSnapshot.current = prev
-    setOverridesById({ ...overridesById, [baseMeta.id]: JSON.parse(prev) })
+    setOverridesRaw(JSON.parse(prev))
   }
 
   function redo() {
@@ -144,7 +143,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     if (next === undefined) return
     undoStack.current.push(lastSnapshot.current)
     lastSnapshot.current = next
-    setOverridesById({ ...overridesById, [baseMeta.id]: JSON.parse(next) })
+    setOverridesRaw(JSON.parse(next))
   }
 
   // Overridden templates must travel inline: the registry copy on the server

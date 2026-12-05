@@ -4,7 +4,7 @@ import { z } from 'zod'
 import type { TemplateMeta, TemplateValues } from '@/lib/templates/types'
 import { templateMetaSchema } from '@/lib/templates/schema'
 import { listCustomTemplates, saveCustomTemplate } from '@/lib/import/storage'
-import type { OverridesByTemplate } from '@/lib/customize'
+import type { BrandOverrides } from '@/lib/customize'
 
 /**
  * Everything this browser knows, as one portable JSON file: imported
@@ -20,12 +20,12 @@ const backupSchema = z.object({
   values: z.record(z.string(), z.string()).optional(),
 })
 
-export function buildBackup(overrides: OverridesByTemplate, values: TemplateValues): Blob {
+export function buildBackup(overrides: BrandOverrides, values: TemplateValues): Blob {
   const payload = {
     app: 'coverpage-maker',
     version: 1,
     customTemplates: listCustomTemplates(),
-    overrides,
+    overrides: { __shared__: overrides },
     values,
   }
   return new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
@@ -35,7 +35,7 @@ export interface RestoredBackup {
   templates: TemplateMeta[]
   /** Templates that parsed but could not be written to browser storage. */
   failedSaves: number
-  overrides: OverridesByTemplate
+  overrides: BrandOverrides
   values: TemplateValues
 }
 
