@@ -80,6 +80,12 @@ export const coverRuleSchema = z.object({
 })
 
 export const brandConfigSchema = z.object({
+  textElements: z.record(z.string(), z.object({
+    xMm: z.number().min(-210).max(210).optional(),
+    yMm: z.number().min(-297).max(297).optional(),
+    sizePt: z.number().min(4).max(72).optional(),
+    text: z.string().max(300).optional(),
+  })).optional(),
   institution: z.array(z.string().min(1).max(80)).min(1).max(3),
   address: z.string().max(120).optional(),
   logo: assetRef.optional(),

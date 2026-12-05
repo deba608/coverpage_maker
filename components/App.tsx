@@ -112,6 +112,12 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
       setOverrides({ ...overrides, docType: trimmed })
     } else if (key === 'docConnector') {
       setOverrides({ ...overrides, docConnector: trimmed })
+    } else {
+      const elements = overrides.elementsByTemplate?.[meta.id]
+      setOverrides({ ...overrides, elementsByTemplate: {
+        ...overrides.elementsByTemplate,
+        [meta.id]: { ...elements, [key]: { ...meta.brand.textElements?.[key], text: trimmed.slice(0, 300) } },
+      } })
     }
     setEditingBrandKey(null)
   }

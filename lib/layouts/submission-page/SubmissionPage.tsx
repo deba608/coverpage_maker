@@ -2,12 +2,12 @@
  * layouts must render via renderToStaticMarkup in the PDF route. */
 import type { FieldDef, LayoutProps } from '@/lib/templates/types'
 import { fieldsInSlot } from '@/lib/templates/types'
-import { focusAndSelect } from '@/lib/inlineEdit'
+import { focusAndSelect, textElementProps } from '@/lib/inlineEdit'
 import './submission-page.css'
 
 const FONT_STACKS: Record<string, string> = {
   times: "'Tinos', 'Times New Roman', Times, serif",
-  serif: "'Tinos', Georgia, 'Times New Roman', serif",
+  serif: "Georgia, 'Times New Roman', serif",
   sans: 'Arial, Helvetica, sans-serif',
   garamond: "Garamond, 'EB Garamond', 'Tinos', serif",
 }
@@ -33,9 +33,10 @@ export function SubmissionPage({
   const zoneProps = (id: string) => (interactive ? { 'data-zone': id } : {})
 
   const valueProps = (field: FieldDef) => {
-    if (!interactive) return {}
+    const element = textElementProps(brand, 'field:' + field.key, interactive)
+    if (!interactive) return element
     const editing = interactive && editingKey === field.key
-    const base: Record<string, unknown> = { 'data-field-key': field.key }
+    const base: Record<string, unknown> = { ...element, 'data-field-key': field.key }
     if (!editing) return base
 
     return {
@@ -67,9 +68,10 @@ export function SubmissionPage({
   }
 
   const brandProps = (key: string) => {
-    if (!interactive) return {}
+    const element = textElementProps(brand, key, interactive)
+    if (!interactive) return element
     const editing = editingBrandKey === key
-    const base: Record<string, unknown> = { 'data-brand-key': key }
+    const base: Record<string, unknown> = { ...element, 'data-brand-key': key }
     if (!editing) return base
 
     return {
@@ -112,7 +114,7 @@ export function SubmissionPage({
   }
 
   const leftHeading = brand.detailsHeading ?? 'Submitted to'
-  const rightHeading = 'Submitted by'
+  const rightHeading = brand.textElements?.rightHeading?.text ?? 'Submitted by'
   const maxRows = Math.max(leftFields.length, rightFields.length)
 
   return (
@@ -157,7 +159,10 @@ export function SubmissionPage({
 
         {/* ── Seal in the middle ── */}
         {brand.logo && (
-          <div className="sp-seal" {...zoneProps('seal')}>
+          <div className="sp-seal" style={{
+            alignSelf: brand.logoAlign === 'left' ? 'flex-start' : brand.logoAlign === 'right' ? 'flex-end' : 'center',
+            transform: `translate(${brand.logoOffsetXMm ?? 0}mm, ${brand.logoOffsetYMm ?? 0}mm)`,
+          }} {...zoneProps('seal')}>
             <span
               className="sp-logo-wrap"
               {...(positionHandles
@@ -194,7 +199,7 @@ export function SubmissionPage({
           <div className="sp-submitted" {...zoneProps('details')}>
             <div className="sp-submitted-row sp-submitted-heading">
               <span className="sp-submitted-left" {...brandProps('detailsHeading')}>{leftHeading}</span>
-              <span className="sp-submitted-right">{rightHeading}</span>
+              <span className="sp-submitted-right" {...brandProps('rightHeading')}>{rightHeading}</span>
             </div>
             {Array.from({ length: maxRows }, (_, i) => (
               <div className="sp-submitted-row" key={i}>

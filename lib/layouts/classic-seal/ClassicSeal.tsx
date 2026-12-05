@@ -2,7 +2,7 @@
  * layouts must render via renderToStaticMarkup in the PDF route. */
 import type { FieldDef, LayoutProps } from '@/lib/templates/types'
 import { fieldsInSlot } from '@/lib/templates/types'
-import { focusAndSelect } from '@/lib/inlineEdit'
+import { focusAndSelect, textElementProps } from '@/lib/inlineEdit'
 import './classic-seal.css'
 
 // Tinos leads the serif stacks: it is metric-compatible with Times New Roman
@@ -10,7 +10,7 @@ import './classic-seal.css'
 // has no MS fonts at all) all shape text identically.
 const FONT_STACKS: Record<string, string> = {
   times: "'Tinos', 'Times New Roman', Times, serif",
-  serif: "'Tinos', Georgia, 'Times New Roman', serif",
+  serif: "Georgia, 'Times New Roman', serif",
   sans: 'Arial, Helvetica, sans-serif',
   garamond: "Garamond, 'EB Garamond', 'Tinos', serif",
 }
@@ -55,9 +55,10 @@ export function ClassicSeal({
    * so the layout keeps its renderToStaticMarkup purity contract.
    */
   const valueProps = (field: FieldDef) => {
-    if (!interactive) return {}
+    const element = textElementProps(brand, 'field:' + field.key, interactive)
+    if (!interactive) return element
     const editing = interactive && editingKey === field.key
-    const base: Record<string, unknown> = { 'data-field-key': field.key }
+    const base: Record<string, unknown> = { ...element, 'data-field-key': field.key }
     if (!editing) return base
 
 
@@ -93,9 +94,10 @@ export function ClassicSeal({
   }
 
   const brandProps = (key: string) => {
-    if (!interactive) return {}
+    const element = textElementProps(brand, key, interactive)
+    if (!interactive) return element
     const editing = editingBrandKey === key
-    const base: Record<string, unknown> = { 'data-brand-key': key }
+    const base: Record<string, unknown> = { ...element, 'data-brand-key': key }
     if (!editing) return base
 
     return {
@@ -252,8 +254,8 @@ export function ClassicSeal({
               <tbody>
                 {details.map((f) => (
                   <tr key={f.key}>
-                    <td className="cs-details-label">{f.label}</td>
-                    <td className="cs-details-colon">:</td>
+                    <td className="cs-details-label"><span {...brandProps(`label:${f.key}`)}>{brand.textElements?.[`label:${f.key}`]?.text ?? f.label}</span></td>
+                    <td className="cs-details-colon"><span {...brandProps(`separator:${f.key}`)}>{brand.textElements?.[`separator:${f.key}`]?.text ?? ':'}</span></td>
                     <td className={`cs-details-value${fit(f.key, 18, 26)}`}>{show(f)}</td>
                   </tr>
                 ))}
