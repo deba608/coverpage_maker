@@ -81,7 +81,7 @@ it('box-selects text and a logo, moves them together, and resizes only selected 
   const second = page.querySelector<HTMLElement>('[data-line-index="1"]')!
   const logo = page.querySelector<HTMLElement>('[data-nudge="logo-move"]')!
   for (const el of [first, logo]) vi.spyOn(el, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 20, 10, 20))
-  fireEvent.click(screen.getByText('Box select'))
+  fireEvent.click(screen.getByLabelText('Box select'))
   fireEvent.pointerDown(page, { button: 0, clientX: 2, clientY: 2 })
   fireEvent.pointerUp(page, { clientX: 50, clientY: 50 })
   expect(screen.getByText('2 selected')).toBeInTheDocument()
@@ -130,6 +130,10 @@ it.each(['classic-seal', 'submission-page', 'word-cover'])('formats a selected b
   fireEvent.keyDown(screen.getByLabelText('Highlight color'), { key: 'Escape' })
   fireEvent.click(screen.getByRole('button', { name: 'underline' }))
   fireEvent.click(screen.getByRole('button', { name: 'Align right' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Rulers' }))
+  expect(container.querySelector('[data-rulers]')).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Rulers' }))
+  expect(container.querySelector('[data-rulers]')).toBeNull()
   const printed = screen.getByLabelText('Printed page').querySelector<HTMLElement>('.wc-line, .cs-institution, .sp-institution')!
   for (const el of [block, printed]) {
     expect(el.style.fontFamily).toContain('Arial')
@@ -142,4 +146,33 @@ it.each(['classic-seal', 'submission-page', 'word-cover'])('formats a selected b
   fireEvent.click(screen.getByRole('button', { name: 'None' }))
   expect(block.querySelector('[data-highlight]')).toBeNull()
   expect(printed.querySelector('[data-highlight]')).toBeNull()
+})
+
+it('places a field at the clicked A4 point and deletes only a clicked field', () => {
+  const meta = listTemplates().find(item => item.layout === 'word-cover')!
+  const { Component } = getTemplate(meta.id)!
+  function Editor() {
+    const [overrides, setOverrides] = useState<BrandOverrides>({})
+    const updated = templateMetaSchema.parse(applyOverrides(meta, overrides))
+    return <ElementSelector meta={meta} editorMode="text" onModeChange={vi.fn()} templateId={meta.id}
+      brand={meta.brand} overrides={overrides} onChange={setOverrides} scale={0.5}>
+      <Component brand={updated.brand} fields={updated.fields} values={{}} interactive />
+    </ElementSelector>
+  }
+  const { container } = render(<Editor />)
+  const paper = container.querySelector<HTMLElement>('[data-interactive]')!
+  vi.spyOn(paper, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 40, 420, 594))
+  const original = paper.querySelector<HTMLElement>('[data-field-key]')!
+  fireEvent.click(paper, { clientX: 120, clientY: 240 })
+  expect(screen.getByRole('button', { name: 'Delete a field' })).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Add a field' }))
+  fireEvent.change(screen.getByPlaceholderText('e.g. Subject code'), { target: { value: 'Lab date' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Add field' }))
+  const added = screen.getByText('[Lab date]')
+  expect(added.parentElement?.style.left).toBe('50mm')
+  expect(added.parentElement?.style.top).toBe('100mm')
+  fireEvent.click(added)
+  fireEvent.click(screen.getByRole('button', { name: 'Delete a field' }))
+  expect(added).not.toBeInTheDocument()
+  expect(original).toBeInTheDocument()
 })

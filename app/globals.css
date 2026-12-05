@@ -253,3 +253,9 @@ select.field-input::-webkit-inner-spin-button {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
 }
+
+
+.editor-command-row [role="group"] > button[aria-label] {
+  width: 1.75rem;
+  flex-shrink: 0;
+}

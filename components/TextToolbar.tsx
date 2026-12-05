@@ -17,6 +17,8 @@ type Props = {
   selected: string[]
   revision: unknown
   onFormat: (patch: TextFormat) => void
+  rulers: boolean
+  onRulersChange: (open: boolean) => void
 }
 
 function hex(rgb: string) {
@@ -41,7 +43,7 @@ function readFormat(node: HTMLElement): TextFormat {
   }
 }
 
-export function TextToolbar({ page, selected, revision, onFormat }: Props) {
+export function TextToolbar({ page, selected, revision, onFormat, rulers, onRulersChange }: Props) {
   const [formats, setFormats] = useState<TextFormat[]>([])
   useLayoutEffect(() => {
     const nodes = page.current?.querySelectorAll<HTMLElement>('[data-element], [data-line-index]')
@@ -91,12 +93,13 @@ export function TextToolbar({ page, selected, revision, onFormat }: Props) {
     const trigger = paletteOpen === 'color' ? colorButton : highlightButton
         trigger.current?.focus()
   }
-  const button = 'inline-flex size-7 shrink-0 items-center justify-center rounded hover:bg-rule/35 focus-visible:outline-2 aria-pressed:bg-ink aria-pressed:text-sheet'
-  const divider = <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-rule" />
+  const button = 'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded hover:bg-rule/35 focus-visible:outline-2 aria-pressed:bg-ink aria-pressed:text-sheet'
+  const divider = <span aria-hidden className="h-4 w-px shrink-0 bg-rule" />
   return <div className="relative mb-2 min-w-0">
-    <fieldset disabled={!formats.length} aria-label="Text formatting"
-      className="flex min-w-0 flex-nowrap items-center gap-0.5 overflow-x-auto rounded-md border border-rule bg-sheet p-1 text-xs disabled:opacity-55">
-      <select aria-label="Font family" title="Font family" className="h-7 w-28 shrink-0 rounded border border-rule px-1"
+    <div className="flex min-w-0 items-center gap-0 rounded-md border border-rule bg-sheet p-px text-xs">
+      <fieldset disabled={!formats.length} aria-label="Text formatting"
+        className="flex min-w-0 flex-1 flex-nowrap items-center overflow-x-auto disabled:opacity-55">
+      <select aria-label="Font family" title="Font family" className="h-7 w-24 shrink-0 rounded border border-rule px-1"
         value={common('typeface') ?? ''} onChange={e => onFormat({ typeface: e.target.value as TextFormat['typeface'] })}>
         <option value="" disabled>Font</option>
         {textFonts.map(font => <option key={font}>{font}</option>)}
@@ -105,7 +108,7 @@ export function TextToolbar({ page, selected, revision, onFormat }: Props) {
         onClick={() => onFormat({ sizePt: Math.max(4, (size ?? 12) - 1) })}>−</button>
       <input key={JSON.stringify([selected, size])} type="number" aria-label="Selected text size" title="Font size in points"
         min={4} max={72} step="0.1" placeholder="pt" defaultValue={size ?? ''}
-        className="h-7 w-10 shrink-0 rounded border border-rule text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        className="h-7 w-8 shrink-0 rounded border border-rule text-center tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
         onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
         onBlur={e => {
           const n = e.target.valueAsNumber
@@ -144,20 +147,29 @@ export function TextToolbar({ page, selected, revision, onFormat }: Props) {
         </button>
       })}
     </fieldset>
+      {divider}
+      <button type="button" aria-label="Rulers" title={rulers ? "Hide page rulers" : "Show page rulers"} aria-pressed={rulers} className={button}
+        onClick={() => onRulersChange(!rulers)}>
+        <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="2" y="8" width="20" height="8" rx="1" />
+          <path d="M6 8v3M10 8v4M14 8v3M18 8v4" />
+        </svg>
+      </button>
+    </div>
     {paletteOpen && formats.length > 0 && <div id={paletteId} role="group" aria-label={paletteOpen === 'color' ? 'Text color options' : 'Highlight options'} ref={palette}
-      className="absolute right-0 top-full z-40 mt-1 w-72 max-w-full rounded-md border border-rule bg-sheet p-2 text-xs shadow-md">
-      {paletteOpen === 'highlight' && <button type="button" className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-rule/30" onClick={() => highlight('transparent')}>
+      className="absolute right-0 top-full z-40 mt-1 w-52 max-w-full rounded-md border border-rule bg-sheet p-1 text-xs shadow-md">
+      {paletteOpen === 'highlight' && <button type="button" className="flex w-full items-center gap-1.5 rounded px-1 py-0.5 hover:bg-rule/30" onClick={() => highlight('transparent')}>
         <span aria-hidden>⊘</span> None
       </button>}
-      <div className="my-1 grid grid-cols-10 gap-0.5 border-b border-rule pb-2">
+      <div className="my-1 grid grid-cols-10 gap-px border-b border-rule pb-1">
         {swatches.map(color =>
           <button key={color} type="button" title={color.toUpperCase()} aria-label={color.toUpperCase()} aria-pressed={common(paletteOpen) === color}
             className="aspect-square rounded-full border border-black/15 hover:ring-2 focus-visible:ring-2 aria-pressed:ring-2 ring-inset ring-ink"
             style={{ backgroundColor: color }} onClick={() => highlight(color)} />)}
       </div>
-      <label className="flex cursor-pointer items-center justify-between px-2 py-1">Custom color
+      <label className="flex cursor-pointer items-center justify-between px-1 py-0.5">Custom color
         <input type="color" aria-label={paletteOpen === 'color' ? 'Custom text color' : 'Highlight color'} value={common(paletteOpen) ?? (paletteOpen === 'color' ? '#000000' : '#fff176')}
-          className="h-6 w-8" onChange={e => onFormat({ [paletteOpen]: e.target.value })} />
+          className="h-4 w-6" onChange={e => onFormat({ [paletteOpen]: e.target.value })} />
       </label>
       {picker && <button type="button" title="Pick a color from the screen" aria-label="Eyedropper"
         className={button} onClick={async () => {

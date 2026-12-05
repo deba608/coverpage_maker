@@ -26,10 +26,10 @@ export function SubmissionPage({
   onCommitBrandEdit,
   onCancelBrandEdit,
 }: LayoutProps) {
-  const title = fieldsInSlot(fields, 'title')[0]
-  const subtitleFields = fieldsInSlot(fields, 'subtitle')
-  const leftFields = fieldsInSlot(fields, 'left')
-  const rightFields = fieldsInSlot(fields, 'right')
+  const title = fieldsInSlot(brand.fieldRows ?? fields, 'title')[0]
+  const subtitleFields = fieldsInSlot(brand.fieldRows ?? fields, 'subtitle')
+  const leftFields = fieldsInSlot(brand.fieldRows ?? fields, 'left')
+  const rightFields = fieldsInSlot(brand.fieldRows ?? fields, 'right')
 
   const zoneProps = (id: string) => (interactive ? { 'data-zone': id } : {})
 
@@ -106,6 +106,7 @@ export function SubmissionPage({
   const marked = (key: string, text: string) => highlightText(text, brand.textElements?.[key]?.highlight)
 
   const show = (field: FieldDef) => {
+    if (!fields.some(item => item.key === field.key)) return <span aria-hidden> </span>
     const v = values[field.key]?.trim()
     if (v) return <span {...valueProps(field)}>{marked('field:' + field.key, v)}</span>
     // Placeholder text is for the on-screen editor. The printed/exported page
@@ -243,6 +244,13 @@ export function SubmissionPage({
           )}
         </div>
       </div>
+      {fields.map(field => field.position && (
+        <div key={field.key} data-zone={interactive ? 'details' : undefined}
+          style={{ position: 'absolute', zIndex: 5, left: `${field.position.xMm}mm`, top: `${field.position.yMm}mm`,
+            maxWidth: `${210 - field.position.xMm}mm`, overflowWrap: 'anywhere', textAlign: 'left' }}>
+          {show(field)}
+        </div>
+      ))}
       <PageAttachments brand={brand} interactive={interactive} positionHandles={positionHandles} />
     </div>
   )

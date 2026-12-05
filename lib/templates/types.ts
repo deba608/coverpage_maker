@@ -20,6 +20,7 @@ export type FieldType = 'text' | 'select' | 'number' | 'date'
 export type SlotId = 'title' | 'subtitle' | 'details' | 'left' | 'right'
 
 export interface FieldDef {
+  position?: { xMm: number; yMm: number }
   /** Key in the values object. Unique within a template. */
   key: string
   /** Input label, and - for `details` fields - the text left of the colon on the page. */
@@ -113,6 +114,7 @@ export interface TextElementAdjustment extends TextFormat {
 }
 
 export interface BrandConfig {
+  fieldRows?: FieldDef[]
   textElements?: Record<string, TextElementAdjustment>
   /** 1–3 heading lines, rendered largest-first. */
   institution: string[]
@@ -218,5 +220,5 @@ export type LayoutComponent = (props: LayoutProps) => ReactElement
 
 /** Convenience: the fields assigned to one slot, in declaration order. */
 export function fieldsInSlot(fields: readonly FieldDef[], slot: SlotId): FieldDef[] {
-  return fields.filter((f) => f.slot === slot)
+  return fields.filter((f) => !f.position && f.slot === slot)
 }

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- next/image needs the runtime;
  * layouts must render via renderToStaticMarkup in the PDF route. */
 import type { CoverImage, CoverLine, FieldDef, LayoutProps } from '@/lib/templates/types'
-import { focusAndSelect, highlightText, textFormatStyle } from '@/lib/inlineEdit'
+import { textElementProps, focusAndSelect, highlightText, textFormatStyle } from '@/lib/inlineEdit'
 import { PageAttachments } from '@/lib/layouts/PageAttachments'
 import './word-cover.css'
 
@@ -99,7 +99,7 @@ export function WordCover({
           const value = values[field.key]?.trim()
           if (value) {
             out.push(
-              <span key={`${field.key}-${i}`} {...valueProps(field)}>
+              <span data-token-offset={interactive ? at : undefined} key={`${field.key}-${i}`} {...valueProps(field)}>
                 {value}
               </span>,
             )
@@ -107,7 +107,7 @@ export function WordCover({
             // Preview-only hint; blank values stay blank in print and PDF.
             out.push(
               <span
-                key={`${field.key}-${i}`}
+                data-token-offset={interactive ? at : undefined} key={`${field.key}-${i}`}
                 className="wc-placeholder"
                 {...valueProps(field)}
               >
@@ -263,6 +263,13 @@ export function WordCover({
           </div>
         )
       })}
+      {fields.map(field => field.position && (
+        <div key={field.key} data-zone={interactive ? 'details' : undefined}
+          style={{ position: 'absolute', zIndex: 5, left: `${field.position.xMm}mm`, top: `${field.position.yMm}mm`,
+            maxWidth: `${210 - field.position.xMm}mm`, overflowWrap: 'anywhere', textAlign: 'left' }}>
+          <span {...textElementProps(brand, 'field:' + field.key, interactive)} {...valueProps(field)}>{highlightText(values[field.key] || (interactive ? `[${field.label}]` : ''), brand.textElements?.['field:' + field.key]?.highlight)}</span>
+        </div>
+      ))}
       <PageAttachments brand={brand} interactive={interactive} positionHandles={positionHandles} />
     </div>
   )
