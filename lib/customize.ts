@@ -11,6 +11,7 @@ import type { BrandConfig, CoverLine, TemplateMeta } from '@/lib/templates/types
 export type LineAdjustments = Partial<Pick<CoverLine, 'xMm' | 'yMm' | 'widthMm' | 'sizePt' | 'text'>>
 
 export interface BrandOverrides {
+  elementsByTemplate?: Record<string, NonNullable<BrandConfig["textElements"]>>
   linesByTemplate?: Record<string, Record<number, LineAdjustments>>
   border?: BrandConfig['border']
   font?: BrandConfig['font']
@@ -45,7 +46,12 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
   if (!hasOverrides(o)) return meta
   const brand: BrandConfig = { ...meta.brand }
   if (o!.border) brand.border = o!.border
-  if (o!.font) brand.font = o!.font
+  if (o!.font) {
+    brand.font = o!.font
+    brand.coverLines = brand.coverLines?.map(line => ({ ...line, font: undefined }))
+  }
+  const elements = o!.elementsByTemplate?.[meta.id]
+  if (elements) brand.textElements = { ...brand.textElements, ...elements }
   if (o!.accentColor) brand.accentColor = o!.accentColor
   if (o!.logoWidthMm !== undefined) brand.logoWidthMm = o!.logoWidthMm
   if (o!.logoAlign !== undefined) brand.logoAlign = o!.logoAlign

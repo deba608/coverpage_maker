@@ -84,7 +84,15 @@ export interface CoverRule {
  * needs a knob that isn't here, that is evidence it wants a different layout,
  * not a bigger config.
  */
+export interface TextElementAdjustment {
+  xMm?: number
+  yMm?: number
+  sizePt?: number
+  text?: string
+}
+
 export interface BrandConfig {
+  textElements?: Record<string, TextElementAdjustment>
   /** 1–3 heading lines, rendered largest-first. */
   institution: string[]
   address?: string

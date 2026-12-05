@@ -133,7 +133,7 @@
 
 .sp-logo {
   width: var(--sp-logo-width, 40mm);
-  max-height: 50mm;
+  height: auto;
   object-fit: contain;
 }
 

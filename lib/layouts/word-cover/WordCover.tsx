@@ -6,7 +6,7 @@ import './word-cover.css'
 
 const FONT_STACKS: Record<string, string> = {
   times: "'Tinos', 'Times New Roman', Times, serif",
-  serif: "'Tinos', Georgia, 'Times New Roman', serif",
+  serif: "Georgia, 'Times New Roman', serif",
   sans: 'Arial, Helvetica, sans-serif',
   garamond: "Garamond, 'EB Garamond', 'Tinos', serif",
 }
@@ -203,7 +203,7 @@ export function WordCover({
               fontSize: `${line.sizePt}pt`,
               fontWeight: line.bold ? 700 : 400,
               fontStyle: line.italic ? 'italic' : 'normal',
-              fontFamily: COVER_FONT_STACKS[line.font ?? 'times'],
+              fontFamily: line.font ? COVER_FONT_STACKS[line.font] : undefined,
               textAlign: line.align ?? 'center',
               lineHeight: line.lineHeight ?? 1.25,
               '--wc-lh': String(line.lineHeight ?? 1.25),
