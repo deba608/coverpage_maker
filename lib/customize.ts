@@ -5,6 +5,7 @@ import type {
   LayoutId,
   SlotId,
   TemplateMeta,
+  TextFormat,
 } from '@/lib/templates/types'
 
 /**
@@ -15,7 +16,7 @@ import type {
  * `logo` may be a data URI (uploaded in the browser); the render route already
  * accepts those on the inline-meta path.
  */
-export type LineAdjustments = Partial<Pick<CoverLine, 'xMm' | 'yMm' | 'widthMm' | 'sizePt' | 'text'>>
+export type LineAdjustments = TextFormat & Partial<Pick<CoverLine, 'xMm' | 'yMm' | 'widthMm' | 'sizePt' | 'text'>>
 
 export interface BrandOverrides {
   elementsByTemplate?: Record<string, NonNullable<BrandConfig["textElements"]>>

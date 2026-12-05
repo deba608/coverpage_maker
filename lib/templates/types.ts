@@ -35,7 +35,20 @@ export interface FieldDef {
 }
 
 /** A line of the measured Word cover. `{fieldKey}` inserts a field value. */
-export interface CoverLine {
+export const textFonts = ['Arial', 'Times New Roman', 'Georgia', 'Garamond', 'Palatino Linotype', 'Verdana', 'Courier New'] as const
+
+export interface TextFormat {
+  typeface?: typeof textFonts[number]
+  sizePt?: number
+  color?: string
+  highlight?: string
+  bold?: boolean
+  italic?: boolean
+  underline?: boolean
+  align?: 'left' | 'center' | 'right' | 'justify'
+}
+
+export interface CoverLine extends TextFormat {
   /** Text with `{fieldKey}` tokens, e.g. `Roll No. {rollNo}`. */
   text: string
   /** Top of the line box in mm, measured from the source DOCX PDF. */
@@ -45,9 +58,6 @@ export interface CoverLine {
   /** Wrap width in mm. Default 159.2 (A4 minus two 1in margins). */
   widthMm?: number
   sizePt: number
-  bold?: boolean
-  italic?: boolean
-  align?: 'left' | 'center' | 'right'
   /**
    * Typeface family key. `palatino` is only used by the Biotechnology sheet,
    * whose values are set in Palatino Linotype in the source.
@@ -84,7 +94,7 @@ export interface CoverRule {
  * needs a knob that isn't here, that is evidence it wants a different layout,
  * not a bigger config.
  */
-export interface TextElementAdjustment {
+export interface TextElementAdjustment extends TextFormat {
   xMm?: number
   yMm?: number
   sizePt?: number

@@ -4,7 +4,23 @@
  * them from ref/handler props.
  */
 
-import type { BrandConfig } from './templates/types'
+import type { CSSProperties } from 'react'
+import type { BrandConfig, TextFormat } from './templates/types'
+
+export function textFormatStyle(format: TextFormat): CSSProperties {
+  const family = format.typeface
+  const fallback = family === 'Courier New' ? 'monospace'
+    : family === 'Arial' || family === 'Verdana' ? 'sans-serif' : "'Tinos', serif"
+  return {
+    ...(family && { fontFamily: `'${family}', ${fallback}` }),
+    ...(format.sizePt !== undefined && { fontSize: `${format.sizePt}pt` }),
+    color: format.color,
+    ...(format.bold !== undefined && { fontWeight: format.bold ? 700 : 400 }),
+    ...(format.italic !== undefined && { fontStyle: format.italic ? 'italic' : 'normal' }),
+    ...(format.underline !== undefined && { textDecoration: format.underline ? 'underline' : 'none' }),
+    ...(format.align && { textAlign: format.align }),
+  }
+}
 
 /** Relative offsets preserve each flow layout's original alignment and spacing. */
 export function textElementProps(brand: BrandConfig, key: string, interactive?: boolean) {
@@ -15,7 +31,9 @@ export function textElementProps(brand: BrandConfig, key: string, interactive?: 
       position: 'relative' as const,
       left: element.xMm === undefined ? undefined : `${element.xMm}mm`,
       top: element.yMm === undefined ? undefined : `${element.yMm}mm`,
-      fontSize: element.sizePt === undefined ? undefined : `${element.sizePt}pt`,
+      ...textFormatStyle(element),
+      display: element.align ? 'block' : undefined,
+      backgroundColor: element.highlight,
     } : undefined,
   }
 }
