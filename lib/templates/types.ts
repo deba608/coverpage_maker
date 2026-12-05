@@ -137,9 +137,23 @@ export interface BrandConfig {
   /** Connector word between docType and topic, e.g. "on". Empty hides it. */
   docConnector?: string
   font: 'serif' | 'sans' | 'times' | 'garamond'
-  border: 'double' | 'single' | 'triple' | 'word-triple' | 'twisted' | 'none'
+  border:
+    | 'double'
+    | 'single'
+    | 'triple'
+    | 'word-triple'
+    | 'twisted'
+    | 'dashed'
+    | 'dotted'
+    | 'thick-thin'
+    | 'corner-accent'
+    | 'none'
   /** Exact Word page border colour; falls back to accentColor. */
   borderColor?: string
+  /** Border stroke width in mm (0.2-5). */
+  borderWidthMm?: number
+  /** Border corner radius in mm (0-20). */
+  borderRadiusMm?: number
   /** Hex colour for rules and headings. Default #000. */
   accentColor?: string
   /** Heading above the details table. Default "Submitted By :-". Empty string hides it. */

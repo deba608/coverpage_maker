@@ -34,24 +34,66 @@
 .cs-border {
   position: absolute;
   inset: var(--cs-border-inset, 12mm);
-  border-radius: 4mm;
+  border-radius: var(--cs-border-radius, 4mm);
+  color: var(--cs-border-color, var(--cs-accent, #000));
   pointer-events: none;
 }
 
 .cs-page[data-border='single'] .cs-border {
-  border: 1.2mm solid var(--cs-accent, #000);
+  border: var(--cs-border-width, 1.2mm) solid var(--cs-border-color, var(--cs-accent, #000));
+}
+
+.cs-page[data-border='dashed'] .cs-border {
+  border: var(--cs-border-width, 1.2mm) dashed var(--cs-border-color, var(--cs-accent, #000));
+}
+
+.cs-page[data-border='dotted'] .cs-border {
+  border: var(--cs-border-width, 1.2mm) dotted var(--cs-border-color, var(--cs-accent, #000));
 }
 
 .cs-page[data-border='double'] .cs-border {
-  border: 1.2mm solid var(--cs-accent, #000);
+  border: var(--cs-border-width, 1.2mm) solid var(--cs-border-color, var(--cs-accent, #000));
 }
 
 .cs-page[data-border='double'] .cs-border::after {
   content: '';
   position: absolute;
   inset: 1.6mm;
-  border: 0.4mm solid var(--cs-accent, #000);
-  border-radius: 2.8mm;
+  border: calc(var(--cs-border-width, 1.2mm) * 0.35) solid var(--cs-border-color, var(--cs-accent, #000));
+  border-radius: max(0mm, calc(var(--cs-border-radius, 4mm) - 1.2mm));
+}
+
+.cs-page[data-border='thick-thin'] .cs-border {
+  border: var(--cs-border-width, 1.6mm) solid var(--cs-border-color, var(--cs-accent, #000));
+}
+
+.cs-page[data-border='thick-thin'] .cs-border::after {
+  content: '';
+  position: absolute;
+  inset: 1.2mm;
+  border: calc(var(--cs-border-width, 1.6mm) * 0.25) solid var(--cs-border-color, var(--cs-accent, #000));
+  border-radius: max(0mm, calc(var(--cs-border-radius, 4mm) - 1mm));
+}
+
+.cs-page[data-border='corner-accent'] .cs-border {
+  border: calc(var(--cs-border-width, 1.2mm) * 0.35) solid var(--cs-border-color, var(--cs-accent, #000));
+}
+
+.cs-page[data-border='corner-accent'] .cs-border::before {
+  content: '';
+  position: absolute;
+  inset: -1.2mm;
+  --c: var(--cs-border-color, var(--cs-accent, #000));
+  --t: var(--cs-border-width, 1.2mm);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) 10mm no-repeat;
 }
 
 .cs-page[data-border='none'] .cs-border {
@@ -229,7 +271,7 @@
   cursor: nwse-resize;
 }
 .cs-page:is([data-border="word-triple"], [data-border="twisted"], [data-border="triple"]) .cs-border {
-  border: 0.25mm solid currentColor;
+  border: calc(var(--cs-border-width, 1.06mm) * 0.24) solid currentColor;
 }
 .cs-page:is([data-border="word-triple"], [data-border="twisted"], [data-border="triple"]) .cs-border::before, .cs-page:is([data-border="word-triple"], [data-border="twisted"], [data-border="triple"]) .cs-border::after {
   content: '';
@@ -238,15 +280,15 @@
 }
 .cs-page:is([data-border="word-triple"], [data-border="twisted"], [data-border="triple"]) .cs-border::before {
   inset: 0.5mm;
-  border: 1.06mm solid currentColor;
+  border: var(--cs-border-width, 1.06mm) solid currentColor;
 }
 .cs-page:is([data-border="word-triple"], [data-border="twisted"], [data-border="triple"]) .cs-border::after {
   inset: 2mm;
-  border: 0.25mm solid currentColor;
+  border: calc(var(--cs-border-width, 1.06mm) * 0.24) solid currentColor;
 }
 .cs-page[data-border="twisted"] .cs-border::before {
   inset: 1.1mm;
-  border-width: 1.62mm;
+  border-width: var(--cs-border-width, 1.62mm);
 }
 .cs-page[data-border="twisted"] .cs-border::after {
   inset: 3.87mm;

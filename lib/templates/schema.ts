@@ -112,11 +112,24 @@ export const brandConfigSchema = z.object({
   docType: z.string().max(60).optional(),
   docConnector: z.string().max(20).optional(),
   font: z.enum(['serif', 'sans', 'times', 'garamond']),
-  border: z.enum(['double', 'single', 'triple', 'word-triple', 'twisted', 'none']),
+  border: z.enum([
+    'double',
+    'single',
+    'triple',
+    'word-triple',
+    'twisted',
+    'dashed',
+    'dotted',
+    'thick-thin',
+    'corner-accent',
+    'none',
+  ]),
   borderColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, 'borderColor must be a 6-digit hex colour')
     .optional(),
+  borderWidthMm: z.number().min(0.2).max(5).optional(),
+  borderRadiusMm: z.number().min(0).max(20).optional(),
   accentColor: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/, 'accentColor must be a 6-digit hex colour')

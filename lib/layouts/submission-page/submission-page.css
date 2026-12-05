@@ -32,40 +32,88 @@
 .sp-border {
   position: absolute;
   inset: var(--sp-border-inset, 10mm);
+  border-radius: var(--sp-border-radius, 0mm);
+  color: var(--sp-border-color, var(--sp-accent, #000));
   pointer-events: none;
 }
 
 /* Single */
 .sp-page[data-border='single'] .sp-border {
-  border: 1.2mm solid var(--sp-accent, #000);
+  border: var(--sp-border-width, 1.2mm) solid var(--sp-border-color, var(--sp-accent, #000));
+}
+
+/* Dashed */
+.sp-page[data-border='dashed'] .sp-border {
+  border: var(--sp-border-width, 1.2mm) dashed var(--sp-border-color, var(--sp-accent, #000));
+}
+
+/* Dotted */
+.sp-page[data-border='dotted'] .sp-border {
+  border: var(--sp-border-width, 1.2mm) dotted var(--sp-border-color, var(--sp-accent, #000));
 }
 
 /* Double */
 .sp-page[data-border='double'] .sp-border {
-  border: 1.2mm solid var(--sp-accent, #000);
+  border: var(--sp-border-width, 1.2mm) solid var(--sp-border-color, var(--sp-accent, #000));
 }
 .sp-page[data-border='double'] .sp-border::after {
   content: '';
   position: absolute;
   inset: 1.6mm;
-  border: 0.4mm solid var(--sp-accent, #000);
+  border: calc(var(--sp-border-width, 1.2mm) * 0.35) solid var(--sp-border-color, var(--sp-accent, #000));
+  border-radius: max(0mm, calc(var(--sp-border-radius, 0mm) - 1.2mm));
+}
+
+/* Thick-thin */
+.sp-page[data-border='thick-thin'] .sp-border {
+  border: var(--sp-border-width, 1.6mm) solid var(--sp-border-color, var(--sp-accent, #000));
+}
+.sp-page[data-border='thick-thin'] .sp-border::after {
+  content: '';
+  position: absolute;
+  inset: 1.2mm;
+  border: calc(var(--sp-border-width, 1.6mm) * 0.25) solid var(--sp-border-color, var(--sp-accent, #000));
+  border-radius: max(0mm, calc(var(--sp-border-radius, 0mm) - 1mm));
+}
+
+/* Corner accent */
+.sp-page[data-border='corner-accent'] .sp-border {
+  border: calc(var(--sp-border-width, 1.2mm) * 0.35) solid var(--sp-border-color, var(--sp-accent, #000));
+}
+.sp-page[data-border='corner-accent'] .sp-border::before {
+  content: '';
+  position: absolute;
+  inset: -1.2mm;
+  --c: var(--sp-border-color, var(--sp-accent, #000));
+  --t: var(--sp-border-width, 1.2mm);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 0 / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 0 100% / var(--t) 10mm no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 10mm var(--t) no-repeat,
+    linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) 10mm no-repeat;
 }
 
 /* Triple - thinThickThinSmallGap from Word */
 .sp-page[data-border='triple'] .sp-border {
-  border: 0.3mm solid var(--sp-accent, #000);
+  border: calc(var(--sp-border-width, 1mm) * 0.3) solid var(--sp-border-color, var(--sp-accent, #000));
 }
 .sp-page[data-border='triple'] .sp-border::before {
   content: '';
   position: absolute;
   inset: 0.8mm;
-  border: 1mm solid var(--sp-accent, #000);
+  border: var(--sp-border-width, 1mm) solid var(--sp-border-color, var(--sp-accent, #000));
+  border-radius: max(0mm, calc(var(--sp-border-radius, 0mm) - 0.6mm));
 }
 .sp-page[data-border='triple'] .sp-border::after {
   content: '';
   position: absolute;
   inset: 2.4mm;
-  border: 0.3mm solid var(--sp-accent, #000);
+  border: calc(var(--sp-border-width, 1mm) * 0.3) solid var(--sp-border-color, var(--sp-accent, #000));
+  border-radius: max(0mm, calc(var(--sp-border-radius, 0mm) - 1.8mm));
 }
 
 .sp-page[data-border='none'] .sp-border {
@@ -229,7 +277,7 @@
 }
 
 .sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border {
-  border: 0.25mm solid currentColor;
+  border: calc(var(--sp-border-width, 1.06mm) * 0.24) solid currentColor;
 }
 .sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border::before, .sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border::after {
   content: '';
@@ -238,15 +286,15 @@
 }
 .sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border::before {
   inset: 0.5mm;
-  border: 1.06mm solid currentColor;
+  border: var(--sp-border-width, 1.06mm) solid currentColor;
 }
 .sp-page:is([data-border="word-triple"], [data-border="twisted"]) .sp-border::after {
   inset: 2mm;
-  border: 0.25mm solid currentColor;
+  border: calc(var(--sp-border-width, 1.06mm) * 0.24) solid currentColor;
 }
 .sp-page[data-border="twisted"] .sp-border::before {
   inset: 1.1mm;
-  border-width: 1.62mm;
+  border-width: var(--sp-border-width, 1.62mm);
 }
 .sp-page[data-border="twisted"] .sp-border::after {
   inset: 3.87mm;

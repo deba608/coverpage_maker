@@ -31,13 +31,28 @@ const FONT_OPTIONS: BrandConfig['font'][] = ['times', 'serif', 'garamond', 'sans
 const FONT_LABELS: Record<BrandConfig['font'], string> = {
   times: 'Times New Roman', serif: 'Serif', garamond: 'Garamond', sans: 'Sans-serif',
 }
-const BORDER_OPTIONS: BrandConfig['border'][] = ['double', 'single', 'triple', 'word-triple', 'twisted', 'none']
+const BORDER_OPTIONS: BrandConfig['border'][] = [
+  'double',
+  'single',
+  'triple',
+  'word-triple',
+  'twisted',
+  'thick-thin',
+  'corner-accent',
+  'dashed',
+  'dotted',
+  'none',
+]
 const BORDER_LABELS: Record<BrandConfig['border'], string> = {
   double: 'Double line',
   single: 'Single line',
   triple: 'Triple line',
   'word-triple': 'Word triple line',
   twisted: 'Word twisted line',
+  'thick-thin': 'Thick & thin',
+  'corner-accent': 'Corner brackets',
+  dashed: 'Dashed',
+  dotted: 'Dotted',
   none: 'No border',
 }
 
@@ -293,6 +308,9 @@ export function ElementSelector({
     font:               (overrides.font               ?? brand.font)               as BrandConfig['font'],
     accentColor:         overrides.accentColor         ?? brand.accentColor         ?? '#000000',
     border:             (overrides.border              ?? brand.border)             as BrandConfig['border'],
+    borderColor:         overrides.borderColor         ?? brand.borderColor         ?? overrides.accentColor ?? brand.accentColor ?? '#000000',
+    borderWidthMm:       overrides.borderWidthMm       ?? brand.borderWidthMm       ?? 1.2,
+    borderRadiusMm:      overrides.borderRadiusMm      ?? brand.borderRadiusMm      ?? (brand.coverLines || tabs.some(tab => tab.label === 'Footer') ? 0 : 4),
     logoWidthMm:         overrides.logoWidthMm         ?? brand.logoWidthMm ?? brand.coverImages?.find(image => image.src === '@logo')?.widthMm ?? 55,
     logoAlign:          (overrides.logoAlign           ?? brand.logoAlign           ?? 'center') as 'left'|'center'|'right',
     logoOffsetYMm:       overrides.logoOffsetYMm       ?? brand.logoOffsetYMm       ?? 0,
@@ -992,7 +1010,7 @@ export function ElementSelector({
     seal: ['logoWidthMm', 'logoAlign', 'logoOffsetYMm', 'logoOffsetXMm'],
     title: ['docType', 'docConnector', 'titleSizePt', 'font', 'accentColor'],
     details: ['detailsHeading', 'detailsSizePt', 'font'],
-    page: ['border', 'borderInsetMm', 'accentColor', 'font'],
+    page: ['border', 'borderColor', 'borderWidthMm', 'borderRadiusMm', 'borderInsetMm', 'accentColor', 'font'],
   }
 
   function resetZone(zone: ZoneId) {
@@ -1159,17 +1177,30 @@ export function ElementSelector({
     )
 
     if (zone === 'page') return (
-      <div className="space-y-1">
+      <div className="space-y-1.5">
         <Row>
           <Field label="Border">
-            <SelInput value={eff.border} options={BORDER_OPTIONS} labels={BORDER_LABELS} width="w-28"
+            <SelInput value={eff.border} options={BORDER_OPTIONS} labels={BORDER_LABELS} width="w-32"
               onChange={(v) => set('border', v)} />
+          </Field>
+          <Field label="Width">
+            <NumInput value={eff.borderWidthMm} min={0.2} max={5} step={0.2} unit="mm"
+              onChange={(v) => set('borderWidthMm', v)} />
+          </Field>
+          <Field label="Corners">
+            <NumInput value={eff.borderRadiusMm} min={0} max={20} unit="mm"
+              onChange={(v) => set('borderRadiusMm', v)} />
           </Field>
           <Field label="Margin">
             <NumInput value={eff.borderInsetMm} min={2} max={40} unit="mm"
               onChange={(v) => set('borderInsetMm', v)} />
           </Field>
-          <Field label="Color">
+        </Row>
+        <Row>
+          <Field label="Border color">
+            <ColorInput value={eff.borderColor} onChange={(v) => set('borderColor', v)} />
+          </Field>
+          <Field label="Accent">
             <ColorInput value={eff.accentColor} onChange={(v) => set('accentColor', v)} />
           </Field>
           <Field label="Font">
