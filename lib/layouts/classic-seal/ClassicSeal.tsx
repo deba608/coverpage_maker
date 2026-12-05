@@ -70,7 +70,7 @@ export function ClassicSeal({
       ref: focusAndSelect,
       onBlur: (e: React.FocusEvent<HTMLSpanElement>) => {
         const el = e.currentTarget
-        if (el.dataset.cancelled) {
+        if (el.dataset.cancelled || el.textContent === el.dataset.originalText) {
           delete el.dataset.cancelled
           onCancelEdit?.()
           return
@@ -108,7 +108,7 @@ export function ClassicSeal({
       ref: focusAndSelect,
       onBlur: (e: React.FocusEvent<HTMLElement>) => {
         const el = e.currentTarget
-        if (el.dataset.cancelled) {
+        if (el.dataset.cancelled || el.textContent === el.dataset.originalText) {
           delete el.dataset.cancelled
           onCancelBrandEdit?.()
           return

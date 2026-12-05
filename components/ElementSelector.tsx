@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { BrandConfig } from '@/lib/templates/types'
+import { TextToolbar } from './TextToolbar'
+import type { BrandConfig, TextFormat } from '@/lib/templates/types'
 import type { LayoutTab } from '@/lib/layouts/registry'
 import type { BrandOverrides, LineAdjustments } from '@/lib/customize'
 
@@ -178,6 +179,8 @@ export function ElementSelector({
 
   const [boxMode, setBoxMode] = useState(false)
   const [selection, setSelection] = useState<string[]>([])
+  const [textTargets, setTextTargets] = useState<string[]>([])
+  const formatTargets = editorMode === 'text' ? textTargets : selection
   type Point = { x: number; y: number }
   const [box, setBox] = useState<{ start: Point; end: Point; origin: Point } | null>(null)
   const marquee = useRef<{ start: Point; additive: boolean; id?: string } | null>(null)
@@ -189,9 +192,9 @@ export function ElementSelector({
   }
   useEffect(() => {
     const nodes = pageRef.current?.querySelectorAll<HTMLElement>(selectionSelector)
-    nodes?.forEach(el => el.toggleAttribute('data-selected', selection.includes(itemId(el))))
+    nodes?.forEach(el => el.toggleAttribute('data-selected', formatTargets.includes(itemId(el))))
     return () => nodes?.forEach(el => el.removeAttribute('data-selected'))
-  }, [selection, children])
+  }, [formatTargets, children])
 
   interface DragSession {
     lineIndex?: number
@@ -249,6 +252,24 @@ export function ElementSelector({
     set('elementsByTemplate', {
       ...overrides.elementsByTemplate,
       [templateId]: { ...elements, [key]: { ...brand.textElements?.[key], ...elements[key], ...changes } },
+    })
+  }
+
+  function formatSelection(patch: TextFormat) {
+    const lines = { ...lineOverrides }
+    const items = { ...elements }
+    for (const id of formatTargets) {
+      if (id === 'logo') continue
+      if (id.startsWith('line/')) {
+        const index = Number(id.slice(5))
+        lines[index] = { ...lines[index], ...patch }
+      } else {
+        items[id] = { ...brand.textElements?.[id], ...items[id], ...patch }
+      }
+    }
+    patchOverrides({
+      linesByTemplate: { ...overrides.linesByTemplate, [templateId]: lines },
+      elementsByTemplate: { ...overrides.elementsByTemplate, [templateId]: items },
     })
   }
 
@@ -390,6 +411,10 @@ export function ElementSelector({
     const fieldKey = hit.closest('[data-field-key]')?.getAttribute('data-field-key')
     const brandKey = hit.closest('[data-brand-key]')?.getAttribute('data-brand-key')
 
+    if (editorMode === 'text') {
+      const node = textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index]')
+      setTextTargets(node ? [itemId(node)] : [])
+    }
     // Direct text edit on click (keeps editing intuitive; no extra double-click).
     if (editorMode === 'text' && fieldKey && onRequestEdit) {
       onRequestEdit(fieldKey)
@@ -875,6 +900,7 @@ export function ElementSelector({
             className={`flex h-6 items-center px-2 text-[11px] font-medium transition-colors ${editorMode === mode ? 'bg-ink text-sheet' : 'text-pencil hover:bg-rule/25'}`}
             onClick={() => {
               setSelection([])
+              setTextTargets([])
               setBoxMode(false)
               drag.current = null
               draggedRef.current = false
@@ -891,20 +917,13 @@ export function ElementSelector({
         </button>
         {selection.length > 0 && <>
           <span aria-live="polite">{selection.length} selected</span>
-          {selection.some(id => id !== 'logo') && <label>Text size (pt) <input
-            aria-label="Selected text size" type="number" min={4} max={72} placeholder="4–72"
-            className="w-16 rounded border border-rule px-1"
-            onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }}
-            onBlur={e => {
-              const size = e.target.valueAsNumber
-              if (Number.isFinite(size) && size >= 4 && size <= 72) adjustSelection(overrides, 0, 0, size)
-              e.target.value = ''
-            }} /></label>}
           <button type="button" className="underline" onClick={() => setSelection([])}>Clear selection</button>
         </>}
       </div>}
+      {(editorMode === 'text' || (editorMode === 'position' && selection.some(id => id !== 'logo'))) &&
+        <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection} />}
       <p className="mb-2 text-xs text-pencil" aria-live="polite">
-        {editorMode === 'text' ? 'Click text to edit it.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color. Double-click text to edit it.' :
+        {editorMode === 'text' ? 'Click a text block to edit its wording or format the whole block.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color. Double-click text to edit it.' :
           'Click an item to position or resize it. Shift-click to select multiple items, or use Box select and drag a rectangle. Drag selected items together. Double-click text to edit it.'}
       </p>
       </div>
