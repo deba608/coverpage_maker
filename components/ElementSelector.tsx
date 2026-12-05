@@ -404,6 +404,22 @@ export function ElementSelector({
   const tabLabel = (zoneId: string) =>
     tabs.find((t) => t.id === zoneId)?.label ?? (zoneId === 'page' ? 'Page' : zoneId)
 
+  const ZONE_KEYS: Record<string, (keyof BrandOverrides)[]> = {
+    heading: ['institution', 'address', 'institutionSizePt', 'font', 'accentColor', 'contentTopMm'],
+    seal: ['logoWidthMm', 'logoAlign', 'logoOffsetYMm', 'logoOffsetXMm'],
+    title: ['docType', 'docConnector', 'titleSizePt', 'font', 'accentColor'],
+    details: ['detailsHeading', 'detailsSizePt', 'font'],
+    page: ['border', 'borderInsetMm', 'accentColor', 'font'],
+  }
+
+  function resetZone(zone: ZoneId) {
+    const keys = ZONE_KEYS[zone]
+    if (!keys) return
+    const next = { ...overrides }
+    for (const k of keys) delete next[k]
+    onChange(next)
+  }
+
   function renderPopoverContent(zone: ZoneId) {
     if (zone === 'heading') return (
       <div className="space-y-2">
@@ -575,6 +591,15 @@ export function ElementSelector({
               {tabLabel(popover.zone)}
             </span>
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => resetZone(popover.zone)}
+                className="text-[10px] text-pencil hover:text-ink"
+                title={`Reset ${tabLabel(popover.zone).toLowerCase()} to defaults`}
+              >
+                Reset
+              </button>
+              <span className="text-rule">|</span>
               <button
                 type="button"
                 onClick={() => onChange({})}
