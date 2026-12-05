@@ -19,6 +19,9 @@ export function textFormatStyle(format: TextFormat): CSSProperties {
     ...(format.italic !== undefined && { fontStyle: format.italic ? 'italic' : 'normal' }),
     ...(format.underline !== undefined && { textDecoration: format.underline ? 'underline' : 'none' }),
     ...(format.align && { textAlign: format.align }),
+    ...(format.textTransform && { textTransform: format.textTransform }),
+    ...(format.letterSpacingEm !== undefined && { letterSpacing: `${format.letterSpacingEm}em` }),
+    ...(format.lineHeight !== undefined && { lineHeight: format.lineHeight }),
   }
 }
 
