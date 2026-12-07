@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 
 const links = [
   { href: '/', label: 'Templates' },
@@ -11,6 +12,27 @@ const links = [
 
 export function Navbar() {
   const pathname = usePathname()
+  const [shared, setShared] = useState(false)
+
+  async function handleShare() {
+    const url = window.location.href
+    const data = { title: 'Coverpage Maker', url }
+    if (navigator.share) {
+      try {
+        await navigator.share(data)
+        return
+      } catch {
+        // user cancelled or API failed — fall through to copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setShared(true)
+      setTimeout(() => setShared(false), 2000)
+    } catch {
+      // clipboard unavailable
+    }
+  }
 
   return (
     <nav className="border-b border-rule bg-sheet print:hidden">
@@ -56,7 +78,25 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 text-xs text-pencil/80 transition-colors hover:text-ink"
+            aria-label="Share this page"
+          >
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 1 1 0-2.684m0 2.684 6.632 3.316m-6.632-6 6.632-3.316m0 0a3 3 0 1 0 5.368-2.684 3 3 0 0 0-5.368 2.684Zm0 9.316a3 3 0 1 0 5.368 2.684 3 3 0 0 0-5.368-2.684Z" />
+            </svg>
+            <span className="hidden sm:inline">{shared ? 'Link copied!' : 'Share'}</span>
+          </button>
           <a
             href="https://github.com/deba608/coverpage_maker"
             target="_blank"
