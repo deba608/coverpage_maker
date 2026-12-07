@@ -1471,8 +1471,31 @@ export function ElementSelector({
         {meta && (
           <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
             role="group" aria-label="Fields and photos">
+            <ToolButton
+              label="Add a text box"
+              pressed={addingTextBox}
+              onClick={() => {
+                setAddingTextBox(!addingTextBox)
+                setTool(null)
+                setPopover(null)
+                setContentError(null)
+                setEditingTextBoxIndex(null)
+              }}
+            >
+              <span className="text-sm font-bold leading-none">T</span>
+            </ToolButton>
+            <ToolDivider />
+            <ToolButton label="Insert a photo" onClick={() => photoInputRef.current?.click()}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="8.5" cy="9" r="1.5" />
+                <path d="m21 15-5-5L5 20" />
+              </svg>
+            </ToolButton>
             {fieldSlots.length > 0 && (
               <>
+                <ToolDivider />
                 <ToolButton
                   label="Add a field"
                   pressed={tool === 'add-field'}
@@ -1502,32 +1525,8 @@ export function ElementSelector({
                     <path d="M9 7V4h6v3" />
                   </svg>
                 </ToolButton>
-                <ToolDivider />
               </>
             )}
-<ToolButton
-              label="Add a text box"
-              pressed={addingTextBox}
-              onClick={() => {
-                setAddingTextBox(!addingTextBox)
-                setTool(null)
-                setPopover(null)
-                setContentError(null)
-                setEditingTextBoxIndex(null)
-              }}
-            >
-              <span className="text-sm font-bold leading-none">T</span>
-            </ToolButton>
-            <ToolDivider />
-            <ToolButton label="Insert a photo" onClick={() => photoInputRef.current?.click()}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <circle cx="8.5" cy="9" r="1.5" />
-                <path d="m21 15-5-5L5 20" />
-                <path d="M19 5v4M17 7h4" />
-              </svg>
-            </ToolButton>
           </div>
         )}
 
