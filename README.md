@@ -12,8 +12,9 @@ Pick a template, fill in the form, download the PDF — no Word formatting to fi
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Vitest](https://img.shields.io/badge/tested_with-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
 
-[Features](#features) · [Templates](#template-gallery) · [Getting started](#getting-started) · [Scripts](#scripts) · [Documentation](#documentation)
+[Features](#features) · [Templates](#template-gallery) · [Getting started](#getting-started) · [Scripts](#scripts) · [Documentation](#documentation) · [About](#about)
 
 </div>
 
@@ -199,6 +200,15 @@ Any Node host that can supply Chromium will also work; it must allow a headless 
 | [Document editor](docs/plans/document-editor.md) | In-place text editing model |
 | [Feature plan](docs/PLAN.md) | Bulk mode and quality-of-life roadmap |
 
+## About
+
+Coverpage Maker turns the cover pages students rebuild by hand for every lab report and assignment into reusable, data-driven templates. The on-screen preview and the exported PDF come from the same renderer, so what you see is what prints.
+
+- **Author:** [Debashish Pradhan](https://github.com/deba608)
+- **Live app:** [coverpage-maker.vercel.app](https://coverpage-maker.vercel.app)
+- **Source:** [github.com/deba608/coverpage_maker](https://github.com/deba608/coverpage_maker)
+- **Bugs and feature requests:** [GitHub Issues](https://github.com/deba608/coverpage_maker/issues)
+
 ## License
 
-Private — not distributed under an open-source license.
+Released under the [MIT License](LICENSE). Copyright © 2026 Debashish Pradhan.
