@@ -184,11 +184,41 @@ See [docs/adding-a-template.md](docs/adding-a-template.md) for every knob, and [
 
 ## Deployment
 
-The app is Vercel-ready. `next.config.ts` traces the layout CSS, template assets, fonts and the Chromium binary into the render function, so no extra configuration or environment variables are needed.
+The app runs on Vercel at **[coverpage-maker.vercel.app](https://coverpage-maker.vercel.app)** — project `coverpage-maker`, Next.js preset, Node.js 24.x. No environment variables are required.
+
+### What makes the deploy work
+
+`next.config.ts` handles the two things a stock Next.js deploy would miss:
+
+- **`serverExternalPackages`** keeps `@sparticuz/chromium`, `puppeteer-core` and `puppeteer` out of the bundle, so the Chromium binary stays intact in `node_modules`.
+- **`outputFileTracingIncludes`** ships the files the render route reads with `fs` at runtime: layout CSS, template artwork, self-hosted fonts and the Chromium binary. Without it the serverless function has no page CSS, logos or fonts.
+
+Production drives `puppeteer-core` against `@sparticuz/chromium` (a Lambda-sized build); development reuses your installed Chrome.
+
+### Runtime limits
+
+| Setting | Value |
+|---|---|
+| Node.js | 24.x |
+| PDF function memory | 2048 MB |
+| PDF function timeout | 60 s |
+| Chromium cold start | ~2 s, then the browser is reused per warm instance |
+| Bulk ZIP concurrency | 5 PDFs at a time |
+
+A merged PDF is rendered in a single Chromium pass — one A4-height root per page — so a merged whole-class export costs one invocation, not one per student.
+
+### Deploying
+
+This checkout is not linked locally. To deploy from the CLI:
+
+```bash
+vercel link       # select dev811s-projects/coverpage-maker
+vercel --prod     # build and promote to the production alias
+```
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/deba608/coverpage_maker)
 
-Any Node host that can supply Chromium will also work; it must allow a headless browser process in the render route.
+Any Node host that can run headless Chromium will work. In production the renderer expects a Lambda-compatible Linux x64 target with a writable `/tmp` for Chromium extraction; a normal Windows or macOS server would need its own browser wiring.
 
 ## Documentation
 
