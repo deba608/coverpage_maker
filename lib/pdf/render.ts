@@ -34,7 +34,9 @@ const binaryCache = new Map<string, Promise<Buffer>>()
 function readTextCached(relPath: string): Promise<string> {
   let p = textCache.get(relPath)
   if (!p) {
-    p = readFile(join(process.cwd(), relPath), 'utf8').catch((err) => {
+    // Turbopack would otherwise trace the whole repo for this dynamic read;
+    // next.config.ts already lists the exact files the route needs.
+    p = readFile(join(/*turbopackIgnore: true*/ process.cwd(), relPath), 'utf8').catch((err) => {
       textCache.delete(relPath)
       throw err
     })
@@ -44,13 +46,18 @@ function readTextCached(relPath: string): Promise<string> {
 }
 
 function readBinaryCached(relPath: string): Promise<Buffer> {
-  let p = binaryCache.get(relPath)
+  // Same trace opt-out as readTextCached; next.config.ts lists the assets.
+  return readBinaryPath(join(/*turbopackIgnore: true*/ process.cwd(), relPath))
+}
+
+function readBinaryPath(absPath: string): Promise<Buffer> {
+  let p = binaryCache.get(absPath)
   if (!p) {
-    p = readFile(join(process.cwd(), relPath)).catch((err) => {
-      binaryCache.delete(relPath)
+    p = readFile(absPath).catch((err) => {
+      binaryCache.delete(absPath)
       throw err
     })
-    binaryCache.set(relPath, p)
+    binaryCache.set(absPath, p)
   }
   return p
 }
@@ -105,7 +112,9 @@ async function inlineLogo(logoPath: string | undefined): Promise<string | undefi
   const abs = join(PUBLIC_ROOT, logoPath)
   const mime = MIME_BY_EXT[extname(abs).toLowerCase()]
   if (!mime || !abs.startsWith(PUBLIC_ROOT + sep)) return undefined
-  const file = await readFile(abs)
+  // Cached: bulk ZIPPED exports render up to 200 pages, each re-inlining the
+  // same seal and cover art.
+  const file = await readBinaryPath(abs)
   return `data:${mime};base64,${file.toString('base64')}`
 }
 

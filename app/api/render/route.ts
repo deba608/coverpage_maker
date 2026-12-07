@@ -22,16 +22,47 @@ const bodySchema = z.object({
 }).refine((b) => b.values || b.rows, { message: 'values or rows is required' })
 
 /**
- * ~3M chars ≈ an inline meta's ≤1 MB data-URI logo plus 200 bulk rows with
- * slack. Route handlers have no default JSON body limit; without this a
- * hostile multi-megabyte body pins the lambda's memory.
+ * ~3 MB ≈ an inline meta's ≤1 MB data-URI logo plus 200 bulk rows with slack.
+ * Route handlers have no default JSON body limit; without this a hostile
+ * multi-megabyte body pins the lambda's memory.
  */
-const MAX_BODY_CHARS = 3_000_000
+const MAX_BODY_BYTES = 3_000_000
+
+/**
+ * Reads the body while enforcing the cap. Reading Content-Length first is not
+ * enough on its own (chunked uploads omit it), so the stream is cancelled as
+ * soon as the limit is crossed instead of being buffered in full first.
+ */
+async function readBodyCapped(request: Request, maxBytes: number): Promise<string | null> {
+  const declared = Number(request.headers.get('content-length') ?? NaN)
+  if (Number.isFinite(declared) && declared > maxBytes) return null
+  if (!request.body) return ''
+
+  const reader = request.body.getReader()
+  const decoder = new TextDecoder()
+  let received = 0
+  let text = ''
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      received += value.byteLength
+      if (received > maxBytes) {
+        await reader.cancel().catch(() => {})
+        return null
+      }
+      text += decoder.decode(value, { stream: true })
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  return text + decoder.decode()
+}
 
 /** POST { templateId | meta, values } → application/pdf */
 export async function POST(request: Request) {
-  const raw = await request.text().catch(() => '')
-  if (raw.length > MAX_BODY_CHARS) {
+  const raw = await readBodyCapped(request, MAX_BODY_BYTES)
+  if (raw === null) {
     return NextResponse.json({ error: 'Request body too large' }, { status: 413 })
   }
   let json: unknown = null

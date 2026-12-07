@@ -176,3 +176,33 @@ it('places a field at the clicked A4 point and deletes only a clicked field', ()
   expect(added).not.toBeInTheDocument()
   expect(original).toBeInTheDocument()
 })
+
+it('adds, edits, and removes a text box at the clicked A4 point', () => {
+  const meta = listTemplates()[0]
+  const { Component } = getTemplate(meta.id)!
+  function Editor() {
+    const [overrides, setOverrides] = useState<BrandOverrides>({})
+    const updated = templateMetaSchema.parse(applyOverrides(meta, overrides))
+    return <ElementSelector meta={meta} editorMode="position" onModeChange={vi.fn()} templateId={meta.id}
+      brand={meta.brand} overrides={overrides} onChange={setOverrides} scale={1}>
+      <Component brand={updated.brand} fields={updated.fields} values={{}} interactive />
+    </ElementSelector>
+  }
+  const { container } = render(<Editor />)
+  const paper = container.querySelector<HTMLElement>('[data-interactive]')!
+  vi.spyOn(paper, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 40, 420, 594))
+  fireEvent.click(screen.getByRole('button', { name: 'Add a text box' }))
+  fireEvent.click(paper, { clientX: 220, clientY: 337 })
+  const box = container.querySelector<HTMLElement>('[data-textbox]')!
+  expect(box).toBeInTheDocument()
+  expect(box.textContent).toContain('Text')
+  // Centre of the click, offset by half the default 50mm width and 5mm top.
+  expect(box.style.left).toBe('75mm')
+  expect(box.style.top).toBe('143.5mm')
+  fireEvent.change(screen.getByLabelText('Text box content'), { target: { value: 'Submitted to' } })
+  expect(box.textContent).toContain('Submitted to')
+  fireEvent.click(screen.getByRole('button', { name: 'Bold' }))
+  expect(box.style.fontWeight).toBe('bold')
+  fireEvent.click(screen.getByRole('button', { name: 'Remove text box 1' }))
+  expect(container.querySelector('[data-textbox]')).toBeNull()
+})

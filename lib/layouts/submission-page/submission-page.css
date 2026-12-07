@@ -258,8 +258,9 @@
 }
 
 /* ── Placeholder styling ── */
+/* Editor-only hint; blank in print. #767676 meets WCAG AA on the white page. */
 .sp-placeholder {
-  color: #999;
+  color: #767676;
 }
 
 /* ── Interactive mode ── */

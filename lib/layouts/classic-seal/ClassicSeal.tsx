@@ -264,7 +264,7 @@ export function ClassicSeal({
               <tbody>
                 {details.map((f) => (
                   <tr key={f.key} style={fields.some(item => item.key === f.key) ? undefined : { visibility: 'hidden' }}>
-                    <td className="cs-details-label"><span {...brandProps(`label:${f.key}`)}>{marked(`label:${f.key}`, brand.textElements?.[`label:${f.key}`]?.text ?? f.label)}</span></td>
+                    <th scope="row" className="cs-details-label"><span {...brandProps(`label:${f.key}`)}>{marked(`label:${f.key}`, brand.textElements?.[`label:${f.key}`]?.text ?? f.label)}</span></th>
                     <td className="cs-details-colon"><span {...brandProps(`separator:${f.key}`)}>{marked(`separator:${f.key}`, brand.textElements?.[`separator:${f.key}`]?.text ?? ':')}</span></td>
                     <td className={`cs-details-value${fit(f.key, 18, 26)}`}>{show(f)}</td>
                   </tr>

@@ -181,8 +181,9 @@
   object-fit: fill;
 }
 
+/* Editor-only hint; blank in print. #767676 meets WCAG AA on the white page. */
 .wc-placeholder {
-  color: #a3a3a3;
+  color: #767676;
 }
 
 .wc-resize {

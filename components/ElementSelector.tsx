@@ -19,13 +19,19 @@ type ZoneId = string
 
 const A4_WIDTH_PX = 794
 
+/** Kept in sync with textBoxes' .max() in lib/templates/schema.ts. */
+const MAX_TEXT_BOXES = 50
+
 /** Millimetres moved per arrow-key press on a preview handle. */
 const KEY_NUDGE_MM = 0.5
 const KEY_NUDGE_SHIFT_MM = 5
 
-/** Stable unique id for an inserted photo (called from event handlers only). */
-function nextPhotoId(): string {
-  return `photo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+/**
+ * Stable unique id for user-inserted content. Kept outside the component so
+ * React never sees Date.now/Math.random as calls made during render.
+ */
+function nextContentId(prefix: 'photo' | 'tb'): string {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`
 }
 
 const FONT_OPTIONS: BrandConfig['font'][] = ['times', 'serif', 'garamond', 'sans']
@@ -257,7 +263,7 @@ export function ElementSelector({
   type FieldTarget = { key: string; line?: number; offset?: number }
   const [fieldTarget, setFieldTarget] = useState<FieldTarget>()
   const [placement, setPlacement] = useState<FieldDef['position']>()
-  const [photoError, setPhotoError] = useState<string | null>(null)
+  const [contentError, setContentError] = useState<string | null>(null)
 
   const [addingTextBox, setAddingTextBox] = useState(false)
   const [editingTextBoxIndex, setEditingTextBoxIndex] = useState<number | null>(null)
@@ -527,8 +533,13 @@ export function ElementSelector({
   }
 
   function insertTextBox(xMm: number, yMm: number) {
+    if (textBoxes.length >= MAX_TEXT_BOXES) {
+      setContentError(`You can add up to ${MAX_TEXT_BOXES} text boxes to one template.`)
+      setAddingTextBox(false)
+      return
+    }
     const box: TextBox = {
-      id: `tb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      id: nextContentId('tb'),
       text: 'Text',
       xMm: Math.round(clamp(xMm - 25, 5, 160) * 10) / 10,
       yMm: Math.round(clamp(yMm - 5, 5, 260) * 10) / 10,
@@ -537,6 +548,7 @@ export function ElementSelector({
       sizePt: 12,
     }
     writeTextBoxes([...textBoxes, box])
+    setContentError(null)
     setAddingTextBox(false)
     setEditingTextBoxIndex(textBoxes.length)
     setTool(null)
@@ -558,12 +570,15 @@ export function ElementSelector({
     const current = overrides.textBoxesByTemplate?.[templateId] ?? []
     if (!current[index]) return
     writeTextBoxes(current.filter((_, i) => i !== index))
-    if (editingTextBoxIndex === index) setEditingTextBoxIndex(null)
+    // Keep the edit panel pointed at the same box after the array shifts.
+    setEditingTextBoxIndex((editing) =>
+      editing === null || editing === index ? null : editing > index ? editing - 1 : editing,
+    )
   }
 
   async function insertPhoto(file: File | undefined) {
     if (!file) return
-    setPhotoError(null)
+    setContentError(null)
     try {
       const image = await fileToImageDataUri(file, 900)
       const ratio = image.height / image.width
@@ -574,7 +589,7 @@ export function ElementSelector({
         widthMm = heightMm / ratio
       }
       const attachment: PageAttachment = {
-        id: nextPhotoId(),
+        id: nextContentId('photo'),
         src: image.src,
         xMm: Math.round(
           clamp((210 - widthMm) / 2 + attachments.length * 6, 0, 210 - widthMm) * 10,
@@ -589,18 +604,19 @@ export function ElementSelector({
       setTool(null)
       onModeChange('position')
     } catch (e) {
-      setPhotoError(e instanceof Error ? e.message : 'Could not read that image')
+      setContentError(e instanceof Error ? e.message : 'Could not read that image')
     } finally {
       if (photoInputRef.current) photoInputRef.current.value = ''
     }
   }
 
-  /** Styling resets leave user content (fields, hidden fields, photos) intact. */
+  /** Styling resets leave user content (fields, hidden fields, photos, text boxes) intact. */
   function resetStyling() {
     const content: BrandOverrides = {}
     if (overrides.fieldsByTemplate) content.fieldsByTemplate = overrides.fieldsByTemplate
     if (overrides.hiddenFieldsByTemplate) content.hiddenFieldsByTemplate = overrides.hiddenFieldsByTemplate
     if (overrides.attachmentsByTemplate) content.attachmentsByTemplate = overrides.attachmentsByTemplate
+    if (overrides.textBoxesByTemplate) content.textBoxesByTemplate = overrides.textBoxesByTemplate
     onChange(content)
   }
 
@@ -771,12 +787,30 @@ export function ElementSelector({
       xMm: clamp((e.clientX - rect.left) * 210 / rect.width, 0, 210),
       yMm: clamp((e.clientY - rect.top) * 297 / rect.height, 0, 297),
     } : undefined)
+    if (addingTextBox) {
+      const rect = paper?.getBoundingClientRect()
+      if (rect?.width && rect.height) {
+        const xMm = (e.clientX - rect.left) * 210 / rect.width
+        const yMm = (e.clientY - rect.top) * 297 / rect.height
+        insertTextBox(xMm, yMm)
+      }
+      setPopover(null)
+      return
+    }
     if (tool) {
       if (tool === 'remove-field' && target) deleteTarget(target)
       setPopover(null)
       return
     }
     if (hit.closest('[data-editing]')) return
+
+    const deleteTextBox = hit.closest<HTMLElement>('[data-textbox-delete]')
+    if (deleteTextBox) {
+      e.stopPropagation()
+      removeTextBox(Number(deleteTextBox.dataset.textboxDelete))
+      setPopover(null)
+      return
+    }
 
     const deleteAttachment = hit.closest<HTMLElement>('[data-attachment-delete]')
     if (deleteAttachment) {
@@ -842,11 +876,18 @@ export function ElementSelector({
   }
 
   function handleDoubleClick(e: React.MouseEvent) {
-    if (tool) return
+    if (tool || addingTextBox) return
     if (editorMode === 'text' || selection.length || boxMode) return
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
     if (hit.closest('[data-attachment], [data-attachment-delete]')) return
+    const tbEl = hit.closest<HTMLElement>('[data-textbox]')
+    if (tbEl) {
+      const idx = Number(tbEl.dataset.textbox)
+      setEditingTextBoxIndex(idx)
+      setPopover(null)
+      return
+    }
     const element = textElement(hit) ?? hit
     const field = element.closest<HTMLElement>('[data-field-key]')?.dataset.fieldKey
     const brandKey = element.closest<HTMLElement>('[data-brand-key]')?.dataset.brandKey
@@ -868,12 +909,12 @@ export function ElementSelector({
   }
 
   function handlePointerDown(e: React.PointerEvent) {
-    if (tool) return
+    if (tool || addingTextBox) return
     draggedRef.current = false
     if (editorMode !== 'position' || e.button !== 0) return
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
-    if (hit.closest('[data-attachment-delete]')) return
+    if (hit.closest('[data-attachment-delete], [data-textbox-delete]')) return
 
     const textboxResize = hit.closest<HTMLElement>('[data-textbox-resize]')
     const textboxMove = hit.closest<HTMLElement>('[data-nudge="textbox-move"]')
@@ -1097,6 +1138,19 @@ export function ElementSelector({
       updateAttachment(index, {
         widthMm: width,
         heightMm: Math.round((width / ratio) * 10) / 10,
+      })
+      return
+    }
+
+    const textboxResize = target.closest<HTMLElement>('[data-textbox-resize]')
+    if (textboxResize === target) {
+      const index = Number(textboxResize.dataset.textboxIndex ?? -1)
+      const item = textBoxes[index]
+      if (!item) return
+      e.preventDefault()
+      const grow = e.key === 'ArrowRight' || e.key === 'ArrowUp'
+      updateTextBox(index, {
+        widthMm: clamp(round05(item.widthMm + (grow ? step : -step)), 10, 200),
       })
       return
     }
@@ -1373,6 +1427,8 @@ export function ElementSelector({
     setSelection([])
     setTextTargets([])
     setBoxMode(false)
+    setAddingTextBox(false)
+    setEditingTextBoxIndex(null)
     drag.current = null
     draggedRef.current = false
     setPopover(null)
@@ -1423,7 +1479,7 @@ export function ElementSelector({
                   onClick={() => {
                     setTool(tool === 'add-field' ? null : 'add-field')
                     setPopover(null)
-                    setPhotoError(null)
+                    setContentError(null)
                   }}
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1459,6 +1515,30 @@ export function ElementSelector({
             </ToolButton>
           </div>
         )}
+
+        <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
+          role="group" aria-label="Text boxes">
+          <ToolButton
+            label="Add a text box"
+            pressed={addingTextBox}
+            onClick={() => {
+              setAddingTextBox(!addingTextBox)
+              setTool(null)
+              setPopover(null)
+              setContentError(null)
+              setEditingTextBoxIndex(null)
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="14" height="14" rx="2" />
+              <path d="M7 8h6" />
+              <path d="M7 12h4" />
+              <path d="M19 15v4" />
+              <path d="M17 17h4" />
+            </svg>
+          </ToolButton>
+        </div>
 
       {editorMode === 'position' && <div className="flex shrink-0 items-center gap-2 text-xs">
         <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
@@ -1582,8 +1662,83 @@ export function ElementSelector({
         </div>
       )}
 
-      {photoError && (
-        <p className="mb-2 text-xs text-margin" role="alert">{photoError}</p>
+      {contentError && (
+        <p className="mb-2 text-xs text-margin" role="alert">{contentError}</p>
+      )}
+
+      {addingTextBox && <p className="mb-2 text-xs text-pencil">Click the page where you want the text box.</p>}
+
+      {editingTextBoxIndex !== null && textBoxes[editingTextBoxIndex] && (
+        <div className="mb-2 rounded border border-rule bg-sheet p-2.5 text-[11px]"
+          role="region" aria-label="Edit text box">
+          <div className="mb-1.5 flex items-center gap-2">
+            <span className="text-[9px] font-semibold uppercase tracking-widest text-pencil">Text box</span>
+            <button type="button" onClick={() => setEditingTextBoxIndex(null)}
+              className="ml-auto text-pencil hover:text-ink text-xs leading-none" aria-label="Close">×</button>
+          </div>
+          <textarea
+            className="mb-2 w-full rounded border border-rule bg-sheet px-1.5 py-1 text-xs text-ink"
+            rows={3}
+            aria-label="Text box content"
+            maxLength={300}
+            value={textBoxes[editingTextBoxIndex].text}
+            onChange={(e) => updateTextBox(editingTextBoxIndex, { text: e.target.value })}
+            placeholder="Type your text here…"
+            autoFocus
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex flex-col gap-0.5">
+              <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Size</span>
+              <input type="number" min={6} max={72} step={1}
+                value={textBoxes[editingTextBoxIndex].sizePt ?? 12}
+                onChange={(e) => updateTextBox(editingTextBoxIndex, { sizePt: Number(e.target.value) })}
+                className="w-14 rounded border border-rule bg-sheet px-1.5 py-1 text-xs text-ink tabular-nums" />
+            </label>
+            <label className="flex flex-col gap-0.5">
+              <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Color</span>
+              <input type="color" value={textBoxes[editingTextBoxIndex].color ?? '#000000'}
+                onChange={(e) => updateTextBox(editingTextBoxIndex, { color: e.target.value })}
+                className="h-7 w-7 cursor-pointer rounded border border-rule bg-sheet p-0.5" />
+            </label>
+            <label className="flex flex-col gap-0.5">
+              <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Align</span>
+              <select value={textBoxes[editingTextBoxIndex].align ?? 'left'}
+                onChange={(e) => updateTextBox(editingTextBoxIndex, { align: e.target.value as 'left' | 'center' | 'right' })}
+                className="rounded border border-rule bg-sheet px-1.5 py-1 text-xs text-ink">
+                <option value="left">Left</option>
+                <option value="center">Center</option>
+                <option value="right">Right</option>
+              </select>
+            </label>
+            <div className="flex items-center gap-1 self-end">
+              <button type="button"
+                aria-label="Bold"
+                aria-pressed={Boolean(textBoxes[editingTextBoxIndex].bold)}
+                className={`h-7 w-7 rounded border text-xs font-bold ${textBoxes[editingTextBoxIndex].bold ? 'border-ink bg-ink text-sheet' : 'border-rule text-pencil hover:text-ink'}`}
+                onClick={() => updateTextBox(editingTextBoxIndex, { bold: !textBoxes[editingTextBoxIndex].bold })}>
+                B
+              </button>
+              <button type="button"
+                aria-label="Italic"
+                aria-pressed={Boolean(textBoxes[editingTextBoxIndex].italic)}
+                className={`h-7 w-7 rounded border text-xs italic ${textBoxes[editingTextBoxIndex].italic ? 'border-ink bg-ink text-sheet' : 'border-rule text-pencil hover:text-ink'}`}
+                onClick={() => updateTextBox(editingTextBoxIndex, { italic: !textBoxes[editingTextBoxIndex].italic })}>
+                I
+              </button>
+            </div>
+            <label className="flex flex-col gap-0.5">
+              <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Border</span>
+              <select value={textBoxes[editingTextBoxIndex].borderWidthPx ?? 0}
+                onChange={(e) => updateTextBox(editingTextBoxIndex, { borderWidthPx: Number(e.target.value) })}
+                className="rounded border border-rule bg-sheet px-1.5 py-1 text-xs text-ink">
+                <option value={0}>None</option>
+                <option value={1}>Thin</option>
+                <option value={2}>Medium</option>
+                <option value={3}>Thick</option>
+              </select>
+            </label>
+          </div>
+        </div>
       )}
 
       <p className="mb-2 text-xs text-pencil" aria-live="polite">

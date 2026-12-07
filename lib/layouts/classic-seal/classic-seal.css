@@ -177,16 +177,21 @@
   border-collapse: collapse;
 }
 
-.cs-details-table td {
+.cs-details-table td,
+.cs-details-table th {
   padding: 0.8mm 0;
   vertical-align: top;
 }
 
-/* td type selector above outranks a lone class - match it. */
-.cs-details-table td.cs-details-label {
+/* td/th type selectors above outrank a lone class - match them. The label is a
+ * row header so screen readers announce "Name: ..." per row; reset the UA's
+ * bold/centred default to keep the printed look unchanged. */
+.cs-details-table th.cs-details-label {
   min-width: 33mm;
   white-space: nowrap;
   padding-right: 3mm;
+  font-weight: inherit;
+  text-align: left;
 }
 
 .cs-details-table td.cs-details-colon {
@@ -222,9 +227,10 @@
 }
 
 /* Empty-state placeholders are an editor-only hint (grey); blank fields render
- * empty in print and the generated PDF. */
+ * empty in print and the generated PDF. #767676 keeps WCAG AA contrast (4.5:1)
+ * on the white page instead of the 2.8:1 that #999 produced. */
 .cs-placeholder {
-  color: #999;
+  color: #767676;
 }
 
 /* Click-to-edit affordances. Only the app preview renders data-interactive

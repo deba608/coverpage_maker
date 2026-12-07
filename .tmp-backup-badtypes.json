@@ -1,0 +1,20 @@
+{
+  "app": "coverpage-maker",
+  "version": 1,
+  "customTemplates": [],
+  "overrides": {
+    "__shared__": {
+      "accentColor": "#0a5c36",
+      "borderWidthMm": 2,
+      "institution": "SAMBALPUR UNIVERSITY",
+      "logoWidthMm": "40",
+      "textBoxesByTemplate": {
+        "sambalpur-lab": [
+          { "id": "tb-ok", "text": "Submitted to", "xMm": 20, "yMm": 30, "widthMm": 50, "heightMm": 12 },
+          { "id": "tb-bad", "text": "Off page", "xMm": 999, "yMm": 30, "widthMm": 50, "heightMm": 12 }
+        ]
+      }
+    }
+  },
+  "values": { "name": "Debashish", "ignored": 42 }
+}

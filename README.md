@@ -140,6 +140,7 @@ The page is the editor. Every gesture maps onto a brand knob the PDF route also 
 | Drag the seal | Moves it on the X/Y axes |
 | Drag the blue corner handle | Resizes the seal |
 | Drag the heading block | Shifts the content top |
+| **Add a text box** then click the page | Places free-form text you can edit, move, resize or delete |
 
 Fine-tuning lives in the **Customize** panel: border style, ink colour, typeface, seal size and alignment, and a replacement seal upload. Reset returns to exactly what the template ships.
 

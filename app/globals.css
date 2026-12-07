@@ -181,7 +181,6 @@ h1, h2, h3 {
 
 /* select buttons and number spinners get the notebook treatment too. */
 .field-input::-webkit-inner-spin-button,
-.field-input::-webkit-inner-spin-button,
 select.field-input::-webkit-inner-spin-button {
   opacity: 0.4;
 }

@@ -34,18 +34,43 @@ function fromBase64Url(s: string): string {
   return new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))
 }
 
-export function buildShareUrl(meta: TemplateMeta): { url: string; logoStripped: boolean } {
+/**
+ * Drops inline (data-URI) images: the seal and any photo. They are what pushes
+ * a link past chat-app limits, and a recipient can add their own.
+ */
+function withoutInlineImages(meta: TemplateMeta): { meta: TemplateMeta; dropped: boolean } {
+  const brand = { ...meta.brand }
+  let dropped = false
+  if (brand.logo?.startsWith('data:')) {
+    brand.logo = undefined
+    dropped = true
+  }
+  if (brand.attachments?.some((a) => a.src.startsWith('data:'))) {
+    brand.attachments = brand.attachments.filter((a) => !a.src.startsWith('data:'))
+    dropped = true
+  }
+  return { meta: { ...meta, brand }, dropped }
+}
+
+export interface ShareResult {
+  url: string
+  /** Inline images were dropped so the link fits. */
+  imagesStripped: boolean
+  /** Still over the safe length - chat apps will truncate it. */
+  tooLong: boolean
+}
+
+export function buildShareUrl(meta: TemplateMeta): ShareResult {
   // Measure the *encoded* URL - base64url inflates the payload by a third,
   // so a payload under the cap can still produce an over-long link.
   const make = (m: TemplateMeta) =>
     `${window.location.origin}/#t=${toBase64Url(JSON.stringify(m))}`
-  let url = make(meta)
-  let logoStripped = false
-  if (url.length > MAX_SHARE_BYTES && meta.brand.logo?.startsWith('data:')) {
-    url = make({ ...meta, brand: { ...meta.brand, logo: undefined } })
-    logoStripped = true
-  }
-  return { url, logoStripped }
+  const url = make(meta)
+  if (url.length <= MAX_SHARE_BYTES) return { url, imagesStripped: false, tooLong: false }
+
+  const stripped = withoutInlineImages(meta)
+  const shortUrl = make(stripped.meta)
+  return { url: shortUrl, imagesStripped: stripped.dropped, tooLong: shortUrl.length > MAX_SHARE_BYTES }
 }
 
 /**

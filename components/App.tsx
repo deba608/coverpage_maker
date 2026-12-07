@@ -192,7 +192,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   }
 
   async function shareCurrent() {
-    const { url, logoStripped } = buildShareUrl(meta)
+    const { url, imagesStripped, tooLong } = buildShareUrl(meta)
     const copied = await copyText(url)
     if (!copied) {
       setNotice(
@@ -201,9 +201,11 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
       return
     }
     setNotice(
-      logoStripped
-        ? 'Share link copied. The seal image was too large to fit in a link - the recipient adds their own.'
-        : 'Share link copied to the clipboard.',
+      tooLong
+        ? 'Share link copied, but this template is too big for chat apps - send the backup file instead.'
+        : imagesStripped
+          ? 'Share link copied. Uploaded images were too large to fit in a link - the recipient adds their own.'
+          : 'Share link copied to the clipboard.',
     )
   }
 

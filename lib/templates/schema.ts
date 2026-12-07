@@ -93,6 +93,32 @@ export const pageAttachmentSchema = coverImageSchema.extend({
   id: z.string().min(1).max(60),
 })
 
+const hexColor = z.string().regex(/^#[a-f0-9]{6}$/i, 'must be a 6-digit hex colour')
+
+/**
+ * User-inserted text boxes. They are created in the browser but still need a
+ * schema entry: zod strips unknown keys, so without this the inline-meta path
+ * to /api/render (and share links) would silently drop every text box from
+ * the PDF. Bounds mirror what the editor can produce.
+ */
+export const textBoxSchema = z.object({
+  id: z.string().min(1).max(60).regex(/^[a-z0-9-]+$/i, 'id must be kebab-case'),
+  text: z.string().max(300),
+  xMm: z.number().min(-50).max(260),
+  yMm: z.number().min(-50).max(297),
+  widthMm: z.number().min(5).max(210),
+  heightMm: z.number().min(5).max(297),
+  sizePt: z.number().min(4).max(72).optional(),
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  color: hexColor.optional(),
+  fontFamily: z.enum(['times', 'serif', 'sans', 'garamond']).optional(),
+  borderColor: hexColor.optional(),
+  borderWidthPx: z.number().int().min(0).max(8).optional(),
+  backgroundColor: z.union([z.literal('transparent'), hexColor]).optional(),
+})
+
 export const brandConfigSchema = z.object({
   fieldRows: z.array(fieldDefSchema).optional(),
   textElements: z.record(z.string(), z.object({
@@ -144,6 +170,7 @@ export const brandConfigSchema = z.object({
   coverImages: z.array(coverImageSchema).max(12).optional(),
   coverRules: z.array(coverRuleSchema).max(12).optional(),
   attachments: z.array(pageAttachmentSchema).max(20).optional(),
+  textBoxes: z.array(textBoxSchema).max(50).optional(),
 })
 
 export const layoutIdSchema = z.enum([
