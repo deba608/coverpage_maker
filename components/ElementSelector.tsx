@@ -1513,32 +1513,22 @@ export function ElementSelector({
                 <path d="m21 15-5-5L5 20" />
               </svg>
             </ToolButton>
+            <ToolDivider />
+            <ToolButton
+              label="Add a text box"
+              pressed={addingTextBox}
+              onClick={() => {
+                setAddingTextBox(!addingTextBox)
+                setTool(null)
+                setPopover(null)
+                setContentError(null)
+                setEditingTextBoxIndex(null)
+              }}
+            >
+<span className="text-sm font-bold leading-none">T</span>
+            </ToolButton>
           </div>
         )}
-
-        <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
-          role="group" aria-label="Text boxes">
-          <ToolButton
-            label="Add a text box"
-            pressed={addingTextBox}
-            onClick={() => {
-              setAddingTextBox(!addingTextBox)
-              setTool(null)
-              setPopover(null)
-              setContentError(null)
-              setEditingTextBoxIndex(null)
-            }}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="14" height="14" rx="2" />
-              <path d="M7 8h6" />
-              <path d="M7 12h4" />
-              <path d="M19 15v4" />
-              <path d="M17 17h4" />
-            </svg>
-          </ToolButton>
-        </div>
 
       {editorMode === 'position' && <div className="flex shrink-0 items-center gap-2 text-xs">
         <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
