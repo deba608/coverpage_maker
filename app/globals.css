@@ -255,6 +255,14 @@ select.field-input::-webkit-inner-spin-button {
   border-radius: 2px;
 }
 
+[data-textbox][data-textbox-editing],
+[data-editor-mode="text"] [data-textbox]:has(.word-region-input) {
+  outline: 1.5px dashed #2563eb;
+  outline-offset: 2px;
+  border-radius: 2px;
+  background-color: rgba(37, 99, 235, 0.04);
+}
+
 
 .editor-command-row [role="group"] > button[aria-label]:not([data-show-label]) {
   width: 1.625rem;

@@ -269,6 +269,15 @@ export function ElementSelector({
 
   const [addingTextBox, setAddingTextBox] = useState(false)
   const [editingTextBoxIndex, setEditingTextBoxIndex] = useState<number | null>(null)
+  useEffect(() => {
+    const nodes = pageRef.current?.querySelectorAll<HTMLElement>('[data-textbox]')
+    nodes?.forEach((el) => {
+      const active = editingTextBoxIndex !== null && Number(el.dataset.textbox) === editingTextBoxIndex
+      el.toggleAttribute('data-textbox-editing', active)
+    })
+    return () => nodes?.forEach((el) => el.removeAttribute('data-textbox-editing'))
+  }, [editingTextBoxIndex, children])
+
   const [boxMode, setBoxMode] = useState(false)
   const [rulers, setRulers] = useState(false)
   type Guide = { id: number; axis: 'x' | 'y'; mm: number }
@@ -547,7 +556,7 @@ export function ElementSelector({
       yMm: Math.round(clamp(yMm - 5, 5, 260) * 10) / 10,
       widthMm: 50,
       heightMm: 12,
-      sizePt: 12,
+      sizePt: 20,
     }
     writeTextBoxes([...textBoxes, box])
     setContentError(null)
@@ -807,6 +816,9 @@ export function ElementSelector({
       return
     }
     if (hit.closest('[data-editing]')) return
+    if (editingTextBoxIndex !== null && !hit.closest('[data-textbox]')) {
+      setEditingTextBoxIndex(null)
+    }
 
     const deleteTextBox = hit.closest<HTMLElement>('[data-textbox-delete]')
     if (deleteTextBox) {
@@ -890,6 +902,9 @@ export function ElementSelector({
     if (editorMode === 'text' || selection.length || boxMode) return
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
+    if (editingTextBoxIndex !== null && !hit.closest('[data-textbox]')) {
+      setEditingTextBoxIndex(null)
+    }
     if (hit.closest('[data-attachment], [data-attachment-delete]')) return
     const tbEl = hit.closest<HTMLElement>('[data-textbox]')
     if (tbEl) {
@@ -1739,6 +1754,7 @@ export function ElementSelector({
             maxLength={300}
             value={textBoxes[editingTextBoxIndex].text}
             onChange={(e) => updateTextBox(editingTextBoxIndex, { text: e.target.value })}
+            onKeyDown={(e) => { if (e.key === 'Escape') setEditingTextBoxIndex(null) }}
             placeholder="Type your text here…"
             autoFocus
           />
@@ -1746,7 +1762,7 @@ export function ElementSelector({
             <label className="flex flex-col gap-0.5">
               <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Size</span>
               <input type="number" min={6} max={72} step={1}
-                value={textBoxes[editingTextBoxIndex].sizePt ?? 12}
+                value={textBoxes[editingTextBoxIndex].sizePt ?? 20}
                 onChange={(e) => updateTextBox(editingTextBoxIndex, { sizePt: Number(e.target.value) })}
                 className="w-14 rounded border border-rule bg-sheet px-1.5 py-1 text-xs text-ink tabular-nums" />
             </label>
@@ -1793,6 +1809,13 @@ export function ElementSelector({
                 <option value={3}>Thick</option>
               </select>
             </label>
+            <button
+              type="button"
+              onClick={() => setEditingTextBoxIndex(null)}
+              className="btn-ghost ml-auto self-end !px-2.5 !py-1 !text-xs"
+            >
+              Done
+            </button>
           </div>
         </div>
       )}

@@ -384,7 +384,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
                 const yMm = Math.min(290, Math.max(0, (event.clientY - rect.top) * 297 / rect.height))
                 if ((meta.brand.textBoxes?.length ?? 0) >= 50) { setNotice('This template already has 50 text boxes.'); return }
                 const id = crypto.randomUUID()
-                const box = { id, text: '', xMm, yMm, widthMm: Math.min(75, 210 - xMm), heightMm: 7 }
+                const box = { id, text: '', xMm, yMm, widthMm: Math.min(75, 210 - xMm), heightMm: 12, sizePt: 20 }
                 setOverrides({ ...overrides, textBoxesByTemplate: { ...overrides.textBoxesByTemplate,
                   [meta.id]: [...(meta.brand.textBoxes ?? []), box] } })
                 setWordKey('box:' + id)
