@@ -248,14 +248,16 @@ select.field-input::-webkit-inner-spin-button {
 }
 
 
-[data-editor-mode="position"] [data-selected] {
+[data-editor-mode="position"] [data-selected],
+[data-editor-mode="text"] [data-selected] {
   outline: 2px solid #2563eb;
   outline-offset: 2px;
+  border-radius: 2px;
 }
 
 
 .editor-command-row [role="group"] > button[aria-label]:not([data-show-label]) {
-  width: 1.75rem;
+  width: 1.625rem;
   flex-shrink: 0;
 }
 

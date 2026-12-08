@@ -182,7 +182,7 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
         onClick={() => onFormat({ sizePt: Math.min(72, (size ?? 12) + 1) })}>+</button>
       {divider}
       {(['bold', 'italic', 'underline'] as const).map((key, i) =>
-        <button type="button" key={key} aria-label={key} title={['Bold', 'Italic', 'Underline'][i]}
+        <button type="button" key={key} aria-label={key === 'bold' ? 'Block bold' : key} title={['Bold', 'Italic', 'Underline'][i]}
           aria-pressed={common(key) ?? 'mixed'} className={button + ' text-sm ' + ['font-bold', 'italic', 'underline'][i]}
           onClick={() => onFormat({ [key]: !common(key) })}>{['B', 'I', 'U'][i]}</button>)}
       {divider}
