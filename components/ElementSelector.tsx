@@ -967,7 +967,7 @@ export function ElementSelector({
     const fieldKey = hit.closest('[data-field-key]')?.getAttribute('data-field-key')
     const brandKey = hit.closest('[data-brand-key]')?.getAttribute('data-brand-key')
 
-    if (editorMode === 'text') {
+    if (editorMode !== 'page') {
       const node = textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index]') ?? hit.closest<HTMLElement>('[data-textbox]')
       setTextTargets(node ? [itemId(node)] : [])
       if (onSelectWord) {
@@ -1103,6 +1103,7 @@ export function ElementSelector({
       const item = textBoxes[index]
       if (!item) return
       setSelection([`textbox/${index}`])
+      if (textboxMove && !textboxResize) onSelectWord?.(null)
       handle.focus({ preventScroll: true })
       e.preventDefault()
       drag.current = {

@@ -50,7 +50,7 @@ export function PageTextBoxes({
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
             lineHeight: box.lineHeight ?? 1.4,
-            overflow: 'hidden',
+            overflow: 'visible',
             boxSizing: 'border-box',
           }}
           {...(positionHandles
@@ -66,6 +66,16 @@ export function PageTextBoxes({
           {wordRegion(brand, 'box:' + box.id, box.text, highlightText(box.text || (interactive ? ' ' : ''), box.highlight), editWord)}
           {positionHandles && (
             <>
+              <button
+                type="button"
+                data-nudge="textbox-move"
+                data-textbox-index={index}
+                aria-label={`Move text box ${index + 1}`}
+                title="Drag to move this text box"
+                style={{ position: 'absolute', left: '-9px', top: '-12px', width: '20px', height: '20px', display: 'grid', placeItems: 'center', border: '1px solid #2563eb', borderRadius: '4px', background: '#fff', color: '#2563eb', cursor: 'move', zIndex: 2, padding: 0 }}
+              >
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" /></svg>
+              </button>
               <span
                 data-textbox-resize={index}
                 data-textbox-index={index}

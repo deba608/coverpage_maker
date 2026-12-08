@@ -316,3 +316,14 @@ select.field-input::-webkit-inner-spin-button {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+/* Hover should follow the text, not the full-width template line. */
+[data-editor-mode] .wc-page[data-interactive] [data-line-index]:has(> [data-line-text]):hover {
+  outline: none;
+}
+[data-editor-mode] .wc-page[data-interactive] [data-line-index]:hover > [data-line-text] {
+  outline: 1px solid rgba(59, 130, 246, 0.45);
+  outline-offset: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
