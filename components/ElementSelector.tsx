@@ -1593,7 +1593,6 @@ export function ElementSelector({
         </div>
       </div>
 
-      {editorMode === 'text' && <div id="template-word-tools" className="mb-2 empty:hidden" />}
       {editorMode === 'text' && (
         activeWordKey ? (
           <details className="mb-2 text-xs text-pencil">

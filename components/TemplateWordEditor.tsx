@@ -1,14 +1,12 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { createPortal } from 'react-dom'
 import { useEditor, type JSONContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import TextAlign from '@tiptap/extension-text-align'
 import { TableKit } from '@tiptap/extension-table'
 import Highlight from '@tiptap/extension-highlight'
 import Image from '@tiptap/extension-image'
-import { DocumentToolbar } from './DocumentToolbar'
 
 const extensions = [
   StarterKit.configure({ heading: { levels: [1, 2, 3] }, code: false, codeBlock: false, horizontalRule: false, link: false, trailingNode: false }),
@@ -40,9 +38,5 @@ export function TemplateWordEditor({ source, content, onChange }: {
     editor.commands.focus('end')
     return () => { dom.remove() }
   }, [editor])
-  const toolbar = editor && document.getElementById('template-word-tools')
-  return <>
-    <span ref={host} onClick={event => event.stopPropagation()} />
-    {editor && toolbar && createPortal(<div onClick={event => event.stopPropagation()}><DocumentToolbar editor={editor} /></div>, toolbar)}
-  </>
+  return <span ref={host} onClick={event => event.stopPropagation()} />
 }
