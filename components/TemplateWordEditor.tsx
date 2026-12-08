@@ -3,19 +3,9 @@
 import { useEffect, useRef } from 'react'
 import { useEditor, type JSONContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import TextAlign from '@tiptap/extension-text-align'
-import { TableKit } from '@tiptap/extension-table'
-import Highlight from '@tiptap/extension-highlight'
-import Image from '@tiptap/extension-image'
 
 const extensions = [
   StarterKit.configure({ heading: { levels: [1, 2, 3] }, code: false, codeBlock: false, horizontalRule: false, link: false, trailingNode: false }),
-  TextAlign.configure({ types: ['paragraph', 'heading'], alignments: ['left', 'center', 'right'] }),
-  TableKit, Highlight, Image.extend({
-    parseHTML() {
-      return [{ tag: 'img[src]', getAttrs: element => /^data:image\/(png|jpeg|webp);base64,/i.test(element.getAttribute('src') ?? '') && null }]
-    },
-  }).configure({ allowBase64: true }),
 ]
 
 export function TemplateWordEditor({ source, content, onChange }: {
