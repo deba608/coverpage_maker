@@ -21,6 +21,7 @@ import type {
 export type LineAdjustments = TextFormat & Partial<Pick<CoverLine, 'xMm' | 'yMm' | 'widthMm' | 'sizePt' | 'text'>>
 
 export interface BrandOverrides {
+  wordByTemplate?: Record<string, NonNullable<BrandConfig['wordEntries']>>
   elementsByTemplate?: Record<string, NonNullable<BrandConfig["textElements"]>>
   linesByTemplate?: Record<string, Record<number, LineAdjustments>>
   /**
@@ -70,6 +71,7 @@ export function hasOverrides(o: BrandOverrides | undefined): boolean {
 export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined): TemplateMeta {
   if (!hasOverrides(o)) return meta
   const brand: BrandConfig = { ...meta.brand }
+  if (o!.wordByTemplate?.[meta.id]) brand.wordEntries = { ...brand.wordEntries, ...o!.wordByTemplate[meta.id] }
   if (o!.border) brand.border = o!.border
   if (o!.borderColor) brand.borderColor = o!.borderColor
   if (o!.borderWidthMm !== undefined) brand.borderWidthMm = o!.borderWidthMm

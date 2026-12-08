@@ -268,23 +268,16 @@ select.field-input::-webkit-inner-spin-button {
   color: var(--sheet);
 }
 .document-tools button:disabled { opacity: .4; }
-.document-body {
-  min-height: 65vh;
-  padding: clamp(1rem, 6vw, 4rem);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.document-body:focus { outline: none; }
-.document-body > * + * { margin-top: .65em; }
-.document-body :is(h1, h2, h3) { font-weight: 700; line-height: 1.25; }
-.document-body h1 { font-size: 2em; }
-.document-body h2 { font-size: 1.5em; }
-.document-body h3 { font-size: 1.25em; }
-.document-body ul { list-style: disc; padding-left: 1.5em; }
-.document-body ol { list-style: decimal; padding-left: 1.5em; }
-.document-body blockquote { border-left: 3px solid var(--rule); padding-left: 1em; }
-.document-body table { width: 100%; table-layout: fixed; border-collapse: collapse; }
-.document-body :is(th, td) { border: 1px solid var(--rule); padding: .4em; vertical-align: top; }
-.document-body th, .document-body .selectedCell { background: var(--paper); }
-.document-body img { max-width: 100%; height: auto; }
-.document-body .ProseMirror-selectednode { outline: 2px solid var(--ink); }
+.word-target { cursor: text; }
+.word-target:hover { outline: 1px dashed var(--rule); }
+.word-region-input { min-width: 1ch; min-height: 1em; outline: 1px solid var(--rule); white-space: pre-wrap; }
+.word-region-input p { margin: 0; }
+.word-region-input h1 { font-size: 2em; font-weight: bold; }
+.word-region-input h2 { font-size: 1.5em; font-weight: bold; }
+.word-region-input h3 { font-size: 1.25em; font-weight: bold; }
+.word-region-input ul { list-style: disc; padding-left: 1.5em; }
+.word-region-input ol { list-style: decimal; padding-left: 1.5em; }
+.word-region-input blockquote { border-left: 2px solid #aaa; padding-left: 1em; }
+.word-region-input table { width: 100%; border-collapse: collapse; }
+.word-region-input :is(td, th) { border: 1px solid; padding: .25em; }
+.word-region-input img { max-width: 100%; height: auto; }

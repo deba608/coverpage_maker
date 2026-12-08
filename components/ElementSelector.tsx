@@ -63,7 +63,7 @@ const BORDER_LABELS: Record<BrandConfig['border'], string> = {
   none: 'No border',
 }
 
-export type EditorMode = 'text' | 'position' | 'page'
+export type EditorMode = 'word' | 'text' | 'position' | 'page'
 
 interface Props {
   templateId: string
@@ -1468,7 +1468,7 @@ export function ElementSelector({
           </ToolButton>
         </div>
 
-        {meta && (
+        {meta && editorMode !== 'word' && (
           <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
             role="group" aria-label="Fields and photos">
             <ToolButton label="Insert a photo" onClick={() => photoInputRef.current?.click()}>
@@ -1553,6 +1553,10 @@ export function ElementSelector({
       </div>}
         <div role="group" aria-label="Preview mode"
           className="ml-auto inline-flex shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
+          <ToolButton label="Word mode" pressed={editorMode === 'word'} onClick={() => switchMode('word')} showLabel>
+            <b aria-hidden>W</b>
+          </ToolButton>
+          <ToolDivider />
           <ToolButton label="Edit text" pressed={editorMode === 'text'} onClick={() => switchMode('text')} showLabel>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1579,6 +1583,7 @@ export function ElementSelector({
         </div>
       </div>
 
+      {editorMode === 'word' && <div id="template-word-tools" />}
       {(editorMode === 'text' || editorMode === 'position') &&
         <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
           rulers={rulers} onRulersChange={setRulers} />}
@@ -1732,7 +1737,7 @@ export function ElementSelector({
       )}
 
       <p className="mb-2 text-xs text-pencil" aria-live="polite">
-        {editorMode === 'text' ? 'Click a text block to edit its wording or format the whole block.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color. Double-click text to edit it.' :
+        {editorMode === 'word' ? 'Click text on the template to type or select words to format. Double-click blank space to add text.' : editorMode === 'text' ? 'Click a text block to edit its wording or format the whole block.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color. Double-click text to edit it.' :
           'Click an item to position or resize it. Shift-click to select multiple items, or use Box select and drag a rectangle. Drag selected items together. Double-click text to edit it.'}
       </p>
       </div>
@@ -1756,10 +1761,10 @@ export function ElementSelector({
         data-editor-mode={editorMode}
         style={{ touchAction: boxMode ? 'none' : undefined }}
         className="relative w-full"
-        onClick={handlePreviewClick}
-        onDoubleClick={handleDoubleClick}
-        onKeyDown={handleKeyDown}
-        onPointerDown={handlePointerDown}
+        onClick={editorMode === 'word' ? undefined : handlePreviewClick}
+        onDoubleClick={editorMode === 'word' ? undefined : handleDoubleClick}
+        onKeyDown={editorMode === 'word' ? undefined : handleKeyDown}
+        onPointerDown={editorMode === 'word' ? undefined : handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => { drag.current = null; marquee.current = null; setBox(null) }}

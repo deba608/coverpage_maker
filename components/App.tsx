@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LayoutComponent, TemplateMeta, TemplateValues } from '@/lib/templates/types'
 import { DynamicForm, isComplete } from './DynamicForm'
+import { TemplateWordEditor } from './TemplateWordEditor'
+import type { LayoutProps } from '@/lib/templates/types'
 import { Preview } from './Preview'
 import Link from 'next/link'
 import { CustomizePanel } from './CustomizePanel'
@@ -27,7 +29,7 @@ import { buildShareUrl, clearShareHash, copyText, readSharedTemplate } from '@/l
 export function App({ templates }: { templates: TemplateMeta[] }) {
   const [customTemplates, setCustomTemplates] = useState<TemplateMeta[]>([])
   const [templateId, setTemplateId] = useLocalStorage('coverpage:template', templates[0]?.id ?? '')
-  const [values, setValues] = useLocalStorage<TemplateValues>('coverpage:values', {})
+  const [sharedValues, setSharedValues] = useLocalStorage<TemplateValues>('coverpage:values', {})
   const [overrides, setOverridesRaw] = useLocalStorage<BrandOverrides>(
     'coverpage:overrides-shared',
     {},
@@ -42,10 +44,30 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   // Inline editing session: which field's value is being typed on the page.
   // Lives with the other hooks - it must not sit below the early returns.
   const [editorMode, setEditorMode] = useState<EditorMode>('text')
+  const [wordKey, setWordKey] = useState<string | null>(null)
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [editingBrandKey, setEditingBrandKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  useEffect(() => {
+    if (editorMode !== 'word') return
+    function save() {
+      try {
+        localStorage.setItem('coverpage:overrides-shared', JSON.stringify(overrides))
+      } catch {
+        setError('Browser storage is full or unavailable. Export a backup to keep your edits.')
+      }
+    }
+    function shortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        save()
+      }
+    }
+    const timer = window.setInterval(save, 30_000)
+    window.addEventListener('keydown', shortcut)
+    return () => { window.clearInterval(timer); window.removeEventListener('keydown', shortcut) }
+  }, [editorMode, overrides])
   const restoreRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -89,6 +111,44 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   const { meta: baseMeta, Component } = resolved
 
   const meta = applyOverrides(baseMeta, overrides)
+
+  const entries = meta.brand.wordEntries ?? {}
+  const values = { ...sharedValues }
+  for (const field of meta.fields) {
+    const entry = entries['field:' + field.key]
+    if (entry) values[field.key] = entry.text
+  }
+
+  function setValues(next: TemplateValues) {
+    const updated = { ...entries }
+    for (const field of meta.fields) {
+      if (next[field.key] !== values[field.key]) delete updated['field:' + field.key]
+    }
+    if (Object.keys(updated).length !== Object.keys(entries).length) {
+      setOverridesRaw({ ...overrides, wordByTemplate: { ...overrides.wordByTemplate, [meta.id]: updated } })
+    }
+    const changed = Object.fromEntries(Object.entries(next).filter(([key, value]) => value !== values[key]))
+    setSharedValues({ ...sharedValues, ...changed })
+  }
+
+  const editWord: LayoutProps['editWord'] = (key, source, fallback, content) => {
+    if (wordKey === key) return (
+      <TemplateWordEditor key={key} source={source} content={content} onChange={(content, text) => {
+        setOverridesRaw(previous => ({
+          ...previous,
+          wordByTemplate: { ...previous.wordByTemplate, [meta.id]: {
+            ...previous.wordByTemplate?.[meta.id], [key]: { content, text },
+          } },
+        }))
+      }} />
+    )
+    return <span className="word-target" tabIndex={0} onClick={event => {
+      event.stopPropagation()
+      setWordKey(key)
+    }} onKeyDown={event => {
+      if (event.target === event.currentTarget && event.key === 'Enter') { event.preventDefault(); setWordKey(key) }
+    }}>{fallback}</span>
+  }
 
   const complete = isComplete(meta.fields, values)
 
@@ -157,7 +217,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   }
 
   function exportBackup() {
-    const blob = buildBackup(overrides, values)
+    const blob = buildBackup(overrides, sharedValues)
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -173,7 +233,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
       const restored = restoreBackup(await file.text())
       setCustomTemplates(listCustomTemplates())
       setOverrides({ ...overrides, ...restored.overrides })
-      setValues({ ...values, ...restored.values })
+      setSharedValues({ ...sharedValues, ...restored.values })
       setNotice(
         `Backup restored: ${restored.templates.length} template${
           restored.templates.length === 1 ? '' : 's'
@@ -250,7 +310,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex min-w-0 items-center gap-2 text-xs text-pencil">
             Template
-            <select value={meta.id} onChange={event => setTemplateId(event.target.value)}
+            <select value={meta.id} onChange={event => { setWordKey(null); setTemplateId(event.target.value) }}
               className="min-w-0 max-w-full rounded border border-rule bg-sheet px-2 py-1 text-sm text-ink">
               {all.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
             </select>
@@ -300,6 +360,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             onModeChange={mode => {
               setEditingKey(null)
               setEditingBrandKey(null)
+              setWordKey(null)
               setEditorMode(mode)
             }}
             brand={baseMeta.brand}
@@ -316,7 +377,21 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             canRedo={redoStack.length > 0}
           >
             <Preview onScale={onScale}>
+              <div onDoubleClick={event => {
+                if (editorMode !== 'word' || (event.target as HTMLElement).closest('.word-target, .word-region-input, img, button')) return
+                const rect = event.currentTarget.firstElementChild?.getBoundingClientRect()
+                if (!rect?.width || !rect.height) return
+                const xMm = Math.min(200, Math.max(0, (event.clientX - rect.left) * 210 / rect.width))
+                const yMm = Math.min(290, Math.max(0, (event.clientY - rect.top) * 297 / rect.height))
+                if ((meta.brand.textBoxes?.length ?? 0) >= 50) { setNotice('This template already has 50 text boxes.'); return }
+                const id = crypto.randomUUID()
+                const box = { id, text: '', xMm, yMm, widthMm: Math.min(75, 210 - xMm), heightMm: 7 }
+                setOverrides({ ...overrides, textBoxesByTemplate: { ...overrides.textBoxesByTemplate,
+                  [meta.id]: [...(meta.brand.textBoxes ?? []), box] } })
+                setWordKey('box:' + id)
+              }}>
               <Component
+                editWord={editorMode === 'word' ? editWord : undefined}
                 brand={meta.brand}
                 fields={meta.fields}
                 values={values}
@@ -329,6 +404,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
                 onCommitBrandEdit={commitBrandEdit}
                 onCancelBrandEdit={() => setEditingBrandKey(null)}
               />
+              </div>
             </Preview>
           </ElementSelector>
         </section>

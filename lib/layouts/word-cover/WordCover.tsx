@@ -3,6 +3,7 @@
 import type { CoverImage, CoverLine, FieldDef, LayoutProps } from '@/lib/templates/types'
 import { textElementProps, focusAndSelect, highlightText, textFormatStyle } from '@/lib/inlineEdit'
 import { PageAttachments } from '@/lib/layouts/PageAttachments'
+import { wordRegion } from '@/lib/templates/wordContent'
 import { PageTextBoxes } from '@/lib/layouts/PageTextBoxes'
 import './word-cover.css'
 
@@ -51,6 +52,7 @@ export function WordCover({
   fields,
   values,
   interactive,
+  editWord,
   positionHandles = interactive,
   editingKey,
   onCommitEdit,
@@ -108,7 +110,7 @@ export function WordCover({
           if (value) {
             out.push(
               <span data-token-offset={interactive ? at : undefined} key={`${field.key}-${i}`} {...valueProps(field)}>
-                {value}
+                {wordRegion(brand, 'field:' + field.key, value, value, editWord)}
               </span>,
             )
           } else if (interactive) {
@@ -119,7 +121,7 @@ export function WordCover({
                 className="wc-placeholder"
                 {...valueProps(field)}
               >
-                [{field.label}]
+                {wordRegion(brand, 'field:' + field.key, '', '[' + field.label + ']', editWord)}
               </span>,
             )
           }
@@ -226,7 +228,7 @@ export function WordCover({
             } as React.CSSProperties
           }
         >
-          {highlightText(renderCopy(line.text), line.highlight)}
+          {wordRegion(brand, 'line:' + i, line.text, highlightText(renderCopy(line.text), line.highlight), editWord, renderCopy)}
         </div>
       ))}
 
@@ -277,11 +279,11 @@ export function WordCover({
         <div key={field.key} data-zone={interactive ? 'details' : undefined}
           style={{ position: 'absolute', zIndex: 5, left: `${field.position.xMm}mm`, top: `${field.position.yMm}mm`,
             maxWidth: `${210 - field.position.xMm}mm`, overflowWrap: 'anywhere', textAlign: 'left' }}>
-          <span {...textElementProps(brand, 'field:' + field.key, interactive)} {...valueProps(field)}>{highlightText(values[field.key] || (interactive ? `[${field.label}]` : ''), brand.textElements?.['field:' + field.key]?.highlight)}</span>
+          <span {...textElementProps(brand, 'field:' + field.key, interactive)} {...valueProps(field)}>{wordRegion(brand, 'field:' + field.key, values[field.key] || '', highlightText(values[field.key] || (interactive ? `[${field.label}]` : ''), brand.textElements?.['field:' + field.key]?.highlight), editWord)}</span>
         </div>
       ))}
       <PageAttachments brand={brand} interactive={interactive} positionHandles={positionHandles} />
-      <PageTextBoxes brand={brand} interactive={interactive} positionHandles={positionHandles} />
+      <PageTextBoxes editWord={editWord} brand={brand} interactive={interactive} positionHandles={positionHandles} />
     </div>
   )
 }

@@ -1,4 +1,6 @@
-import type { ReactElement } from 'react'
+import type { WordEntries } from './wordContent'
+import type { JSONContent } from '@tiptap/react'
+import type { ReactNode, ReactElement } from 'react'
 
 /**
  * The contract every coverpage template must satisfy.
@@ -136,6 +138,7 @@ export interface TextElementAdjustment extends TextFormat {
 }
 
 export interface BrandConfig {
+  wordEntries?: WordEntries
   fieldRows?: FieldDef[]
   textElements?: Record<string, TextElementAdjustment>
   /** 1–3 heading lines, rendered largest-first. */
@@ -223,6 +226,7 @@ export interface TemplateMeta {
 export type TemplateValues = Record<string, string>
 
 export interface LayoutProps {
+  editWord?: (key: string, source: string, fallback: ReactNode, content?: JSONContent) => ReactNode
   brand: BrandConfig
   fields: readonly FieldDef[]
   values: TemplateValues

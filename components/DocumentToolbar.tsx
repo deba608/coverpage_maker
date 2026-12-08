@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { fileToImageDataUri } from '@/lib/customize'
+import { useRef, useState } from 'react'
 import { useEditorState, type Editor } from '@tiptap/react'
 
 export function DocumentToolbar({ editor }: { editor: Editor }) {
@@ -17,16 +18,15 @@ export function DocumentToolbar({ editor }: { editor: Editor }) {
     }),
   })
 
-  function insertImage() {
-    const value = window.prompt('Image URL (https://…)')
-    if (!value) return
+  const fileInput = useRef<HTMLInputElement>(null)
+  async function insertImage(file?: File) {
+    if (!file) return
     try {
-      const url = new URL(value)
-      if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error()
-      editor.chain().focus().setImage({ src: url.href }).run()
+      const { src } = await fileToImageDataUri(file)
+      if (!editor.isDestroyed) editor.chain().focus().setImage({ src }).run()
       setImageError('')
     } catch {
-      setImageError('Enter an HTTP or HTTPS image URL.')
+      setImageError('Could not insert this image. Try a smaller PNG, JPEG, or WebP.')
     }
   }
 
@@ -64,7 +64,9 @@ export function DocumentToolbar({ editor }: { editor: Editor }) {
         <option value="center">Center</option>
         <option value="right">Align right</option>
       </select>
-      <button onClick={insertImage}>Insert image</button>
+      <button onClick={() => fileInput.current?.click()}>Insert image</button>
+      <input hidden ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" aria-label="Insert image file"
+        onChange={event => { void insertImage(event.target.files?.[0]); event.target.value = '' }} />
       <button onClick={() => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>Insert table</button>
       {state.active.includes('table') && <>
         <button onClick={() => chain().addRowAfter().run()}>Add row</button>

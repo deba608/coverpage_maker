@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { wordEntriesSchema } from './wordContent'
 import { textFonts } from './types'
 
 /**
@@ -120,6 +121,7 @@ export const textBoxSchema = z.object({
 })
 
 export const brandConfigSchema = z.object({
+  wordEntries: wordEntriesSchema.optional(),
   fieldRows: z.array(fieldDefSchema).optional(),
   textElements: z.record(z.string(), z.object({
     ...textFormat,

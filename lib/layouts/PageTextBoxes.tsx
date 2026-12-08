@@ -1,3 +1,4 @@
+import { wordRegion } from '@/lib/templates/wordContent'
 import type { LayoutProps } from '@/lib/templates/types'
 
 const FONT_STACKS: Record<string, string> = {
@@ -13,9 +14,10 @@ const FONT_STACKS: Record<string, string> = {
  */
 export function PageTextBoxes({
   brand,
+  editWord,
   interactive,
   positionHandles = interactive,
-}: Pick<LayoutProps, 'brand' | 'interactive' | 'positionHandles'>) {
+}: Pick<LayoutProps, 'editWord' | 'brand' | 'interactive' | 'positionHandles'>) {
   if (!brand.textBoxes?.length) return null
 
   return (
@@ -59,7 +61,7 @@ export function PageTextBoxes({
               }
             : {})}
         >
-          {box.text || (interactive ? ' ' : '')}
+          {wordRegion(brand, 'box:' + box.id, box.text, box.text || (interactive ? ' ' : ''), editWord)}
           {positionHandles && (
             <>
               <span

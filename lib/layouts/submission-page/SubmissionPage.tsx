@@ -4,6 +4,7 @@ import type { FieldDef, LayoutProps } from '@/lib/templates/types'
 import { fieldsInSlot } from '@/lib/templates/types'
 import { focusAndSelect, highlightText, textElementProps } from '@/lib/inlineEdit'
 import { PageAttachments } from '@/lib/layouts/PageAttachments'
+import { wordRegion } from '@/lib/templates/wordContent'
 import { PageTextBoxes } from '@/lib/layouts/PageTextBoxes'
 import './submission-page.css'
 
@@ -19,6 +20,7 @@ export function SubmissionPage({
   fields,
   values,
   interactive,
+  editWord,
   positionHandles = interactive,
   editingKey,
   onCommitEdit,
@@ -104,7 +106,9 @@ export function SubmissionPage({
     }
   }
 
-  const marked = (key: string, text: string) => highlightText(text, brand.textElements?.[key]?.highlight)
+  const marked = (key: string, text: string) => wordRegion(brand, key,
+    key.startsWith('field:') ? values[key.slice(6)] ?? '' : text,
+    highlightText(text, brand.textElements?.[key]?.highlight), editWord)
 
   const show = (field: FieldDef) => {
     if (!fields.some(item => item.key === field.key)) return <span aria-hidden> </span>
@@ -112,7 +116,7 @@ export function SubmissionPage({
     if (v) return <span {...valueProps(field)}>{marked('field:' + field.key, v)}</span>
     // Placeholder text is for the on-screen editor. The printed/exported page
     // keeps an empty value empty.
-    if (!interactive) return <span {...valueProps(field)} />
+    if (!interactive) return <span {...valueProps(field)}>{marked('field:' + field.key, '')}</span>
     return (
       <span className="sp-placeholder" {...valueProps(field)}>
         {marked('field:' + field.key, `[${field.label}]`)}
@@ -241,7 +245,7 @@ export function SubmissionPage({
           {brand.institution.map((line, i) => (
             <h1 className="sp-institution" key={i} {...brandProps(`institution.${i}`)}>{marked(`institution.${i}`, line)}</h1>
           ))}
-          {(brand.address || interactive) && (
+          {(brand.address || brand.wordEntries?.address || interactive) && (
             <p className="sp-address" {...brandProps('address')}>
               {marked('address', brand.address || (interactive ? '[Address]' : ''))}
             </p>
@@ -256,7 +260,7 @@ export function SubmissionPage({
         </div>
       ))}
       <PageAttachments brand={brand} interactive={interactive} positionHandles={positionHandles} />
-      <PageTextBoxes brand={brand} interactive={interactive} positionHandles={positionHandles} />
+      <PageTextBoxes editWord={editWord} brand={brand} interactive={interactive} positionHandles={positionHandles} />
     </div>
   )
 }

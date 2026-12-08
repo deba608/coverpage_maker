@@ -1,15 +1,7 @@
-# Rich document editor integration
+# Word mode for coverpage templates
 
-Add a Documents section to the Next.js App Router project. Documents belong to the current browser profile and are stored as TipTap JSON. Existing coverpage templates use their own controls and PDF route.
+Open Templates, choose a template, and select Word mode above the preview. Click a heading, line, label, value, or text box to edit it in place. Select words to apply formatting. Double-click blank paper to insert a text box.
 
-## Implementation
+The existing layout places the text, borders, and artwork. The editor stores TipTap JSON by template and region in browser storage. The preview, print view, backup, and PDF renderer use these edits. Fields remain available to the details form and bulk renderer. Word-cover lines use the existing field tokens to insert row-specific values.
 
-1. Add `/docs` and `/docs/[id]` pages, a document list, client editor and toolbar under `components/`.
-2. Add TipTap React, ProseMirror, StarterKit, text alignment, tables, highlight and image extensions. Use StarterKit for inline formatting, H1–H3, lists, blockquotes and history.
-3. Implement browser storage and save handling under `lib/documents/`. Save dirty documents every 30 seconds and on Ctrl+S or Cmd+S. Report write failures and document conflicts.
-4. Add a navbar link and scoped editor styles using existing Tailwind tokens. Insert images by URL.
-5. Test storage, autosave, shortcuts and reopening. Run typecheck, tests, lint and a production build, then check the browser workflow.
-
-## Scope
-
-The current backend renders coverpage PDFs. Document saving requires no server endpoint, authentication or migrations. Real-time collaboration and document exports require separate approval.
+The toolbar supports text formatting, headings, lists, quotes, alignment, tables, local images and undo/redo. Position and Page modes control geometry and page styling.

@@ -1,5 +1,6 @@
 'use client'
 
+import { wordEntriesSchema } from './templates/wordContent'
 import { z } from 'zod'
 import type { TemplateMeta, TemplateValues } from '@/lib/templates/types'
 import {
@@ -111,6 +112,8 @@ function sanitizeOverrides(raw: unknown): BrandOverrides {
   if (isStringArray(raw.institution)) out.institution = raw.institution
   if (isRecordOfObjects(raw.elementsByTemplate)) out.elementsByTemplate = raw.elementsByTemplate
   if (isRecordOfObjects(raw.linesByTemplate)) out.linesByTemplate = raw.linesByTemplate
+  const words = z.record(z.string(), wordEntriesSchema).safeParse(raw.wordByTemplate)
+  if (words.success) out.wordByTemplate = words.data
   const fields = pickArrays(raw.fieldsByTemplate, fieldDefSchema)
   if (fields) out.fieldsByTemplate = fields
   const hidden = pickArrays(raw.hiddenFieldsByTemplate, z.string().min(1))
