@@ -1593,16 +1593,37 @@ export function ElementSelector({
         </div>
       </div>
 
-      {editorMode === 'text' && <div id="template-word-tools" />}
-      {editorMode === 'text' && activeWordKey && formatTargets.length > 0 ? (
-        <details className="mb-2 text-xs text-pencil">
-          <summary className="w-fit cursor-pointer py-1">Whole block formatting</summary>
+      {editorMode === 'text' && <div id="template-word-tools" className="mb-2 empty:hidden" />}
+      {editorMode === 'text' && (
+        activeWordKey ? (
+          <details className="mb-2 text-xs text-pencil">
+            <summary className="w-fit cursor-pointer py-1">Whole block formatting</summary>
+            <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
+              rulers={rulers} onRulersChange={setRulers} />
+          </details>
+        ) : (
           <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
             rulers={rulers} onRulersChange={setRulers} />
-        </details>
-      ) : (editorMode === 'position' || (editorMode === 'text' && !onSelectWord)) &&
-        <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
-          rulers={rulers} onRulersChange={setRulers} />}
+        )
+      )}
+      {editorMode === 'position' && (
+        <PositionToolbar
+          page={pageRef}
+          selected={formatTargets}
+          revision={children}
+          onFormat={formatSelection}
+          hasLogo={Boolean(brand.logo || brand.coverImages?.some((img) => img.src === '@logo'))}
+          hasCoverImages={Boolean(brand.coverImages)}
+          hasCoverLines={Boolean(brand.coverLines)}
+          eff={eff}
+          onSet={set}
+          rulers={rulers}
+          onRulersChange={setRulers}
+        />
+      )}
+      {editorMode === 'page' && (
+        <PageToolbar eff={eff} onSet={set} />
+      )}
 
       <input
         ref={photoInputRef}
