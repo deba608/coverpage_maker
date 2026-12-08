@@ -11,7 +11,7 @@ import { CustomizePanel } from './CustomizePanel'
 import { BulkPanel } from './BulkPanel'
 import { ElementSelector, type EditorMode } from './ElementSelector'
 import { useLocalStorage } from '@/lib/useLocalStorage'
-import { applyOverrides, hasOverrides, type BrandOverrides } from '@/lib/customize'
+import { applyOverrides, hasOverrides, type BrandOverrides, type FieldOverride } from '@/lib/customize'
 import { getTemplate } from '@/lib/templates/registry'
 import { getLayout } from '@/lib/layouts/registry'
 import { deleteCustomTemplate, listCustomTemplates, saveCustomTemplate } from '@/lib/import/storage'
@@ -411,7 +411,54 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         <section aria-label="Your details" className="ruled-card p-6 pl-14 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:self-stretch lg:[contain:size]">
           <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
             <h2 className="mb-4 text-base">Your details</h2>
-            <DynamicForm fields={meta.fields} values={values} onChange={setValues} />
+            <DynamicForm
+              fields={meta.fields}
+              values={values}
+              onChange={setValues}
+              onEditField={(key: string, patch: FieldOverride) => {
+                const currentEdits = overrides.fieldEditsByTemplate?.[meta.id] ?? {}
+                setOverrides({
+                  ...overrides,
+                  fieldEditsByTemplate: {
+                    ...overrides.fieldEditsByTemplate,
+                    [meta.id]: {
+                      ...currentEdits,
+                      [key]: { ...currentEdits[key], ...patch },
+                    },
+                  },
+                })
+              }}
+              onDeleteField={(key: string) => {
+                const custom = overrides.fieldsByTemplate?.[meta.id] ?? []
+                if (custom.some((f) => f.key === key)) {
+                  const nextCustom = custom.filter((f) => f.key !== key)
+                  const fieldsByTemplate = { ...overrides.fieldsByTemplate }
+                  if (nextCustom.length > 0) fieldsByTemplate[meta.id] = nextCustom
+                  else delete fieldsByTemplate[meta.id]
+                  setOverrides({ ...overrides, fieldsByTemplate })
+                  return
+                }
+                const hidden = overrides.hiddenFieldsByTemplate?.[meta.id] ?? []
+                if (hidden.includes(key)) return
+                setOverrides({
+                  ...overrides,
+                  hiddenFieldsByTemplate: {
+                    ...overrides.hiddenFieldsByTemplate,
+                    [meta.id]: [...hidden, key],
+                  },
+                })
+              }}
+              deletedFields={baseMeta.fields.filter((f) =>
+                (overrides.hiddenFieldsByTemplate?.[meta.id] ?? []).includes(f.key),
+              )}
+              onRestoreField={(key: string) => {
+                const remaining = (overrides.hiddenFieldsByTemplate?.[meta.id] ?? []).filter((k) => k !== key)
+                const hiddenFieldsByTemplate = { ...overrides.hiddenFieldsByTemplate }
+                if (remaining.length > 0) hiddenFieldsByTemplate[meta.id] = remaining
+                else delete hiddenFieldsByTemplate[meta.id]
+                setOverrides({ ...overrides, hiddenFieldsByTemplate })
+              }}
+            />
 
 
 
