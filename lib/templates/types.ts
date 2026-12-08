@@ -97,18 +97,13 @@ export interface PageAttachment {
 }
 
 /** A user-inserted free-form text box at an exact page position. */
-export interface TextBox {
+export interface TextBox extends TextFormat {
   id: string
   text: string
   xMm: number
   yMm: number
   widthMm: number
   heightMm: number
-  sizePt?: number
-  bold?: boolean
-  italic?: boolean
-  align?: 'left' | 'center' | 'right'
-  color?: string
   fontFamily?: string
   borderColor?: string
   borderWidthPx?: number

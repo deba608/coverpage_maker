@@ -1,3 +1,4 @@
+import { highlightText, textFormatStyle } from '@/lib/inlineEdit'
 import { wordRegion } from '@/lib/templates/wordContent'
 import type { LayoutProps } from '@/lib/templates/types'
 
@@ -35,19 +36,20 @@ export function PageTextBoxes({
             zIndex: 7,
             cursor: positionHandles ? 'move' : undefined,
             padding: '1mm 1.5mm',
+            fontFamily: box.typeface ? undefined : box.fontFamily ? FONT_STACKS[box.fontFamily] ?? box.fontFamily : 'inherit',
+            ...textFormatStyle(box),
             fontSize: `${box.sizePt ?? 12}pt`,
             fontWeight: box.bold ? 'bold' : 'normal',
             fontStyle: box.italic ? 'italic' : 'normal',
             textAlign: box.align ?? 'left',
             color: box.color ?? '#000000',
-            fontFamily: box.fontFamily ? FONT_STACKS[box.fontFamily] ?? box.fontFamily : 'inherit',
             border: box.borderWidthPx
               ? `${box.borderWidthPx}px solid ${box.borderColor ?? '#000000'}`
               : 'none',
             backgroundColor: box.backgroundColor ?? 'transparent',
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
-            lineHeight: 1.4,
+            lineHeight: box.lineHeight ?? 1.4,
             overflow: 'hidden',
             boxSizing: 'border-box',
           }}
@@ -61,7 +63,7 @@ export function PageTextBoxes({
               }
             : {})}
         >
-          {wordRegion(brand, 'box:' + box.id, box.text, box.text || (interactive ? ' ' : ''), editWord)}
+          {wordRegion(brand, 'box:' + box.id, box.text, highlightText(box.text || (interactive ? ' ' : ''), box.highlight), editWord)}
           {positionHandles && (
             <>
               <span

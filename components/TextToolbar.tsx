@@ -54,9 +54,12 @@ export function useSelectedFormats(
 ) {
   const [formats, setFormats] = useState<TextFormat[]>([])
   useLayoutEffect(() => {
-    const nodes = page.current?.querySelectorAll<HTMLElement>('[data-element], [data-line-index]')
-    const next = Array.from(nodes ?? []).filter(node =>
-      selected.includes(node.dataset.element ?? 'line/' + node.dataset.lineIndex)).map(readFormat)
+    const nodes = page.current?.querySelectorAll<HTMLElement>('[data-element], [data-line-index], [data-textbox]')
+    const next = Array.from(nodes ?? []).filter(node => {
+      const id = node.dataset.element
+        ?? (node.dataset.lineIndex !== undefined ? 'line/' + node.dataset.lineIndex : 'textbox/' + node.dataset.textbox)
+      return selected.includes(id)
+    }).map(readFormat)
     // The cascade supplies template defaults only after the preview DOM has committed.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFormats(next)

@@ -379,14 +379,23 @@ export function ElementSelector({
   }, [draggingGuideId])
   const [selection, setSelection] = useState<string[]>([])
   const [textTargets, setTextTargets] = useState<string[]>([])
-  const formatTargets = editorMode === 'text' ? textTargets : selection
+  const wordBoxTarget =
+    editorMode === 'text' && textTargets.length === 0 && activeWordKey?.startsWith('box:')
+      ? (() => {
+          const list = overrides.textBoxesByTemplate?.[templateId] ?? []
+          const idx = list.findIndex((b) => b.id === activeWordKey.slice(4))
+          return idx >= 0 ? [`textbox/${idx}`] : []
+        })()
+      : null
+  const formatTargets = editorMode === 'text' ? (wordBoxTarget ?? textTargets) : selection
   type Point = { x: number; y: number }
   const [box, setBox] = useState<{ start: Point; end: Point; origin: Point } | null>(null)
   const marquee = useRef<{ start: Point; additive: boolean; id?: string } | null>(null)
-  const selectionSelector = '[data-element], [data-line-index], [data-nudge="logo-move"]'
+  const selectionSelector = '[data-element], [data-line-index], [data-textbox], [data-nudge="logo-move"]'
   function itemId(el: HTMLElement) {
     if (el.dataset.element) return el.dataset.element
     if (el.dataset.lineIndex !== undefined) return `line/${el.dataset.lineIndex}`
+    if (el.dataset.textbox !== undefined) return `textbox/${el.dataset.textbox}`
     return 'logo'
   }
   useEffect(() => {
@@ -515,6 +524,10 @@ export function ElementSelector({
       },
     })
     setFreshFieldKey(field.key)
+    setTextTargets([elementKey])
+    if (onSelectWord && editorMode === 'text') {
+      onSelectWord(elementKey)
+    }
     setPlacement(undefined)
     setTool(null)
     setNewFieldLabel('')
@@ -613,6 +626,7 @@ export function ElementSelector({
       sizePt: 20,
     }
     writeTextBoxes([...textBoxes, box])
+    setTextTargets([`textbox/${textBoxes.length}`])
     setContentError(null)
     setAddingTextBox(false)
     setTool(null)
@@ -695,11 +709,19 @@ export function ElementSelector({
   function formatSelection(patch: TextFormat) {
     const lines = { ...lineOverrides }
     const items = { ...elements }
+    const boxes = [...textBoxes]
+    let boxesChanged = false
     for (const id of formatTargets) {
       if (id === 'logo') continue
       if (id.startsWith('line/')) {
         const index = Number(id.slice(5))
         lines[index] = { ...lines[index], ...patch }
+      } else if (id.startsWith('textbox/')) {
+        const index = Number(id.slice(8))
+        if (boxes[index]) {
+          boxes[index] = { ...boxes[index], ...patch }
+          boxesChanged = true
+        }
       } else {
         items[id] = { ...brand.textElements?.[id], ...items[id], ...patch }
       }
@@ -707,6 +729,14 @@ export function ElementSelector({
     patchOverrides({
       linesByTemplate: { ...overrides.linesByTemplate, [templateId]: lines },
       elementsByTemplate: { ...overrides.elementsByTemplate, [templateId]: items },
+      ...(boxesChanged
+        ? {
+            textBoxesByTemplate: {
+              ...overrides.textBoxesByTemplate,
+              [templateId]: boxes,
+            },
+          }
+        : {}),
     })
   }
 
@@ -738,6 +768,17 @@ export function ElementSelector({
           yMm: clamp(line.yMm + dy, 0, 297),
         }
         next.linesByTemplate = { ...base.linesByTemplate, [templateId]: lines }
+      } else if (id.startsWith('textbox/')) {
+        const index = Number(id.slice(8))
+        const boxes = [...(next.textBoxesByTemplate?.[templateId] ?? base.textBoxesByTemplate?.[templateId] ?? [])]
+        if (boxes[index]) {
+          boxes[index] = {
+            ...boxes[index],
+            xMm: clamp(boxes[index].xMm + dx, -50, 260),
+            yMm: clamp(boxes[index].yMm + dy, -50, 297),
+          }
+          next.textBoxesByTemplate = { ...base.textBoxesByTemplate, [templateId]: boxes }
+        }
       } else {
         const item = { ...brand.textElements?.[id], ...items[id] }
         items[id] = {
@@ -915,7 +956,7 @@ export function ElementSelector({
     const brandKey = hit.closest('[data-brand-key]')?.getAttribute('data-brand-key')
 
     if (editorMode === 'text') {
-      const node = textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index]')
+      const node = textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index]') ?? hit.closest<HTMLElement>('[data-textbox]')
       setTextTargets(node ? [itemId(node)] : [])
       if (onSelectWord) {
         const region = hit.closest<HTMLElement>('[data-word-key]') ?? node?.querySelector<HTMLElement>('[data-word-key]')
@@ -1020,7 +1061,7 @@ export function ElementSelector({
     if (editorMode === 'text') {
       const additive = e.shiftKey || e.ctrlKey || e.metaKey
       if (!boxMode && !additive) return
-      const textHit = textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index]')
+      const textHit = textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index]') ?? hit.closest<HTMLElement>('[data-textbox]')
       const id = textHit ? itemId(textHit) : undefined
       const start = { x: e.clientX, y: e.clientY }
       marquee.current = { start, additive, id }
@@ -1207,7 +1248,7 @@ export function ElementSelector({
       const { start, id, additive } = session
       const left = Math.min(start.x, e.clientX), right = Math.max(start.x, e.clientX)
       const top = Math.min(start.y, e.clientY), bottom = Math.max(start.y, e.clientY)
-      const selector = editorMode === 'text' ? '[data-element], [data-line-index]' : selectionSelector
+      const selector = editorMode === 'text' ? '[data-element], [data-line-index], [data-textbox]' : selectionSelector
       const setter = editorMode === 'text' ? setTextTargets : setSelection
       if (right - left + bottom - top > 4) {
         const hits = Array.from(pageRef.current!.querySelectorAll<HTMLElement>(selector))
@@ -1937,6 +1978,28 @@ export function ElementSelector({
         onPointerCancel={() => { drag.current = null; marquee.current = null; setBox(null) }}
       >
         {children}
+        {tool === 'add-field' && placement && (
+          <div
+            aria-hidden
+            data-placement-preview
+            className="pointer-events-none absolute z-20"
+            style={{
+              left: `${(placement.xMm / A4_MM.width) * 100}%`,
+              top: `${(placement.yMm / A4_MM.height) * 100}%`,
+              fontSize: `${Math.round(20 * scale * 10) / 10}pt`,
+              lineHeight: 1.3,
+              padding: '1px 4px',
+              outline: '1.5px dashed #2563eb',
+              outlineOffset: '2px',
+              borderRadius: '2px',
+              backgroundColor: 'rgba(37, 99, 235, 0.04)',
+              color: '#1C2B6B',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            [{newFieldLabel.trim() || 'New field'}]
+          </div>
+        )}
         {box && <div aria-hidden className="pointer-events-none absolute z-20 border border-blue-600 bg-blue-500/15"
           style={{
             left: Math.min(box.start.x, box.end.x) - box.origin.x,

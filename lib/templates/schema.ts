@@ -103,6 +103,7 @@ const hexColor = z.string().regex(/^#[a-f0-9]{6}$/i, 'must be a 6-digit hex colo
  * the PDF. Bounds mirror what the editor can produce.
  */
 export const textBoxSchema = z.object({
+  ...textFormat,
   id: z.string().min(1).max(60).regex(/^[a-z0-9-]+$/i, 'id must be kebab-case'),
   text: z.string().max(300),
   xMm: z.number().min(-50).max(260),
@@ -110,10 +111,9 @@ export const textBoxSchema = z.object({
   widthMm: z.number().min(5).max(210),
   heightMm: z.number().min(5).max(297),
   sizePt: z.number().min(4).max(72).optional(),
-  bold: z.boolean().optional(),
-  italic: z.boolean().optional(),
-  align: z.enum(['left', 'center', 'right']).optional(),
-  color: hexColor.optional(),
+  textTransform: z.enum(['none', 'uppercase', 'lowercase', 'capitalize']).optional(),
+  letterSpacingEm: z.number().min(-0.1).max(0.5).optional(),
+  lineHeight: z.number().min(0.8).max(3).optional(),
   fontFamily: z.enum(['times', 'serif', 'sans', 'garamond']).optional(),
   borderColor: hexColor.optional(),
   borderWidthPx: z.number().int().min(0).max(8).optional(),
