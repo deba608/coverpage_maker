@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { CustomizePanel } from './CustomizePanel'
 import { BulkPanel } from './BulkPanel'
 import { ElementSelector, type EditorMode } from './ElementSelector'
+import { EditorGuide } from './EditorGuide'
 import { useLocalStorage } from '@/lib/useLocalStorage'
 import { applyOverrides, hasOverrides, type BrandOverrides, type FieldOverride } from '@/lib/customize'
 import { getTemplate } from '@/lib/templates/registry'
@@ -319,6 +320,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             </button>
           )}
           <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+            <EditorGuide />
             {customIds.has(meta.id) && (
               <button type="button" className="btn-ghost !px-2.5 !py-1 !text-xs" onClick={shareCurrent}>
                 Share this template (copy link)
@@ -469,6 +471,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
           <div className="mt-8 shrink-0 border-t border-rule pt-6 lg:mt-4">
             <button
               type="button"
+              data-guide-download
               onClick={download}
               disabled={!complete || downloading}
               className="btn-ink w-full"
