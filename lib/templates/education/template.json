@@ -21,7 +21,6 @@
       "slot": "title",
       "label": "Topic",
       "type": "text",
-      "required": true,
       "maxLength": 100,
       "placeholder": "Implementation of NEP-1986 in Elementary School"
     },
@@ -71,7 +70,6 @@
       "slot": "right",
       "label": "Roll No.",
       "type": "text",
-      "required": true,
       "maxLength": 25,
       "placeholder": "NO4024EDN002"
     }

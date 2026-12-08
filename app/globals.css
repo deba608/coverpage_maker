@@ -283,6 +283,7 @@ select.field-input::-webkit-inner-spin-button {
 .word-target { cursor: text; }
 .word-target:hover { outline: 1px dashed var(--rule); }
 .word-region-input { min-width: 1ch; min-height: 1em; outline: 1px solid var(--rule); white-space: pre-wrap; }
+[data-textbox] .word-region-input { outline: none; display: block; width: 100%; }
 .word-region-input p { margin: 0; }
 .word-region-input h1 { font-size: 2em; font-weight: bold; }
 .word-region-input h2 { font-size: 1.5em; font-weight: bold; }

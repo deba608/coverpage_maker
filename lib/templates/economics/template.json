@@ -29,9 +29,9 @@
     ]
   },
   "fields": [
-    { "key": "topic", "slot": "title", "label": "Topic", "type": "text", "required": true, "maxLength": 120, "placeholder": "Green Economy and its Relevance to India" },
+    { "key": "topic", "slot": "title", "label": "Topic", "type": "text", "maxLength": 120, "placeholder": "Green Economy and its Relevance to India" },
     { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Purnima Rani Barik" },
     { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Debashish Pradhan" },
-    { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "ECON2025-29" }
+    { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "maxLength": 25, "placeholder": "ECON2025-29" }
   ]
 }

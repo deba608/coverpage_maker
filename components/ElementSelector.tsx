@@ -591,7 +591,7 @@ export function ElementSelector({
     }
     const box: TextBox = {
       id: nextContentId('tb'),
-      text: 'Text',
+      text: onSelectWord ? '' : 'Text',
       xMm: Math.round(clamp(xMm - 25, 5, 160) * 10) / 10,
       yMm: Math.round(clamp(yMm - 5, 5, 260) * 10) / 10,
       widthMm: 50,
@@ -601,9 +601,15 @@ export function ElementSelector({
     writeTextBoxes([...textBoxes, box])
     setContentError(null)
     setAddingTextBox(false)
-    setEditingTextBoxIndex(textBoxes.length)
     setTool(null)
-    onModeChange('position')
+    if (onSelectWord) {
+      setEditingTextBoxIndex(null)
+      if (editorMode !== 'text') onModeChange('text')
+      onSelectWord(`box:${box.id}`)
+    } else {
+      setEditingTextBoxIndex(textBoxes.length)
+      onModeChange('position')
+    }
   }
 
   function updateTextBox(index: number, changes: Partial<TextBox>) {
