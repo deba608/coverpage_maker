@@ -248,11 +248,19 @@ select.field-input::-webkit-inner-spin-button {
 }
 
 
-[data-editor-mode="position"] [data-selected],
-[data-editor-mode="text"] [data-selected] {
-  outline: 2px solid #2563eb;
+[data-editor-mode="position"] [data-textbox] {
+  outline: 1px dashed rgba(37, 99, 235, 0.35);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+[data-editor-mode="position"] [data-selected],
+[data-editor-mode="text"] [data-selected],
+[data-editor-mode="position"] [data-position-active] {
+  outline: 1.5px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 2px;
+  background-color: rgba(37, 99, 235, 0.04);
 }
 
 [data-textbox][data-textbox-editing],

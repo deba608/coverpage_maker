@@ -270,6 +270,20 @@ export function ElementSelector({
   const [addingTextBox, setAddingTextBox] = useState(false)
   const [editingTextBoxIndex, setEditingTextBoxIndex] = useState<number | null>(null)
   useEffect(() => {
+    const nodes = pageRef.current?.querySelectorAll<HTMLElement>(selectionSelector)
+    nodes?.forEach((el) => {
+      let active = false
+      if (editorMode === 'position' && popover) {
+        if (popover.elementKey && el.dataset.element === popover.elementKey) active = true
+        else if (popover.lineIndex !== undefined && Number(el.dataset.lineIndex) === popover.lineIndex) active = true
+        else if (popover.zone === 'seal' && el.dataset.nudge === 'logo-move') active = true
+      }
+      el.toggleAttribute('data-position-active', active)
+    })
+    return () => nodes?.forEach((el) => el.removeAttribute('data-position-active'))
+  }, [editorMode, popover, children])
+
+  useEffect(() => {
     const nodes = pageRef.current?.querySelectorAll<HTMLElement>('[data-textbox]')
     nodes?.forEach((el) => {
       const active = editingTextBoxIndex !== null && Number(el.dataset.textbox) === editingTextBoxIndex
@@ -883,6 +897,18 @@ export function ElementSelector({
       removeAttachment(Number(deleteAttachment.dataset.attachmentDelete))
       setPopover(null)
       return
+    }
+
+    if (editorMode === 'position') {
+      const tb = hit.closest<HTMLElement>('[data-textbox]')
+      if (tb) {
+        const idx = Number(tb.dataset.textbox)
+        if (Number.isInteger(idx) && textBoxes[idx]) {
+          setEditingTextBoxIndex(idx)
+          setPopover(null)
+          return
+        }
+      }
     }
 
     const fieldKey = hit.closest('[data-field-key]')?.getAttribute('data-field-key')
@@ -1997,17 +2023,17 @@ function PositionToolbar({
 }) {
   const formats = useSelectedFormats(page, selected, revision)
   const size = formats.every((f) => f.sizePt === formats[0]?.sizePt) ? formats[0]?.sizePt : undefined
-  const numCls = 'h-6 w-12 rounded border border-rule/60 bg-paper/50 px-1 text-center text-[11px] text-ink tabular-nums !outline-none focus:border-ink/80'
+  const numCls = 'h-6 w-10 rounded border border-rule/60 bg-paper/50 px-1 text-center text-[11px] text-ink tabular-nums !outline-none focus:border-ink/80 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none'
   const btnCls = 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors hover:bg-rule/35 disabled:cursor-not-allowed disabled:opacity-35'
 
   return (
     <div
       role="group"
       aria-label="Position and size settings"
-      className="mb-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md border border-rule bg-sheet px-2 py-1 text-xs"
+      className="mb-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 rounded-md border border-rule bg-sheet px-1.5 py-1 text-xs"
     >
       <div className="flex items-center gap-0.5">
-        <span className="mr-1 text-[10px] font-medium uppercase tracking-wide text-pencil">Size</span>
+        <span className="mr-0.5 text-[10px] font-medium uppercase tracking-wide text-pencil">Size</span>
         <button
           type="button"
           className={btnCls}
@@ -2029,7 +2055,7 @@ function PositionToolbar({
           placeholder="pt"
           disabled={!formats.length}
           defaultValue={size ?? ''}
-          className="h-6 w-9 shrink-0 rounded border border-rule/60 bg-paper/50 text-center text-[11px] tabular-nums !outline-none focus:border-ink/80 disabled:opacity-45 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+          className="h-6 w-8 shrink-0 rounded border border-rule/60 bg-paper/50 text-center text-[11px] tabular-nums !outline-none focus:border-ink/80 disabled:opacity-45 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
           onBlur={(e) => {
             const n = e.target.valueAsNumber
@@ -2068,7 +2094,6 @@ function PositionToolbar({
               }}
               className={numCls}
             />
-            <span className="text-[10px] text-pencil">mm</span>
           </div>
           <div className="flex items-center gap-1">
             <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">X</span>
@@ -2084,7 +2109,7 @@ function PositionToolbar({
                 const n = Number(e.target.value)
                 if (Number.isFinite(n)) onSet('logoOffsetXMm', Math.max(-80, Math.min(80, n)))
               }}
-              className={numCls}
+              className="h-6 w-9 rounded border border-rule/60 bg-paper/50 px-1 text-center text-[11px] text-ink tabular-nums !outline-none focus:border-ink/80 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
             />
             <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Y</span>
             <input
@@ -2099,23 +2124,21 @@ function PositionToolbar({
                 const n = Number(e.target.value)
                 if (Number.isFinite(n)) onSet('logoOffsetYMm', Math.max(-50, Math.min(50, n)))
               }}
-              className={numCls}
+              className="h-6 w-9 rounded border border-rule/60 bg-paper/50 px-1 text-center text-[11px] text-ink tabular-nums !outline-none focus:border-ink/80 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
             />
           </div>
           {!hasCoverImages && (
-            <div className="flex items-center gap-1">
-              <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Align</span>
-              <select
-                aria-label="Logo alignment"
-                value={eff.logoAlign}
-                onChange={(e) => onSet('logoAlign', e.target.value as 'left' | 'center' | 'right')}
-                className="h-6 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] text-ink !outline-none focus:border-ink/80"
-              >
-                <option value="left">Left</option>
-                <option value="center">Center</option>
-                <option value="right">Right</option>
-              </select>
-            </div>
+            <select
+              aria-label="Logo alignment"
+              title="Logo alignment"
+              value={eff.logoAlign}
+              onChange={(e) => onSet('logoAlign', e.target.value as 'left' | 'center' | 'right')}
+              className="h-6 rounded border border-rule/60 bg-paper/50 px-1 text-[11px] text-ink !outline-none focus:border-ink/80"
+            >
+              <option value="left">Left</option>
+              <option value="center">Center</option>
+              <option value="right">Right</option>
+            </select>
           )}
         </>
       )}
@@ -2139,7 +2162,6 @@ function PositionToolbar({
               }}
               className={numCls}
             />
-            <span className="text-[10px] text-pencil">mm</span>
           </div>
         </>
       )}
@@ -2167,113 +2189,120 @@ function PageToolbar({
   }
   onSet: <K extends keyof BrandOverrides>(key: K, val: BrandOverrides[K]) => void
 }) {
-  const numCls = 'h-6 w-12 rounded border border-rule/60 bg-paper/50 px-1 text-center text-[11px] text-ink tabular-nums !outline-none focus:border-ink/80'
+  const numCls = 'h-6 w-11 rounded border border-rule/60 bg-paper/50 px-1 text-center text-[11px] text-ink tabular-nums !outline-none focus:border-ink/80 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none'
 
   return (
     <div
       role="group"
       aria-label="Page style settings"
-      className="mb-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-md border border-rule bg-sheet px-2 py-1.5 text-xs"
+      className="mb-2 divide-y divide-rule/50 rounded-md border border-rule bg-sheet text-xs"
     >
-      <div className="flex items-center gap-1">
-        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Border</span>
-        <select
-          aria-label="Page border"
-          value={eff.border}
-          onChange={(e) => onSet('border', e.target.value as BrandConfig['border'])}
-          className="h-6 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] text-ink !outline-none focus:border-ink/80"
-        >
-          {BORDER_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>{BORDER_LABELS[opt]}</option>
-          ))}
-        </select>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 px-2 py-1.5">
+        <div className="flex min-w-[140px] flex-1 items-center gap-1.5">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Border</span>
+          <select
+            aria-label="Page border"
+            value={eff.border}
+            onChange={(e) => onSet('border', e.target.value as BrandConfig['border'])}
+            className="h-6 min-w-0 flex-1 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] text-ink !outline-none focus:border-ink/80"
+          >
+            {BORDER_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>{BORDER_LABELS[opt]}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Width</span>
+          <input
+            type="number"
+            aria-label="Page border width"
+            min={0.2}
+            max={5}
+            step={0.2}
+            value={eff.borderWidthMm}
+            onChange={(e) => {
+              const n = Number(e.target.value)
+              if (Number.isFinite(n)) onSet('borderWidthMm', Math.max(0.2, Math.min(5, n)))
+            }}
+            className={numCls}
+          />
+          <span className="text-[10px] text-pencil">mm</span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Corners</span>
+          <input
+            type="number"
+            aria-label="Page border corners"
+            min={0}
+            max={20}
+            step={1}
+            value={eff.borderRadiusMm}
+            onChange={(e) => {
+              const n = Number(e.target.value)
+              if (Number.isFinite(n)) onSet('borderRadiusMm', Math.max(0, Math.min(20, n)))
+            }}
+            className={numCls}
+          />
+          <span className="text-[10px] text-pencil">mm</span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Margin</span>
+          <input
+            type="number"
+            aria-label="Page margin"
+            min={2}
+            max={40}
+            step={1}
+            value={eff.borderInsetMm}
+            onChange={(e) => {
+              const n = Number(e.target.value)
+              if (Number.isFinite(n)) onSet('borderInsetMm', Math.max(2, Math.min(40, n)))
+            }}
+            className={numCls}
+          />
+          <span className="text-[10px] text-pencil">mm</span>
+        </div>
       </div>
 
-      <div className="flex items-center gap-1">
-        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Width</span>
-        <input
-          type="number"
-          aria-label="Page border width"
-          min={0.2}
-          max={5}
-          step={0.2}
-          value={eff.borderWidthMm}
-          onChange={(e) => {
-            const n = Number(e.target.value)
-            if (Number.isFinite(n)) onSet('borderWidthMm', Math.max(0.2, Math.min(5, n)))
-          }}
-          className={numCls}
-        />
-        <span className="text-[10px] text-pencil">mm</span>
-      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-2 py-1.5">
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Border color</span>
+          <input
+            type="color"
+            aria-label="Page border color"
+            value={eff.borderColor}
+            onChange={(e) => onSet('borderColor', e.target.value)}
+            className="h-6 w-7 cursor-pointer rounded border border-rule/60 bg-sheet p-0.5"
+          />
+        </div>
 
-      <div className="flex items-center gap-1">
-        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Corners</span>
-        <input
-          type="number"
-          aria-label="Page border corners"
-          min={0}
-          max={20}
-          step={1}
-          value={eff.borderRadiusMm}
-          onChange={(e) => {
-            const n = Number(e.target.value)
-            if (Number.isFinite(n)) onSet('borderRadiusMm', Math.max(0, Math.min(20, n)))
-          }}
-          className={numCls}
-        />
-        <span className="text-[10px] text-pencil">mm</span>
-      </div>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Accent</span>
+          <input
+            type="color"
+            aria-label="Page accent color"
+            value={eff.accentColor}
+            onChange={(e) => onSet('accentColor', e.target.value)}
+            className="h-6 w-7 cursor-pointer rounded border border-rule/60 bg-sheet p-0.5"
+          />
+        </div>
 
-      <div className="flex items-center gap-1">
-        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Margin</span>
-        <input
-          type="number"
-          aria-label="Page margin"
-          min={2}
-          max={40}
-          step={1}
-          value={eff.borderInsetMm}
-          onChange={(e) => {
-            const n = Number(e.target.value)
-            if (Number.isFinite(n)) onSet('borderInsetMm', Math.max(2, Math.min(40, n)))
-          }}
-          className={numCls}
-        />
-        <span className="text-[10px] text-pencil">mm</span>
-      </div>
-
-      <div className="flex items-center gap-1.5">
-        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Border</span>
-        <input
-          type="color"
-          aria-label="Page border color"
-          value={eff.borderColor}
-          onChange={(e) => onSet('borderColor', e.target.value)}
-          className="h-6 w-7 cursor-pointer rounded border border-rule/60 bg-sheet p-0.5"
-        />
-        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Accent</span>
-        <input
-          type="color"
-          aria-label="Page accent color"
-          value={eff.accentColor}
-          onChange={(e) => onSet('accentColor', e.target.value)}
-          className="h-6 w-7 cursor-pointer rounded border border-rule/60 bg-sheet p-0.5"
-        />
-      </div>
-
-      <div className="flex items-center gap-1">
-        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Font</span>
-        <select
-          aria-label="Page font"
-          value={eff.font}
-          onChange={(e) => onSet('font', e.target.value as BrandConfig['font'])}
-          className="h-6 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] text-ink !outline-none focus:border-ink/80"
-        >
-          {FONT_OPTIONS.map((opt) => (
-            <option key={opt} value={opt}>{FONT_LABELS[opt]}</option>
-          ))}
-        </select>
+        <div className="flex min-w-[140px] flex-1 items-center gap-1.5">
+          <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Font</span>
+          <select
+            aria-label="Page font"
+            value={eff.font}
+            onChange={(e) => onSet('font', e.target.value as BrandConfig['font'])}
+            className="h-6 min-w-0 flex-1 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] text-ink !outline-none focus:border-ink/80"
+          >
+            {FONT_OPTIONS.map((opt) => (
+              <option key={opt} value={opt}>{FONT_LABELS[opt]}</option>
+            ))}
+          </select>
+        </div>
       </div>
     </div>
   )
