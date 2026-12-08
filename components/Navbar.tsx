@@ -14,7 +14,7 @@ export function Navbar() {
 
   return (
     <nav className="border-b border-rule bg-sheet print:hidden">
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
+      <div className="mx-auto flex w-full max-w-6xl items-center gap-2 px-3 sm:gap-6 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 py-3">
           <Image
             src="/web-app-manifest-192x192.png"

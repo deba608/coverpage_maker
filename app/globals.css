@@ -327,3 +327,16 @@ select.field-input::-webkit-inner-spin-button {
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+
+@media (max-width: 639px) {
+  .ruled-card::before { left: 1.5rem; }
+  .editor-command-row { gap: 0.35rem; }
+  .editor-command-row [role="group"] > button,
+  .editor-command-row > .relative > div > button { min-height: 2.25rem; }
+  .editor-command-row [role="group"] > button[aria-label]:not([data-show-label]) { width: 2.25rem; }
+  .text-format-toolbar fieldset button,
+  .text-format-toolbar > div > button { min-width: 2rem; min-height: 2.25rem; }
+  .text-format-toolbar select, .text-format-toolbar input[type="number"] { min-height: 2.25rem; }
+  .field-input { font-size: 1rem; }
+  .editor-tour-card { top: auto !important; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px !important; width: calc(100vw - 24px) !important; max-height: min(45vh, 300px) !important; }
+}

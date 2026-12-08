@@ -6,7 +6,7 @@ beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
 function renderTour() {
-  return render(<><section aria-label="Templates"><select aria-label="Template"><option>Example</option></select></section><section aria-label="Your details">Details</section><div data-editor-mode="position">Preview</div><EditorGuide /></>)
+  return render(<><section aria-label="Templates"><select aria-label="Template"><option>Example</option></select></section><section aria-label="Your details">Details</section><div data-editor-mode="position"><span data-element="title">Preview text</span></div><EditorGuide /></>)
 }
 
 it('shows a guided tour at the real controls, remembers dismissal, and reopens', () => {

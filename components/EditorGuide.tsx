@@ -6,8 +6,8 @@ const SEEN_KEY = 'coverpage:guide-seen-v2'
 const steps = [
   { selector: '[aria-label="Templates"] select', title: 'Choose a template', text: 'Choose a cover page design here. Your preview updates when you select one.' },
   { selector: '[aria-label="Your details"]', title: 'Enter your details', text: 'Fill in your information here. Fields marked with an asterisk are required to download your PDF.' },
-  { selector: '[data-editor-mode]', title: 'Single-click to select and move', text: 'Single-click an item to select it, then drag it to a new position. Hold Shift while dragging to move horizontally or vertically. Use the four-arrow handle to move a new text box.' },
-  { selector: '[data-editor-mode]', title: 'Double-click to edit text', text: 'Double-click the text you want to change and start typing. Use the text formatting toolbar above the preview to adjust the selected text.' },
+  { selector: '[data-editor-mode] [data-line-text], [data-editor-mode] [data-element], [data-editor-mode] [data-textbox], [data-editor-mode] [data-attachment], [data-editor-mode] [data-nudge="logo-move"]', title: 'Single-click to select and move', text: 'Click or tap an item to select it, then drag it to a new position. Hold Shift while dragging to move horizontally or vertically. Use the four-arrow handle to move a new text box.' },
+  { selector: '[data-editor-mode] [data-line-text], [data-editor-mode] [data-element], [data-editor-mode] [data-textbox]', title: 'Double-click to edit text', text: 'Double-click or double-tap the text you want to change and start typing. Use the text formatting toolbar above the preview to adjust the selected text.' },
   { selector: '[aria-label="Edit history"]', title: 'Undo and redo', text: 'Use these buttons to undo, redo or reset styling to the template defaults.' },
   { selector: '[aria-label="Fields and photos"]', title: 'Add and remove content', text: 'Add a photo, text box or field with these tools. Select the delete field tool, then click the field to remove it.' },
   { selector: '[aria-label="Text formatting"]', title: 'Format text', text: 'Select text in the preview, then change its font, size, style, colors, alignment or spacing here.' },
@@ -85,7 +85,7 @@ export function EditorGuide() {
     </button>
     {step >= 0 && <>
       {bounds && <div aria-hidden="true" className="pointer-events-none fixed z-[90] rounded-md border-2 border-blue-500" style={{ top: bounds.top - 5, left: bounds.left - 5, width: bounds.width + 10, height: bounds.height + 10, boxShadow: '0 0 0 9999px rgba(15,23,42,.58)' }} />}
-      <div role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-description" className="fixed z-[100] rounded-xl border border-rule bg-sheet p-4 text-ink shadow-2xl" style={{ top, left, width, maxHeight: 'calc(100vh - 24px)', overflowY: 'auto' }}>
+      <div role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-description" className="editor-tour-card fixed z-[100] rounded-xl border border-rule bg-sheet p-4 text-ink shadow-2xl" style={{ top, left, width, maxHeight: 'calc(100vh - 24px)', overflowY: 'auto' }}>
         <div className="flex items-start justify-between gap-3"><p className="text-[10px] font-semibold uppercase tracking-wider text-pencil">Quick tour · {step + 1} of {steps.length}</p><button type="button" aria-label="Close guide" onClick={finish} className="-mt-1 rounded px-1 text-xl leading-none text-pencil hover:bg-rule/30">×</button></div>
         <h2 id="tour-title" className="mt-2 text-base font-semibold">{steps[step].title}</h2>
         <p id="tour-description" className="mt-1 text-sm leading-relaxed text-pencil">{steps[step].text}</p>

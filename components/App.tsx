@@ -306,10 +306,10 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-4">
       <section aria-label="Templates" className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex min-w-0 items-center gap-2 text-xs text-pencil">
+          <label className="flex w-full min-w-0 items-center gap-2 text-xs text-pencil sm:w-auto">
             Template
             <select value={meta.id} onChange={event => { setWordKey(null); setTemplateId(event.target.value) }}
-              className="min-w-0 max-w-full rounded border border-rule bg-sheet px-2 py-1 text-sm text-ink">
+              className="min-w-0 max-w-full flex-1 rounded border border-rule bg-sheet px-2 py-2 text-base text-ink sm:flex-none sm:py-1 sm:text-sm">
               {all.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
             </select>
           </label>
@@ -410,7 +410,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
           </ElementSelector>
         </section>
 
-        <section aria-label="Your details" className="ruled-card p-6 pl-14 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:self-stretch lg:[contain:size]">
+        <section aria-label="Your details" className="ruled-card p-4 pl-10 sm:p-6 sm:pl-14 lg:col-start-2 lg:row-start-2 lg:flex lg:flex-col lg:self-stretch lg:[contain:size]">
           <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-2">
             <h2 className="mb-4 text-base">Your details</h2>
             <DynamicForm

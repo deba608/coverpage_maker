@@ -161,7 +161,7 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
 
   const button = 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors hover:bg-rule/35 focus-visible:outline-2 aria-pressed:bg-ink aria-pressed:text-sheet'
   const divider = <span aria-hidden className="mx-px h-3.5 w-px shrink-0 bg-rule" />
-  return <div className="relative mb-2 min-w-0">
+  return <div className="text-format-toolbar relative mb-2 min-w-0">
     <div className="flex min-w-0 flex-wrap items-center gap-0.5 rounded-md border border-rule bg-sheet p-1 text-xs">
       <fieldset disabled={!formats.length} aria-label="Text formatting"
         className="flex min-w-0 flex-1 flex-wrap items-center gap-0.5 disabled:opacity-55">
