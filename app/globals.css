@@ -256,7 +256,9 @@ select.field-input::-webkit-inner-spin-button {
 }
 
 [data-textbox][data-textbox-editing],
-[data-editor-mode="text"] [data-textbox]:has(.word-region-input) {
+[data-editor-mode="text"] [data-textbox]:has(.word-region-input),
+[data-field-editing],
+[data-field-key]:is([data-editing="true"], :has(.word-region-input)) {
   outline: 1.5px dashed #2563eb;
   outline-offset: 2px;
   border-radius: 2px;

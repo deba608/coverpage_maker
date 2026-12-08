@@ -278,6 +278,30 @@ export function ElementSelector({
     return () => nodes?.forEach((el) => el.removeAttribute('data-textbox-editing'))
   }, [editingTextBoxIndex, children])
 
+  const [freshFieldKey, setFreshFieldKey] = useState<string | null>(null)
+  const freshFieldOpenedWord = useRef(false)
+  useEffect(() => {
+    if (!freshFieldKey) {
+      freshFieldOpenedWord.current = false
+      return
+    }
+    if (activeWordKey === `field:${freshFieldKey}`) {
+      freshFieldOpenedWord.current = true
+    } else if (freshFieldOpenedWord.current) {
+      freshFieldOpenedWord.current = false
+      // Clear after the user finishes editing the newly added field in Word mode.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFreshFieldKey(null)
+    }
+  }, [activeWordKey, freshFieldKey])
+  useEffect(() => {
+    const nodes = pageRef.current?.querySelectorAll<HTMLElement>('[data-field-key]')
+    nodes?.forEach((el) => {
+      el.toggleAttribute('data-field-editing', freshFieldKey !== null && el.dataset.fieldKey === freshFieldKey)
+    })
+    return () => nodes?.forEach((el) => el.removeAttribute('data-field-editing'))
+  }, [freshFieldKey, children])
+
   const [boxMode, setBoxMode] = useState(false)
   const [rulers, setRulers] = useState(false)
   type Guide = { id: number; axis: 'x' | 'y'; mm: number }
@@ -459,8 +483,24 @@ export function ElementSelector({
       position: placement,
       ...(newFieldType === 'text' ? { maxLength: 60 } : {}),
     }
+    const elementKey = `field:${field.key}`
+    const nextElements = {
+      ...elements,
+      [elementKey]: { ...elements[elementKey], sizePt: 20 },
+    }
     setFieldTarget(undefined)
-    writeCustomFields([...customFields, field])
+    onChange({
+      ...overrides,
+      fieldsByTemplate: {
+        ...overrides.fieldsByTemplate,
+        [templateId]: [...customFields, field],
+      },
+      elementsByTemplate: {
+        ...overrides.elementsByTemplate,
+        [templateId]: nextElements,
+      },
+    })
+    setFreshFieldKey(field.key)
     setPlacement(undefined)
     setTool(null)
     setNewFieldLabel('')
@@ -819,6 +859,9 @@ export function ElementSelector({
     if (editingTextBoxIndex !== null && !hit.closest('[data-textbox]')) {
       setEditingTextBoxIndex(null)
     }
+    if (freshFieldKey !== null && hit.closest('[data-field-key]')?.getAttribute('data-field-key') !== freshFieldKey) {
+      setFreshFieldKey(null)
+    }
 
     const deleteTextBox = hit.closest<HTMLElement>('[data-textbox-delete]')
     if (deleteTextBox) {
@@ -904,6 +947,9 @@ export function ElementSelector({
     if (hit.closest('[data-editing]')) return
     if (editingTextBoxIndex !== null && !hit.closest('[data-textbox]')) {
       setEditingTextBoxIndex(null)
+    }
+    if (freshFieldKey !== null && hit.closest('[data-field-key]')?.getAttribute('data-field-key') !== freshFieldKey) {
+      setFreshFieldKey(null)
     }
     if (hit.closest('[data-attachment], [data-attachment-delete]')) return
     const tbEl = hit.closest<HTMLElement>('[data-textbox]')
@@ -1471,6 +1517,7 @@ export function ElementSelector({
     setBoxMode(false)
     setAddingTextBox(false)
     setEditingTextBoxIndex(null)
+    setFreshFieldKey(null)
     drag.current = null
     draggedRef.current = false
     setPopover(null)
