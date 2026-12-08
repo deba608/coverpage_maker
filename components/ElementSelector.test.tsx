@@ -50,6 +50,15 @@ function renderSelector(onChange = vi.fn()) {
   return onChange
 }
 
+describe('Combined edit settings', () => {
+  it('shows one font size control and one ruler toggle', () => {
+    renderSelector()
+    expect(screen.getAllByLabelText('Selected text size')).toHaveLength(1)
+    expect(screen.getAllByLabelText('Rulers')).toHaveLength(1)
+    expect(screen.getByLabelText('Content top margin mm')).toBeInTheDocument()
+  })
+})
+
 describe('ElementSelector keyboard editing', () => {
   it('grows the logo with the right arrow key', () => {
     const onChange = renderSelector()
