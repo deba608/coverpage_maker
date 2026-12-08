@@ -1724,6 +1724,7 @@ export function ElementSelector({
           </div>
         )}
 
+        <span aria-hidden="true" className="mobile-command-break hidden" />
         {editorMode !== 'page' && (
           <div className="relative">
             <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
@@ -1975,7 +1976,7 @@ export function ElementSelector({
         </div>
       )}
 
-      <p className="mb-2 text-xs text-pencil" aria-live="polite">
+      <p className="editor-help-text mb-2 text-xs text-pencil" aria-live="polite">
         {editorMode === 'text' ? 'Click text to edit or select words to format. Double-click blank space to add a text box.' : editorMode === 'page' ? 'Adjust page border, margins, colors, and font above - or click the page for quick settings. Double-click text to edit it.' :
           'Click to select and drag to move. Hold Shift while dragging to move in a straight line. Ctrl-click or use Box select for multiple items. Double-click text to edit it.'}
       </p>

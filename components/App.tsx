@@ -319,7 +319,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
               Remove template
             </button>
           )}
-          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+          <div className="template-actions flex flex-wrap items-center gap-2 sm:ml-auto">
             <EditorGuide />
             {customIds.has(meta.id) && (
               <button type="button" className="btn-ghost !px-2.5 !py-1 !text-xs" onClick={shareCurrent}>
