@@ -626,13 +626,12 @@ export function ElementSelector({
       sizePt: 20,
     }
     writeTextBoxes([...textBoxes, box])
-    setTextTargets([`textbox/${textBoxes.length}`])
+    setSelection([`textbox/${textBoxes.length}`])
     setContentError(null)
     setAddingTextBox(false)
     setTool(null)
     if (onSelectWord) {
       setEditingTextBoxIndex(null)
-      if (editorMode !== 'text') onModeChange('text')
       onSelectWord(`box:${box.id}`)
     } else {
       setEditingTextBoxIndex(textBoxes.length)
@@ -940,18 +939,6 @@ export function ElementSelector({
       return
     }
 
-    if (editorMode === 'position') {
-      const tb = hit.closest<HTMLElement>('[data-textbox]')
-      if (tb) {
-        const idx = Number(tb.dataset.textbox)
-        if (Number.isInteger(idx) && textBoxes[idx]) {
-          setEditingTextBoxIndex(idx)
-          setPopover(null)
-          return
-        }
-      }
-    }
-
     const fieldKey = hit.closest('[data-field-key]')?.getAttribute('data-field-key')
     const brandKey = hit.closest('[data-brand-key]')?.getAttribute('data-brand-key')
 
@@ -1015,7 +1002,7 @@ export function ElementSelector({
 
   function handleDoubleClick(e: React.MouseEvent) {
     if (tool || addingTextBox) return
-    if (editorMode === 'text' || selection.length || boxMode) return
+    if (editorMode === 'page' || boxMode) return
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
     if (editingTextBoxIndex !== null && !hit.closest('[data-textbox]')) {
@@ -1025,6 +1012,12 @@ export function ElementSelector({
       setFreshFieldKey(null)
     }
     if (hit.closest('[data-attachment], [data-attachment-delete]')) return
+    const region = hit.closest<HTMLElement>('[data-word-key]') ?? (textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index], [data-textbox]'))?.querySelector<HTMLElement>('[data-word-key]')
+    if (region?.dataset.wordKey && onSelectWord) {
+      onSelectWord(region.dataset.wordKey)
+      setPopover(null)
+      return
+    }
     const tbEl = hit.closest<HTMLElement>('[data-textbox]')
     if (tbEl) {
       const idx = Number(tbEl.dataset.textbox)
@@ -1082,6 +1075,7 @@ export function ElementSelector({
       const index = Number(handle.dataset.textboxIndex ?? -1)
       const item = textBoxes[index]
       if (!item) return
+      setSelection([`textbox/${index}`])
       handle.focus({ preventScroll: true })
       e.preventDefault()
       drag.current = {
@@ -1129,7 +1123,7 @@ export function ElementSelector({
 
     const target = hit.closest<HTMLElement>(selectionSelector) ?? textElement(hit)
     const id = target ? itemId(target) : undefined
-    const additive = e.shiftKey || e.ctrlKey || e.metaKey
+    const additive = e.ctrlKey || e.metaKey
     const movingGroup = id && selection.includes(id) && !additive
     if ((boxMode || additive) && !movingGroup) {
       const start = { x: e.clientX, y: e.clientY }
@@ -1141,7 +1135,8 @@ export function ElementSelector({
       e.currentTarget.setPointerCapture(e.pointerId)
       return
     }
-    if (!movingGroup && selection.length) setSelection([])
+    if (!movingGroup) setSelection(id ? [id] : [])
+    onSelectWord?.(null)
     const onHandle = !!hit.closest('[data-drag-handle="logo"]')
     const zone = hit.closest('[data-zone]')?.getAttribute('data-zone')
     const index = hit.closest<HTMLElement>('[data-line-index]')?.dataset.lineIndex
@@ -1182,8 +1177,12 @@ export function ElementSelector({
     }
     const d = drag.current
     if (!d) return
-    const dxPx = e.clientX - d.startX
-    const dyPx = e.clientY - d.startY
+    let dxPx = e.clientX - d.startX
+    let dyPx = e.clientY - d.startY
+    if (e.shiftKey && !['resize', 'textbox-resize', 'attachment-resize'].includes(d.mode)) {
+      if (Math.abs(dxPx) >= Math.abs(dyPx)) dyPx = 0
+      else dxPx = 0
+    }
     if (!draggedRef.current && Math.abs(dxPx) + Math.abs(dyPx) > 4) {
       draggedRef.current = true
     }
@@ -1735,19 +1734,11 @@ export function ElementSelector({
       })()}
         <div role="group" aria-label="Preview mode"
           className="ml-auto inline-flex shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
-          <ToolButton label="Edit text" pressed={editorMode === 'text'} onClick={() => switchMode('text')} showLabel>
+          <ToolButton label="Edit" pressed={editorMode !== 'page'} onClick={() => switchMode('position')} showLabel>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="m4 20 4-1 11-11-3-3L5 16l-1 4Z" />
               <path d="m14 6 3 3" />
-            </svg>
-          </ToolButton>
-          <ToolDivider />
-          <ToolButton label="Position" pressed={editorMode === 'position'} onClick={() => switchMode('position')} showLabel>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 3v18M3 12h18" />
-              <path d="m9 6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
             </svg>
           </ToolButton>
           <ToolDivider />
@@ -1761,7 +1752,7 @@ export function ElementSelector({
         </div>
       </div>
 
-      {editorMode === 'text' && (
+      {editorMode !== 'page' && (
         <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
           rulers={rulers} onRulersChange={setRulers} />
       )}
@@ -1942,7 +1933,7 @@ export function ElementSelector({
 
       <p className="mb-2 text-xs text-pencil" aria-live="polite">
         {editorMode === 'text' ? 'Click text to edit or select words to format. Double-click blank space to add a text box.' : editorMode === 'page' ? 'Adjust page border, margins, colors, and font above - or click the page for quick settings. Double-click text to edit it.' :
-          'Click an item to position or resize it. Shift-click to select multiple items, or use Box select and drag a rectangle. Drag selected items together. Double-click text to edit it.'}
+          'Click to select and drag to move. Hold Shift while dragging to move in a straight line. Ctrl-click or use Box select for multiple items. Double-click text to edit it.'}
       </p>
       </div>
       <div className="relative w-full lg:col-start-1 lg:row-start-2">

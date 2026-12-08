@@ -43,14 +43,14 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   const onScale = useCallback((s: number) => setPreviewScale(s), [])
   // Inline editing session: which field's value is being typed on the page.
   // Lives with the other hooks - it must not sit below the early returns.
-  const [editorMode, setEditorMode] = useState<EditorMode>('text')
+  const [editorMode, setEditorMode] = useState<EditorMode>('position')
   const [wordKey, setWordKey] = useState<string | null>(null)
   const [editingKey, setEditingKey] = useState<string | null>(null)
   const [editingBrandKey, setEditingBrandKey] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   useEffect(() => {
-    if (editorMode !== 'text') return
+    if (editorMode === 'page') return
     function save() {
       try {
         localStorage.setItem('coverpage:overrides-shared', JSON.stringify(overrides))
@@ -390,7 +390,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
                 setWordKey('box:' + id)
               }}>
               <Component
-                editWord={editorMode === 'text' ? editWord : undefined}
+                editWord={editorMode !== 'page' ? editWord : undefined}
                 brand={meta.brand}
                 fields={meta.fields}
                 values={values}
