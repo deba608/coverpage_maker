@@ -133,7 +133,7 @@ export function ClassicSeal({
   }
 
   const marked = (key: string, text: string) => wordRegion(brand, key,
-    key.startsWith('field:') ? values[key.slice(6)] ?? '' : text,
+    key.startsWith('field:') ? values[key.slice(6)] ?? '' : key === 'address' ? brand.address ?? '' : text,
     highlightText(text, brand.textElements?.[key]?.highlight), editWord)
 
   const show = (field: FieldDef) => {

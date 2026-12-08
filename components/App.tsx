@@ -137,7 +137,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         setOverridesRaw(previous => ({
           ...previous,
           wordByTemplate: { ...previous.wordByTemplate, [meta.id]: {
-            ...previous.wordByTemplate?.[meta.id], [key]: { content, text },
+            ...previous.wordByTemplate?.[meta.id], [key]: { content, text, source },
           } },
         }))
       }} />

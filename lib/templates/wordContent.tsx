@@ -19,6 +19,7 @@ function validNode(value: unknown, depth = 0): boolean {
 export const wordEntriesSchema = z.record(z.string(), z.object({
   content: z.custom<JSONContent>(v => validNode(v) && (v as JSONContent).type === 'doc'),
   text: z.string(),
+  source: z.string().optional(),
 }))
 
 export type WordEntries = z.infer<typeof wordEntriesSchema>
@@ -66,7 +67,9 @@ function paint(node: JSONContent, renderText: (text: string) => ReactNode): Reac
 export function wordRegion(brand: BrandConfig, key: string, source: string, fallback: ReactNode,
   edit?: LayoutProps['editWord'], renderText: (text: string) => ReactNode = text => text) {
   const saved = brand.wordEntries?.[key]
-  const entry = key.startsWith('field:') && saved?.text.trim() !== source.trim() ? undefined : saved
+  const matches = key.startsWith('field:') ? saved?.text.trim() === source.trim()
+    : saved?.source === undefined || saved.source === source
+  const entry = matches ? saved : undefined
   const content = entry ? paint(entry.content, renderText) : fallback
   return edit ? edit(key, source, content, entry?.content) : content
 }

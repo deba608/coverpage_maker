@@ -6,6 +6,10 @@ import { App } from './App'
 
 it('edits the selected coverpage in place and preserves rich formatting on return and in print', async () => {
   vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+  Object.defineProperties(Range.prototype, {
+    getClientRects: { configurable: true, value: () => [] },
+    getBoundingClientRect: { configurable: true, value: () => new DOMRect() },
+  })
   localStorage.clear()
   const templates = listTemplates()
   const view = render(<App templates={templates} />)

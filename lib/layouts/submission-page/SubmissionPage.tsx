@@ -107,7 +107,8 @@ export function SubmissionPage({
   }
 
   const marked = (key: string, text: string) => wordRegion(brand, key,
-    key.startsWith('field:') ? values[key.slice(6)] ?? '' : text,
+    key.startsWith('field:') ? values[key.slice(6)] ?? '' : key === 'address' ? brand.address ?? ''
+      : key === 'docType' ? brand.docType ?? '' : key === 'docConnector' ? brand.docConnector ?? '' : text,
     highlightText(text, brand.textElements?.[key]?.highlight), editWord)
 
   const show = (field: FieldDef) => {
@@ -153,12 +154,12 @@ export function SubmissionPage({
       <div className="sp-content">
         {/* ── Header: docType, connector, topic, info lines ── */}
         <div className="sp-header" {...zoneProps('title')}>
-          {(brand.docType || interactive) && (
+          {(brand.docType || brand.wordEntries?.docType || interactive) && (
             <p className="sp-doc-type" {...brandProps('docType')}>
               {marked('docType', brand.docType || (interactive ? '[Doc Type]' : ''))}
             </p>
           )}
-          {(brand.docConnector || interactive) && (
+          {(brand.docConnector || brand.wordEntries?.docConnector || interactive) && (
             <p className="sp-connector" {...brandProps('docConnector')}>
               {marked('docConnector', brand.docConnector || (interactive ? '[on]' : ''))}
             </p>
