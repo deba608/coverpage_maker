@@ -50,7 +50,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   useEffect(() => {
-    if (editorMode !== 'word') return
+    if (editorMode !== 'text') return
     function save() {
       try {
         localStorage.setItem('coverpage:overrides-shared', JSON.stringify(overrides))
@@ -142,10 +142,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
         }))
       }} />
     )
-    return <span className="word-target" tabIndex={0} onClick={event => {
-      event.stopPropagation()
-      setWordKey(key)
-    }} onKeyDown={event => {
+    return <span className="word-target" data-word-key={key} tabIndex={0} onKeyDown={event => {
       if (event.target === event.currentTarget && event.key === 'Enter') { event.preventDefault(); setWordKey(key) }
     }}>{fallback}</span>
   }
@@ -357,6 +354,8 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
             key={meta.id}
             templateId={meta.id}
             editorMode={editorMode}
+            activeWordKey={wordKey}
+            onSelectWord={setWordKey}
             onModeChange={mode => {
               setEditingKey(null)
               setEditingBrandKey(null)
@@ -378,7 +377,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
           >
             <Preview onScale={onScale}>
               <div onDoubleClick={event => {
-                if (editorMode !== 'word' || (event.target as HTMLElement).closest('.word-target, .word-region-input, img, button')) return
+                if (editorMode !== 'text' || (event.target as HTMLElement).closest('.word-target, .word-region-input, img, button')) return
                 const rect = event.currentTarget.firstElementChild?.getBoundingClientRect()
                 if (!rect?.width || !rect.height) return
                 const xMm = Math.min(200, Math.max(0, (event.clientX - rect.left) * 210 / rect.width))
@@ -391,7 +390,7 @@ export function App({ templates }: { templates: TemplateMeta[] }) {
                 setWordKey('box:' + id)
               }}>
               <Component
-                editWord={editorMode === 'word' ? editWord : undefined}
+                editWord={editorMode === 'text' ? editWord : undefined}
                 brand={meta.brand}
                 fields={meta.fields}
                 values={values}

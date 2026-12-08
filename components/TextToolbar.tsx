@@ -47,16 +47,49 @@ function readFormat(node: HTMLElement): TextFormat {
   }
 }
 
-export function TextToolbar({ page, selected, revision, onFormat, rulers, onRulersChange }: Props) {
+export function useSelectedFormats(
+  page: RefObject<HTMLDivElement | null>,
+  selected: string[],
+  revision: unknown,
+) {
   const [formats, setFormats] = useState<TextFormat[]>([])
   useLayoutEffect(() => {
     const nodes = page.current?.querySelectorAll<HTMLElement>('[data-element], [data-line-index]')
-    const formats = Array.from(nodes ?? []).filter(node =>
+    const next = Array.from(nodes ?? []).filter(node =>
       selected.includes(node.dataset.element ?? 'line/' + node.dataset.lineIndex)).map(readFormat)
     // The cascade supplies template defaults only after the preview DOM has committed.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFormats(formats)
+    setFormats(next)
   }, [page, selected, revision])
+  return formats
+}
+
+export function RulerToggleButton({
+  rulers,
+  onRulersChange,
+}: {
+  rulers: boolean
+  onRulersChange: (open: boolean) => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-label="Rulers"
+      title={rulers ? 'Hide page rulers' : 'Show page rulers'}
+      aria-pressed={rulers}
+      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors hover:bg-rule/35 focus-visible:outline-2 aria-pressed:bg-ink aria-pressed:text-sheet"
+      onClick={() => onRulersChange(!rulers)}
+    >
+      <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="8" width="20" height="8" rx="1" />
+        <path d="M6 8v3M10 8v4M14 8v3M18 8v4" />
+      </svg>
+    </button>
+  )
+}
+
+export function TextToolbar({ page, selected, revision, onFormat, rulers, onRulersChange }: Props) {
+  const formats = useSelectedFormats(page, selected, revision)
   const common = <K extends keyof TextFormat>(key: K) =>
     formats.every(f => f[key] === formats[0]?.[key]) ? formats[0]?.[key] : undefined
   const size = common('sizePt')
@@ -194,13 +227,7 @@ export function TextToolbar({ page, selected, revision, onFormat, rulers, onRule
       </button>
     </fieldset>
       {divider}
-      <button type="button" aria-label="Rulers" title={rulers ? "Hide page rulers" : "Show page rulers"} aria-pressed={rulers} className={button}
-        onClick={() => onRulersChange(!rulers)}>
-        <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="8" width="20" height="8" rx="1" />
-          <path d="M6 8v3M10 8v4M14 8v3M18 8v4" />
-        </svg>
-      </button>
+      <RulerToggleButton rulers={rulers} onRulersChange={onRulersChange} />
     </div>
     {spacingOpen && formats.length > 0 && <div id={spacingId} ref={spacingPanel}
       className="absolute right-6 top-full z-40 mt-1 w-56 rounded-md border border-rule bg-sheet p-2 text-xs shadow-md">

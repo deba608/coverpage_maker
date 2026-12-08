@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { TextToolbar } from './TextToolbar'
+import { RulerToggleButton, TextToolbar, useSelectedFormats } from './TextToolbar'
 import type {
   BrandConfig,
   FieldDef,
@@ -63,10 +63,12 @@ const BORDER_LABELS: Record<BrandConfig['border'], string> = {
   none: 'No border',
 }
 
-export type EditorMode = 'word' | 'text' | 'position' | 'page'
+export type EditorMode = 'text' | 'position' | 'page'
 
 interface Props {
   templateId: string
+  activeWordKey?: string | null
+  onSelectWord?: (key: string | null) => void
   editorMode: EditorMode
   onModeChange: (mode: EditorMode) => void
   brand: BrandConfig
@@ -237,7 +239,7 @@ interface PopoverState {
 }
 
 export function ElementSelector({
-  templateId, editorMode, onModeChange,
+  templateId, editorMode, onModeChange, activeWordKey, onSelectWord,
   brand,
   overrides,
   onChange,
@@ -613,6 +615,7 @@ export function ElementSelector({
   /** Styling resets leave user content (fields, hidden fields, photos, text boxes) intact. */
   function resetStyling() {
     const content: BrandOverrides = {}
+    if (overrides.wordByTemplate) content.wordByTemplate = overrides.wordByTemplate
     if (overrides.fieldsByTemplate) content.fieldsByTemplate = overrides.fieldsByTemplate
     if (overrides.hiddenFieldsByTemplate) content.hiddenFieldsByTemplate = overrides.hiddenFieldsByTemplate
     if (overrides.attachmentsByTemplate) content.attachmentsByTemplate = overrides.attachmentsByTemplate
@@ -771,6 +774,7 @@ export function ElementSelector({
       draggedRef.current = false
       return
     }
+    if ((e.target as HTMLElement).closest('.word-region-input') && !tool && !addingTextBox) return
     const hit = hitElement(e)
     const paper = hit.closest<HTMLElement>('[data-interactive]')
     const field = hit.closest<HTMLElement>('[data-field-key]')?.dataset.fieldKey
@@ -826,6 +830,12 @@ export function ElementSelector({
     if (editorMode === 'text') {
       const node = textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index]')
       setTextTargets(node ? [itemId(node)] : [])
+      if (onSelectWord) {
+        const region = hit.closest<HTMLElement>('[data-word-key]') ?? node?.querySelector<HTMLElement>('[data-word-key]')
+        onSelectWord(region?.dataset.wordKey ?? null)
+        setPopover(null)
+        return
+      }
     }
     // Direct text edit on click (keeps editing intuitive; no extra double-click).
     if (editorMode === 'text' && fieldKey && onRequestEdit) {
@@ -1468,18 +1478,22 @@ export function ElementSelector({
           </ToolButton>
         </div>
 
-        {meta && editorMode !== 'word' && (
+        {meta && (editorMode === 'text' || editorMode === 'position') && (
           <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
             role="group" aria-label="Fields and photos">
-            <ToolButton label="Insert a photo" onClick={() => photoInputRef.current?.click()}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <circle cx="8.5" cy="9" r="1.5" />
-                <path d="m21 15-5-5L5 20" />
-              </svg>
-            </ToolButton>
-            <ToolDivider />
+            {editorMode === 'position' && (
+              <>
+                <ToolButton label="Insert a photo" onClick={() => photoInputRef.current?.click()}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <circle cx="8.5" cy="9" r="1.5" />
+                    <path d="m21 15-5-5L5 20" />
+                  </svg>
+                </ToolButton>
+                <ToolDivider />
+              </>
+            )}
             <ToolButton
               label="Add a text box"
               pressed={addingTextBox}
@@ -1553,10 +1567,6 @@ export function ElementSelector({
       </div>}
         <div role="group" aria-label="Preview mode"
           className="ml-auto inline-flex shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
-          <ToolButton label="Word mode" pressed={editorMode === 'word'} onClick={() => switchMode('word')} showLabel>
-            <b aria-hidden>W</b>
-          </ToolButton>
-          <ToolDivider />
           <ToolButton label="Edit text" pressed={editorMode === 'text'} onClick={() => switchMode('text')} showLabel>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1583,8 +1593,14 @@ export function ElementSelector({
         </div>
       </div>
 
-      {editorMode === 'word' && <div id="template-word-tools" />}
-      {(editorMode === 'text' || editorMode === 'position') &&
+      {editorMode === 'text' && <div id="template-word-tools" />}
+      {editorMode === 'text' && activeWordKey && formatTargets.length > 0 ? (
+        <details className="mb-2 text-xs text-pencil">
+          <summary className="w-fit cursor-pointer py-1">Whole block formatting</summary>
+          <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
+            rulers={rulers} onRulersChange={setRulers} />
+        </details>
+      ) : (editorMode === 'position' || (editorMode === 'text' && !onSelectWord)) &&
         <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
           rulers={rulers} onRulersChange={setRulers} />}
 
@@ -1737,7 +1753,7 @@ export function ElementSelector({
       )}
 
       <p className="mb-2 text-xs text-pencil" aria-live="polite">
-        {editorMode === 'word' ? 'Click text on the template to type or select words to format. Double-click blank space to add text.' : editorMode === 'text' ? 'Click a text block to edit its wording or format the whole block.' : editorMode === 'page' ? 'Click the page to change its border, margin, font, or color. Double-click text to edit it.' :
+        {editorMode === 'text' ? 'Click text to edit or select words to format. Double-click blank space to add a text box.' : editorMode === 'page' ? 'Adjust page border, margins, colors, and font above - or click the page for quick settings. Double-click text to edit it.' :
           'Click an item to position or resize it. Shift-click to select multiple items, or use Box select and drag a rectangle. Drag selected items together. Double-click text to edit it.'}
       </p>
       </div>
@@ -1761,10 +1777,14 @@ export function ElementSelector({
         data-editor-mode={editorMode}
         style={{ touchAction: boxMode ? 'none' : undefined }}
         className="relative w-full"
-        onClick={editorMode === 'word' ? undefined : handlePreviewClick}
-        onDoubleClick={editorMode === 'word' ? undefined : handleDoubleClick}
-        onKeyDown={editorMode === 'word' ? undefined : handleKeyDown}
-        onPointerDown={editorMode === 'word' ? undefined : handlePointerDown}
+        onClickCapture={editorMode === 'text' && (tool || addingTextBox) ? event => {
+          handlePreviewClick(event)
+          event.stopPropagation()
+        } : undefined}
+        onClick={handlePreviewClick}
+        onDoubleClick={handleDoubleClick}
+        onKeyDown={handleKeyDown}
+        onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={() => { drag.current = null; marquee.current = null; setBox(null) }}
@@ -1818,6 +1838,321 @@ export function ElementSelector({
           {renderPopoverContent(popover.zone)}
         </div>
       )}
+      </div>
+    </div>
+  )
+}
+
+function PositionToolbar({
+  page,
+  selected,
+  revision,
+  onFormat,
+  hasLogo,
+  hasCoverImages,
+  hasCoverLines,
+  eff,
+  onSet,
+  rulers,
+  onRulersChange,
+}: {
+  page: React.RefObject<HTMLDivElement | null>
+  selected: string[]
+  revision: unknown
+  onFormat: (patch: TextFormat) => void
+  hasLogo: boolean
+  hasCoverImages: boolean
+  hasCoverLines: boolean
+  eff: {
+    logoWidthMm: number
+    logoAlign: 'left' | 'center' | 'right'
+    logoOffsetXMm: number
+    logoOffsetYMm: number
+    contentTopMm: number
+  }
+  onSet: <K extends keyof BrandOverrides>(key: K, val: BrandOverrides[K]) => void
+  rulers: boolean
+  onRulersChange: (open: boolean) => void
+}) {
+  const formats = useSelectedFormats(page, selected, revision)
+  const size = formats.every((f) => f.sizePt === formats[0]?.sizePt) ? formats[0]?.sizePt : undefined
+  const numCls = 'h-6 w-12 rounded border border-rule/60 bg-paper/50 px-1 text-center text-[11px] text-ink tabular-nums !outline-none focus:border-ink/80'
+  const btnCls = 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded transition-colors hover:bg-rule/35 disabled:cursor-not-allowed disabled:opacity-35'
+
+  return (
+    <div
+      role="group"
+      aria-label="Position and size settings"
+      className="mb-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 rounded-md border border-rule bg-sheet px-2 py-1 text-xs"
+    >
+      <div className="flex items-center gap-0.5">
+        <span className="mr-1 text-[10px] font-medium uppercase tracking-wide text-pencil">Size</span>
+        <button
+          type="button"
+          className={btnCls}
+          title="Decrease font size"
+          aria-label="Decrease selected text size"
+          disabled={!formats.length || size === undefined || size <= 4}
+          onClick={() => onFormat({ sizePt: Math.max(4, (size ?? 12) - 1) })}
+        >
+          −
+        </button>
+        <input
+          key={JSON.stringify([selected, size])}
+          type="number"
+          aria-label="Selected text size"
+          title="Selected text size in points"
+          min={4}
+          max={72}
+          step="0.1"
+          placeholder="pt"
+          disabled={!formats.length}
+          defaultValue={size ?? ''}
+          className="h-6 w-9 shrink-0 rounded border border-rule/60 bg-paper/50 text-center text-[11px] tabular-nums !outline-none focus:border-ink/80 disabled:opacity-45 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          onBlur={(e) => {
+            const n = e.target.valueAsNumber
+            if (n >= 4 && n <= 72 && n !== size) onFormat({ sizePt: n })
+            else e.target.value = size?.toString() ?? ''
+          }}
+        />
+        <button
+          type="button"
+          className={btnCls}
+          title="Increase font size"
+          aria-label="Increase selected text size"
+          disabled={!formats.length || size === undefined || size >= 72}
+          onClick={() => onFormat({ sizePt: Math.min(72, (size ?? 12) + 1) })}
+        >
+          +
+        </button>
+      </div>
+
+      {hasLogo && (
+        <>
+          <span aria-hidden className="h-3.5 w-px bg-rule" />
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Logo</span>
+            <input
+              type="number"
+              aria-label="Logo width mm"
+              title="Logo width (mm)"
+              min={20}
+              max={120}
+              step={1}
+              value={eff.logoWidthMm}
+              onChange={(e) => {
+                const n = Number(e.target.value)
+                if (Number.isFinite(n)) onSet('logoWidthMm', Math.max(20, Math.min(120, n)))
+              }}
+              className={numCls}
+            />
+            <span className="text-[10px] text-pencil">mm</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">X</span>
+            <input
+              type="number"
+              aria-label="Logo X offset mm"
+              title="Logo horizontal offset (mm)"
+              min={-80}
+              max={80}
+              step={1}
+              value={eff.logoOffsetXMm}
+              onChange={(e) => {
+                const n = Number(e.target.value)
+                if (Number.isFinite(n)) onSet('logoOffsetXMm', Math.max(-80, Math.min(80, n)))
+              }}
+              className={numCls}
+            />
+            <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Y</span>
+            <input
+              type="number"
+              aria-label="Logo Y offset mm"
+              title="Logo vertical offset (mm)"
+              min={-50}
+              max={50}
+              step={1}
+              value={eff.logoOffsetYMm}
+              onChange={(e) => {
+                const n = Number(e.target.value)
+                if (Number.isFinite(n)) onSet('logoOffsetYMm', Math.max(-50, Math.min(50, n)))
+              }}
+              className={numCls}
+            />
+          </div>
+          {!hasCoverImages && (
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Align</span>
+              <select
+                aria-label="Logo alignment"
+                value={eff.logoAlign}
+                onChange={(e) => onSet('logoAlign', e.target.value as 'left' | 'center' | 'right')}
+                className="h-6 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] text-ink !outline-none focus:border-ink/80"
+              >
+                <option value="left">Left</option>
+                <option value="center">Center</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+          )}
+        </>
+      )}
+
+      {!hasCoverLines && (
+        <>
+          <span aria-hidden className="h-3.5 w-px bg-rule" />
+          <div className="flex items-center gap-1">
+            <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Top</span>
+            <input
+              type="number"
+              aria-label="Content top margin mm"
+              title="Top padding (mm)"
+              min={5}
+              max={80}
+              step={1}
+              value={eff.contentTopMm}
+              onChange={(e) => {
+                const n = Number(e.target.value)
+                if (Number.isFinite(n)) onSet('contentTopMm', Math.max(5, Math.min(80, n)))
+              }}
+              className={numCls}
+            />
+            <span className="text-[10px] text-pencil">mm</span>
+          </div>
+        </>
+      )}
+
+      <div className="ml-auto flex items-center gap-0.5">
+        <span aria-hidden className="mx-0.5 h-3.5 w-px bg-rule" />
+        <RulerToggleButton rulers={rulers} onRulersChange={onRulersChange} />
+      </div>
+    </div>
+  )
+}
+
+function PageToolbar({
+  eff,
+  onSet,
+}: {
+  eff: {
+    border: BrandConfig['border']
+    borderWidthMm: number
+    borderRadiusMm: number
+    borderInsetMm: number
+    borderColor: string
+    accentColor: string
+    font: BrandConfig['font']
+  }
+  onSet: <K extends keyof BrandOverrides>(key: K, val: BrandOverrides[K]) => void
+}) {
+  const numCls = 'h-6 w-12 rounded border border-rule/60 bg-paper/50 px-1 text-center text-[11px] text-ink tabular-nums !outline-none focus:border-ink/80'
+
+  return (
+    <div
+      role="group"
+      aria-label="Page style settings"
+      className="mb-2 flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-md border border-rule bg-sheet px-2 py-1.5 text-xs"
+    >
+      <div className="flex items-center gap-1">
+        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Border</span>
+        <select
+          aria-label="Page border"
+          value={eff.border}
+          onChange={(e) => onSet('border', e.target.value as BrandConfig['border'])}
+          className="h-6 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] text-ink !outline-none focus:border-ink/80"
+        >
+          {BORDER_OPTIONS.map((opt) => (
+            <option key={opt} value={opt}>{BORDER_LABELS[opt]}</option>
+          ))}
+        </select>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Width</span>
+        <input
+          type="number"
+          aria-label="Page border width"
+          min={0.2}
+          max={5}
+          step={0.2}
+          value={eff.borderWidthMm}
+          onChange={(e) => {
+            const n = Number(e.target.value)
+            if (Number.isFinite(n)) onSet('borderWidthMm', Math.max(0.2, Math.min(5, n)))
+          }}
+          className={numCls}
+        />
+        <span className="text-[10px] text-pencil">mm</span>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Corners</span>
+        <input
+          type="number"
+          aria-label="Page border corners"
+          min={0}
+          max={20}
+          step={1}
+          value={eff.borderRadiusMm}
+          onChange={(e) => {
+            const n = Number(e.target.value)
+            if (Number.isFinite(n)) onSet('borderRadiusMm', Math.max(0, Math.min(20, n)))
+          }}
+          className={numCls}
+        />
+        <span className="text-[10px] text-pencil">mm</span>
+      </div>
+
+      <div className="flex items-center gap-1">
+        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Margin</span>
+        <input
+          type="number"
+          aria-label="Page margin"
+          min={2}
+          max={40}
+          step={1}
+          value={eff.borderInsetMm}
+          onChange={(e) => {
+            const n = Number(e.target.value)
+            if (Number.isFinite(n)) onSet('borderInsetMm', Math.max(2, Math.min(40, n)))
+          }}
+          className={numCls}
+        />
+        <span className="text-[10px] text-pencil">mm</span>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Border</span>
+        <input
+          type="color"
+          aria-label="Page border color"
+          value={eff.borderColor}
+          onChange={(e) => onSet('borderColor', e.target.value)}
+          className="h-6 w-7 cursor-pointer rounded border border-rule/60 bg-sheet p-0.5"
+        />
+        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Accent</span>
+        <input
+          type="color"
+          aria-label="Page accent color"
+          value={eff.accentColor}
+          onChange={(e) => onSet('accentColor', e.target.value)}
+          className="h-6 w-7 cursor-pointer rounded border border-rule/60 bg-sheet p-0.5"
+        />
+      </div>
+
+      <div className="flex items-center gap-1">
+        <span className="text-[10px] font-medium uppercase tracking-wide text-pencil">Font</span>
+        <select
+          aria-label="Page font"
+          value={eff.font}
+          onChange={(e) => onSet('font', e.target.value as BrandConfig['font'])}
+          className="h-6 rounded border border-rule/60 bg-paper/50 px-1.5 text-[11px] text-ink !outline-none focus:border-ink/80"
+        >
+          {FONT_OPTIONS.map((opt) => (
+            <option key={opt} value={opt}>{FONT_LABELS[opt]}</option>
+          ))}
+        </select>
       </div>
     </div>
   )
