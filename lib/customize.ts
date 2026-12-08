@@ -20,6 +20,14 @@ import type {
  */
 export type LineAdjustments = TextFormat & Partial<Pick<CoverLine, 'xMm' | 'yMm' | 'widthMm' | 'sizePt' | 'text'>>
 
+/** Per-field edits layered over template pre-given or custom fields. */
+export interface FieldOverride {
+  label?: string
+  placeholder?: string
+  required?: boolean
+  slot?: SlotId
+}
+
 export interface BrandOverrides {
   wordByTemplate?: Record<string, NonNullable<BrandConfig['wordEntries']>>
   elementsByTemplate?: Record<string, NonNullable<BrandConfig["textElements"]>>
@@ -30,6 +38,8 @@ export interface BrandOverrides {
    * simply prints blank.
    */
   fieldsByTemplate?: Record<string, FieldDef[]>
+  /** Edits to template pre-given or custom fields keyed by template id, then field key. */
+  fieldEditsByTemplate?: Record<string, Record<string, FieldOverride>>
   /** Template fields the user chose to hide. */
   hiddenFieldsByTemplate?: Record<string, string[]>
   /** Photos inserted by the user, keyed by template. */
@@ -107,18 +117,28 @@ export function applyOverrides(meta: TemplateMeta, o: BrandOverrides | undefined
   const textBoxes = o!.textBoxesByTemplate?.[meta.id]
   if (textBoxes) brand.textBoxes = textBoxes
 
-  const hidden = new Set(o!.hiddenFieldsByTemplate?.[meta.id] ?? [])
-  const extraFields = (o!.fieldsByTemplate?.[meta.id] ?? []).filter(
-    (field) => !hidden.has(field.key),
-  )
-  const fields =
-    hidden.size === 0 && extraFields.length === 0
-      ? meta.fields
-      : [...meta.fields.filter((field) => !hidden.has(field.key)), ...extraFields]
-
-  if (hidden.size && meta.layout !== 'word-cover') {
-    brand.fieldRows = [...(meta.brand.fieldRows ?? meta.fields), ...(o!.fieldsByTemplate?.[meta.id] ?? [])]
+  const fieldEdits = o!.fieldEditsByTemplate?.[meta.id]
+  const withEdits = (field: FieldDef): FieldDef => {
+    const patch = fieldEdits?.[field.key]
+    if (!patch) return field
+    return {
+      ...field,
+      ...(patch.label !== undefined && patch.label.trim() ? { label: patch.label } : {}),
+      ...(patch.placeholder !== undefined ? { placeholder: patch.placeholder } : {}),
+      ...(patch.required !== undefined ? { required: patch.required } : {}),
+      ...(patch.slot !== undefined ? { slot: patch.slot } : {}),
+    }
   }
+
+  const hidden = new Set(o!.hiddenFieldsByTemplate?.[meta.id] ?? [])
+  const extraFields = (o!.fieldsByTemplate?.[meta.id] ?? [])
+    .filter((field) => !hidden.has(field.key))
+    .map(withEdits)
+  const fields =
+    hidden.size === 0 && extraFields.length === 0 && !fieldEdits
+      ? meta.fields
+      : [...meta.fields.filter((field) => !hidden.has(field.key)).map(withEdits), ...extraFields]
+
   return { ...meta, brand, fields }
 }
 

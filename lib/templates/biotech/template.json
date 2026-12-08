@@ -22,7 +22,6 @@
       "slot": "title",
       "label": "Topic",
       "type": "text",
-      "required": true,
       "maxLength": 120,
       "placeholder": "Successful entrepreneurs of India & Odisha"
     },
@@ -64,7 +63,6 @@
       "slot": "right",
       "label": "Roll No.",
       "type": "text",
-      "required": true,
       "maxLength": 25,
       "placeholder": "Roll No : 52S25BT27"
     },

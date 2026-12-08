@@ -114,6 +114,20 @@ function sanitizeOverrides(raw: unknown): BrandOverrides {
   if (isRecordOfObjects(raw.linesByTemplate)) out.linesByTemplate = raw.linesByTemplate
   const words = z.record(z.string(), wordEntriesSchema).safeParse(raw.wordByTemplate)
   if (words.success) out.wordByTemplate = words.data
+  const fieldEditsSchema = z.record(
+    z.string(),
+    z.record(
+      z.string(),
+      z.object({
+        label: z.string().min(1).max(80).optional(),
+        placeholder: z.string().max(200).optional(),
+        required: z.boolean().optional(),
+        slot: z.enum(['title', 'subtitle', 'details', 'left', 'right']).optional(),
+      }),
+    ),
+  )
+  const fieldEdits = fieldEditsSchema.safeParse(raw.fieldEditsByTemplate)
+  if (fieldEdits.success) out.fieldEditsByTemplate = fieldEdits.data
   const fields = pickArrays(raw.fieldsByTemplate, fieldDefSchema)
   if (fields) out.fieldsByTemplate = fields
   const hidden = pickArrays(raw.hiddenFieldsByTemplate, z.string().min(1))

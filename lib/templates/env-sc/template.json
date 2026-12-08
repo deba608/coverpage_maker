@@ -33,13 +33,13 @@
     ]
   },
   "fields": [
-    { "key": "topic", "slot": "title", "label": "Topic", "type": "text", "required": true, "maxLength": 160, "placeholder": "Why protein is important and estimation of protein content in a leaf sample using hypothetical data." },
+    { "key": "topic", "slot": "title", "label": "Topic", "type": "text", "maxLength": 160, "placeholder": "Why protein is important and estimation of protein content in a leaf sample using hypothetical data." },
     { "key": "subjectCode", "slot": "subtitle", "label": "Subject Code & Name", "type": "text", "maxLength": 90, "placeholder": "ENS 414C : Method of Analysis of Environmental Sample" },
     { "key": "semester", "slot": "subtitle", "label": "Semester Examination", "type": "text", "maxLength": 60, "placeholder": "1st Semester Examination 2026" },
     { "key": "batch", "slot": "subtitle", "label": "Batch", "type": "text", "maxLength": 30, "placeholder": "(Batch 2025-2027)" },
     { "key": "submittedTo", "slot": "left", "label": "Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Iswar Baitharu" },
     { "key": "submittedTo2", "slot": "left", "label": "Second Teacher Name", "type": "text", "maxLength": 50, "placeholder": "Dr. Jayashree Maharana" },
     { "key": "name", "slot": "right", "label": "Student Name", "type": "text", "required": true, "maxLength": 40, "placeholder": "Debashish Pradhan" },
-    { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "required": true, "maxLength": 25, "placeholder": "Roll No.ENVI25024" }
+    { "key": "rollNo", "slot": "right", "label": "Roll No.", "type": "text", "maxLength": 25, "placeholder": "Roll No.ENVI25024" }
   ]
 }

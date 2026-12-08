@@ -22,7 +22,6 @@
       "slot": "title",
       "label": "Assignment Type",
       "type": "text",
-      "required": true,
       "maxLength": 60,
       "placeholder": "INTERNAL ASSIGNMENT"
     },
@@ -72,7 +71,6 @@
       "slot": "right",
       "label": "Roll No.",
       "type": "text",
-      "required": true,
       "maxLength": 25,
       "placeholder": "Roll No. 23ED48"
     },
