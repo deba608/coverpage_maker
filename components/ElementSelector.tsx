@@ -203,8 +203,8 @@ function ToolButton({
       disabled={disabled}
       onClick={onClick}
       data-show-label={showLabel || undefined}
-      className={`flex h-7 items-center justify-center transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 ${
-        showLabel ? 'gap-1 px-2 text-[11px] font-medium' : 'w-7'
+      className={`flex h-6 items-center justify-center transition-colors enabled:hover:bg-rule/25 enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-30 ${
+        showLabel ? 'gap-1 px-1.5 text-[11px] font-medium whitespace-nowrap' : 'w-[26px]'
       } ${pressed ? 'bg-ink text-sheet' : 'text-pencil'}`}
     >
       {children}
@@ -921,9 +921,24 @@ export function ElementSelector({
   function handlePointerDown(e: React.PointerEvent) {
     if (tool || addingTextBox) return
     draggedRef.current = false
-    if (editorMode !== 'position' || e.button !== 0) return
+    if (editorMode === 'page' || e.button !== 0) return
     const hit = hitElement(e)
-    if (hit.closest('[data-editing]')) return
+    if (hit.closest('[data-editing]') || hit.closest('.word-region-input')) return
+    if (editorMode === 'text') {
+      const additive = e.shiftKey || e.ctrlKey || e.metaKey
+      if (!boxMode && !additive) return
+      const textHit = textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index]')
+      const id = textHit ? itemId(textHit) : undefined
+      const start = { x: e.clientX, y: e.clientY }
+      marquee.current = { start, additive, id }
+      const rect = pageRef.current!.getBoundingClientRect()
+      setBox({ start, end: start, origin: { x: rect.left, y: rect.top } })
+      setPopover(null)
+      onSelectWord?.(null)
+      e.preventDefault()
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
     if (hit.closest('[data-attachment-delete], [data-textbox-delete]')) return
 
     const textboxResize = hit.closest<HTMLElement>('[data-textbox-resize]')
@@ -1099,16 +1114,18 @@ export function ElementSelector({
       const { start, id, additive } = session
       const left = Math.min(start.x, e.clientX), right = Math.max(start.x, e.clientX)
       const top = Math.min(start.y, e.clientY), bottom = Math.max(start.y, e.clientY)
+      const selector = editorMode === 'text' ? '[data-element], [data-line-index]' : selectionSelector
+      const setter = editorMode === 'text' ? setTextTargets : setSelection
       if (right - left + bottom - top > 4) {
-        const hits = Array.from(pageRef.current!.querySelectorAll<HTMLElement>(selectionSelector))
+        const hits = Array.from(pageRef.current!.querySelectorAll<HTMLElement>(selector))
           .filter(el => {
             const r = el.getBoundingClientRect()
             return r.width && r.height && r.right >= left && r.left <= right && r.bottom >= top && r.top <= bottom
           }).map(itemId)
-        setSelection(previous => Array.from(new Set([...(additive ? previous : []), ...hits])))
+        setter(previous => Array.from(new Set([...(additive ? previous : []), ...hits])))
       } else if (id) {
-        setSelection(previous => previous.includes(id) ? previous.filter(key => key !== id) : [...previous, id])
-      } else if (!additive) setSelection([])
+        setter(previous => previous.includes(id) ? previous.filter(key => key !== id) : [...previous, id])
+      } else if (!additive) setter([])
       marquee.current = null
       setBox(null)
       draggedRef.current = true
@@ -1450,7 +1467,7 @@ export function ElementSelector({
     <div className="relative lg:contents">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
       {/* ── Toolbar: history, content tools, preview modes ── */}
-      <div className="editor-command-row mb-1.5 flex min-w-0 flex-wrap items-center gap-1.5">
+      <div className="editor-command-row mb-1.5 flex min-w-0 flex-wrap items-center gap-1">
         <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
           role="group" aria-label="Edit history">
           <ToolButton label="Undo (Ctrl+Z)" onClick={onUndo} disabled={!canUndo}>
@@ -1544,27 +1561,43 @@ export function ElementSelector({
           </div>
         )}
 
-      {editorMode === 'position' && <div className="flex shrink-0 items-center gap-2 text-xs">
-        <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet"
-          role="group" aria-label="Selection tools">
-          <ToolButton label="Box select" pressed={boxMode}
-            onClick={() => { setBoxMode(!boxMode); setPopover(null) }}>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="3 2" />
-            </svg>
-          </ToolButton>
-        </div>
-        {selection.length > 0 && <>
-          <span aria-live="polite">{selection.length} selected</span>
-          <ToolButton label="Clear selection" onClick={() => setSelection([])}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </ToolButton>
-        </>}
-      </div>}
+      {(editorMode === 'text' || editorMode === 'position') && (() => {
+        const activeTargets = editorMode === 'text' ? textTargets : selection
+        const showCount = editorMode === 'position' ? activeTargets.length > 0 : boxMode || activeTargets.length > 1
+        return (
+          <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet text-[11px]"
+            role="group" aria-label="Selection tools">
+            <ToolButton label="Box select" pressed={boxMode}
+              onClick={() => { setBoxMode(!boxMode); setPopover(null); onSelectWord?.(null) }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="3 2" />
+              </svg>
+            </ToolButton>
+            {showCount && (
+              <>
+                <ToolDivider />
+                <span aria-live="polite" className="px-1.5 font-medium tabular-nums text-ink whitespace-nowrap">
+                  {activeTargets.length} selected
+                </span>
+                <ToolButton
+                  label="Clear selection"
+                  onClick={() => {
+                    if (editorMode === 'text') setTextTargets([])
+                    else setSelection([])
+                    setBoxMode(false)
+                  }}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m6 6 12 12M18 6 6 18" />
+                  </svg>
+                </ToolButton>
+              </>
+            )}
+          </div>
+        )
+      })()}
         <div role="group" aria-label="Preview mode"
           className="ml-auto inline-flex shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
           <ToolButton label="Edit text" pressed={editorMode === 'text'} onClick={() => switchMode('text')} showLabel>
@@ -1594,16 +1627,8 @@ export function ElementSelector({
       </div>
 
       {editorMode === 'text' && (
-        activeWordKey ? (
-          <details className="mb-2 text-xs text-pencil">
-            <summary className="w-fit cursor-pointer py-1">Whole block formatting</summary>
-            <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
-              rulers={rulers} onRulersChange={setRulers} />
-          </details>
-        ) : (
-          <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
-            rulers={rulers} onRulersChange={setRulers} />
-        )
+        <TextToolbar page={pageRef} selected={formatTargets} revision={children} onFormat={formatSelection}
+          rulers={rulers} onRulersChange={setRulers} />
       )}
       {editorMode === 'position' && (
         <PositionToolbar
