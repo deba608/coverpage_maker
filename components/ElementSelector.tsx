@@ -757,8 +757,8 @@ export function ElementSelector({
     const items = { ...base.elementsByTemplate?.[templateId] }
     for (const id of selection) {
       if (id === 'logo') {
-        next.logoOffsetXMm = clamp((base.logoOffsetXMm ?? brand.logoOffsetXMm ?? 0) + dx, -80, 80)
-        next.logoOffsetYMm = clamp((base.logoOffsetYMm ?? brand.logoOffsetYMm ?? 0) + dy, -40, 40)
+        next.logoOffsetXMm = clamp((base.logoOffsetXMm ?? brand.logoOffsetXMm ?? 0) + dx, -210, 210)
+        next.logoOffsetYMm = clamp((base.logoOffsetYMm ?? brand.logoOffsetYMm ?? 0) + dy, -297, 297)
       } else if (id.startsWith('line/')) {
         const index = Number(id.slice(5))
         const line = { ...brand.coverLines![index], ...lines[index] }
@@ -806,7 +806,7 @@ export function ElementSelector({
     const node = Array.from(root.querySelectorAll<HTMLElement>(selectionSelector)).find(el => itemId(el) === selection[0])
     if (!node) return
     const pageRect = paper.getBoundingClientRect()
-    const rect = node.getBoundingClientRect()
+    const rect = (node.querySelector<HTMLElement>('[data-line-text]') ?? node).getBoundingClientRect()
     if (!pageRect.width || !pageRect.height) return
     const horizontal = direction === 'left' || direction === 'center' || direction === 'right'
     const target = direction === 'left' ? pageRect.left : direction === 'center' ? (pageRect.left + pageRect.right - rect.width) / 2 : direction === 'right' ? pageRect.right - rect.width : direction === 'top' ? pageRect.top : direction === 'middle' ? (pageRect.top + pageRect.bottom - rect.height) / 2 : pageRect.bottom - rect.height
@@ -836,9 +836,10 @@ export function ElementSelector({
       root
         .querySelectorAll<HTMLElement>(popover.elementKey ? `[data-element="${CSS.escape(popover.elementKey)}"]` : popover.lineIndex === undefined ? `[data-zone="${popover.zone}"]` : `[data-line-index="${popover.lineIndex}"]`)
         .forEach((el) => {
-          el.style.outline = '2px solid rgba(59,130,246,0.5)'
-          el.style.outlineOffset = '2px'
-          applied.push(el)
+          const outlineTarget = el.querySelector<HTMLElement>('[data-line-text]') ?? el
+          outlineTarget.style.outline = '2px solid rgba(59,130,246,0.5)'
+          outlineTarget.style.outlineOffset = '2px'
+          applied.push(outlineTarget)
         })
     }
     return () => {
@@ -1026,7 +1027,7 @@ export function ElementSelector({
 
   function handleDoubleClick(e: React.MouseEvent) {
     if (tool || addingTextBox) return
-    if (editorMode === 'page' || boxMode) return
+    if (boxMode) return
     const hit = hitElement(e)
     if (hit.closest('[data-editing]')) return
     if (editingTextBoxIndex !== null && !hit.closest('[data-textbox]')) {
@@ -1036,11 +1037,13 @@ export function ElementSelector({
       setFreshFieldKey(null)
     }
     if (hit.closest('[data-attachment], [data-attachment-delete]')) return
-    const region = hit.closest<HTMLElement>('[data-word-key]') ?? (textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index], [data-textbox]'))?.querySelector<HTMLElement>('[data-word-key]')
-    if (region?.dataset.wordKey && onSelectWord) {
-      onSelectWord(region.dataset.wordKey)
-      setPopover(null)
-      return
+    if (editorMode !== 'page') {
+      const region = hit.closest<HTMLElement>('[data-word-key]') ?? (textElement(hit) ?? hit.closest<HTMLElement>('[data-line-index], [data-textbox]'))?.querySelector<HTMLElement>('[data-word-key]')
+      if (region?.dataset.wordKey && onSelectWord) {
+        onSelectWord(region.dataset.wordKey)
+        setPopover(null)
+        return
+      }
     }
     const tbEl = hit.closest<HTMLElement>('[data-textbox]')
     if (tbEl) {
@@ -1720,6 +1723,35 @@ export function ElementSelector({
           </div>
         )}
 
+        {editorMode !== 'page' && (
+          <div className="relative">
+            <div className="flex w-fit shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
+            <ToolButton label="Align to page" pressed={alignOpen} disabled={selection.length !== 1} onClick={() => setAlignOpen(!alignOpen)} showLabel>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 4h18M8 7h8v10H8zM4 20h16" /></svg>
+            </ToolButton>
+            </div>
+            {alignOpen && selection.length === 1 && <div role="group" aria-label="Align selected element to page" className="absolute left-0 top-full z-50 mt-1 w-56 rounded-lg border border-rule bg-sheet p-2 shadow-lg">
+              <p className="mb-2 px-1 text-xs font-semibold text-ink">Align to page</p>
+              <div className="grid grid-cols-3 gap-1">
+                {([
+                  ['left', 'M4 3v18M7 7h11v4H7zM7 14h8v4H7z'],
+                  ['center', 'M12 2v20M6 6h12v4H6zM8 14h8v4H8z'],
+                  ['right', 'M20 3v18M6 7h11v4H6zM9 14h8v4H9z'],
+                  ['top', 'M3 4h18M7 7h4v11H7zM14 7h4v8h-4z'],
+                  ['middle', 'M2 12h20M6 6h4v12H6zM14 8h4v8h-4z'],
+                  ['bottom', 'M3 20h18M7 6h4v11H7zM14 9h4v8h-4z'],
+                ] as const).map(([direction, icon]) => (
+                  <button key={direction} type="button" onClick={() => alignToPage(direction)}
+                    className="flex items-center justify-center gap-1 rounded-md border border-rule px-1.5 py-1.5 text-xs capitalize text-ink hover:bg-rule/30 focus-visible:outline-2 focus-visible:outline-ink"
+                    aria-label={`Align to page ${direction}`}>
+                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
+                    {direction}
+                  </button>
+                ))}
+              </div>
+            </div>}
+          </div>
+        )}
       {(editorMode === 'text' || editorMode === 'position') && (() => {
         const activeTargets = editorMode === 'text' ? textTargets : selection
         const showCount = editorMode === 'position' ? activeTargets.length > 0 : boxMode || activeTargets.length > 1
@@ -1728,9 +1760,10 @@ export function ElementSelector({
             role="group" aria-label="Selection tools">
             <ToolButton label="Box select" pressed={boxMode}
               onClick={() => { setBoxMode(!boxMode); setPopover(null); onSelectWord?.(null) }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="4" y="4" width="16" height="16" rx="1" strokeDasharray="3 2" />
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4" />
+                <path d="m9 8 7 5-3 1-1 3-3-9Z" fill="currentColor" stroke="none" />
               </svg>
             </ToolButton>
             {showCount && (
@@ -1757,19 +1790,6 @@ export function ElementSelector({
           </div>
         )
       })()}
-        {editorMode !== 'page' && (
-          <div className="relative">
-            <ToolButton label="Align to page" pressed={alignOpen} disabled={selection.length !== 1} onClick={() => setAlignOpen(!alignOpen)} showLabel>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 4h18M8 7h8v10H8zM4 20h16" /></svg>
-            </ToolButton>
-            {alignOpen && selection.length === 1 && <div role="group" aria-label="Align selected element to page" className="absolute left-0 top-full z-50 mt-1 w-56 rounded-lg border border-rule bg-sheet p-2 shadow-lg">
-              <p className="mb-2 px-1 text-xs font-semibold text-ink">Align to page</p>
-              <div className="grid grid-cols-2 gap-1">
-                {(['top', 'left', 'middle', 'center', 'bottom', 'right'] as const).map(direction => <button key={direction} type="button" onClick={() => alignToPage(direction)} className="rounded-md border border-rule px-2 py-1.5 text-left text-xs capitalize text-ink hover:bg-rule/30" aria-label={`Align to page ${direction}`}>{direction}</button>)}
-              </div>
-            </div>}
-          </div>
-        )}
         <div role="group" aria-label="Preview mode"
           className="ml-auto inline-flex shrink-0 items-center overflow-hidden rounded border border-rule bg-sheet">
           <ToolButton label="Edit" pressed={editorMode !== 'page'} onClick={() => switchMode('position')} showLabel>

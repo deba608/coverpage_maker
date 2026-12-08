@@ -14,7 +14,7 @@ it('edits the selected coverpage in place and preserves rich formatting on retur
   const templates = listTemplates()
   const view = render(<App templates={templates} />)
   expect(screen.queryByRole('button', { name: 'Word mode' })).toBeNull()
-  expect(screen.getByRole('button', { name: 'Edit text' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('button', { name: 'Edit' })).toHaveAttribute('aria-pressed', 'true')
   const original = view.container.querySelector<HTMLElement>('[data-element="institution.0"] .word-target')!
   fireEvent.click(original)
   const input = await screen.findByRole('textbox', { name: 'Edit template content' }) as HTMLElement & { editor: Editor }

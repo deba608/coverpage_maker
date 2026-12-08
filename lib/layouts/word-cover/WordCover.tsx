@@ -228,7 +228,7 @@ export function WordCover({
             } as React.CSSProperties
           }
         >
-          {wordRegion(brand, 'line:' + i, line.text, highlightText(renderCopy(line.text), line.highlight), editWord, renderCopy)}
+          <span data-line-text={interactive ? '' : undefined}>{wordRegion(brand, 'line:' + i, line.text, highlightText(renderCopy(line.text), line.highlight), editWord, renderCopy)}</span>
         </div>
       ))}
 

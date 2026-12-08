@@ -302,3 +302,17 @@ select.field-input::-webkit-inner-spin-button {
 .word-region-input table { width: 100%; border-collapse: collapse; }
 .word-region-input :is(td, th) { border: 1px solid; padding: .25em; }
 .word-region-input img { max-width: 100%; height: auto; }
+
+/* Keep the template line's layout width while showing a text-sized selection. */
+[data-editor-mode] [data-line-index]:is([data-selected], [data-position-active]):has([data-line-text]) {
+  outline: none;
+  background-color: transparent;
+}
+[data-editor-mode] [data-line-index]:is([data-selected], [data-position-active]) > [data-line-text] {
+  outline: 1.5px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 2px;
+  background-color: rgba(37, 99, 235, 0.04);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}

@@ -97,12 +97,12 @@ describe('templateMetaSchema', () => {
   it('rejects out-of-range logo offsets', () => {
     const tooFarY = {
       ...valid,
-      brand: { ...valid.brand, logoOffsetYMm: -51 },
+      brand: { ...valid.brand, logoOffsetYMm: -298 },
     }
     expect(() => templateMetaSchema.parse(tooFarY)).toThrow()
     const tooFarX = {
       ...valid,
-      brand: { ...valid.brand, logoOffsetXMm: 81 },
+      brand: { ...valid.brand, logoOffsetXMm: 211 },
     }
     expect(() => templateMetaSchema.parse(tooFarX)).toThrow()
   })

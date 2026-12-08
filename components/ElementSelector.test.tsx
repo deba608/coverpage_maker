@@ -55,8 +55,27 @@ describe('Combined edit settings', () => {
     renderSelector()
     expect(screen.getAllByLabelText('Selected text size')).toHaveLength(1)
     expect(screen.getAllByLabelText('Rulers')).toHaveLength(1)
-    expect(screen.getByLabelText('Content top margin mm')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Content top margin mm')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Align to page')).toBeDisabled()
   })
+})
+
+it('aligns a selected text element to the page edge', () => {
+  const onChange = vi.fn()
+  const { container } = render(<ElementSelector editorMode="position" onModeChange={vi.fn()} templateId="example" brand={brand} overrides={{}} onChange={onChange} scale={1}>
+    <div data-interactive><span data-element="title">Title</span></div>
+  </ElementSelector>)
+  const root = container.querySelector<HTMLElement>('[data-editor-mode]')!
+  const paper = container.querySelector<HTMLElement>('[data-interactive]')!
+  const element = container.querySelector<HTMLElement>('[data-element="title"]')!
+  root.setPointerCapture = vi.fn()
+  vi.spyOn(paper, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 210, 297))
+  vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(new DOMRect(50, 30, 40, 10))
+  fireEvent.pointerDown(element, { button: 0, clientX: 50, clientY: 30 })
+  fireEvent.pointerUp(root, { clientX: 50, clientY: 30 })
+  fireEvent.click(screen.getByLabelText('Align to page'))
+  fireEvent.click(screen.getByLabelText('Align to page right'))
+  expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ elementsByTemplate: { example: { title: { xMm: 120, yMm: 0 } } } }))
 })
 
 describe('ElementSelector keyboard editing', () => {
